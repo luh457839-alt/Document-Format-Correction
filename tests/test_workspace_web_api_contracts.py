@@ -4,11 +4,14 @@ import json
 import shutil
 import time
 import unittest
+import zipfile
+from xml.etree import ElementTree
 from pathlib import Path
 from urllib import error, request
 from unittest.mock import patch
 from uuid import uuid4
 
+from src.python.api.langgraph_format_bridge import LangGraphFormatBridgeOptions, run_langgraph_format
 from src.python.api.template_bridge import TemplateBridgeError
 from src.python.api.ts_agent_bridge import TsAgentBridgeError
 from src.python.gui.web_api import WebApiConfig, WebApiServer
@@ -95,10 +98,8 @@ class WebApiHttpRegressionTest(unittest.TestCase):
         output_path.write_bytes(expected_output_bytes)
 
         try:
-            with patch("src.python.gui.web_api.create_session", return_value={}), patch(
-                "src.python.gui.web_api.attach_document", return_value={}
-            ), patch(
-                "src.python.gui.web_api.submit_agent_turn",
+            with patch(
+                "src.python.gui.web_api.run_langgraph_format",
                 return_value={
                     "response": {
                         "outputDocxPath": str(output_path),
@@ -181,9 +182,7 @@ class WebApiHttpRegressionTest(unittest.TestCase):
         docx_path.write_bytes(b"PK\x03\x04docx")
 
         try:
-            with patch("src.python.gui.web_api.create_session", return_value={}), patch(
-                "src.python.gui.web_api.attach_document", return_value={}
-            ), patch("src.python.gui.web_api.submit_agent_turn", side_effect=RuntimeError("still running")):
+            with patch("src.python.gui.web_api.run_langgraph_format", side_effect=RuntimeError("still running")):
                 server = WebApiServer(
                     WebApiConfig(
                         port=0,
@@ -213,6 +212,508 @@ class WebApiHttpRegressionTest(unittest.TestCase):
         self.assertEqual(rejected["status"], 409)
         self.assertEqual(rejected["json"]["error"]["code"], "E_FORMATTING_JOB_NOT_COMPLETED")
         self.assertEqual(rejected["json"]["error"]["jobId"], job_id)
+
+    def test_workspace_format_run_fails_when_runtime_reports_no_effect(self) -> None:
+        root = Path(".tmp") / f"web-api-workspace-no-effect-{uuid4().hex}"
+        front_dist_dir = root / "front"
+        upload_dir = root / "uploads"
+        templates_dir = root / "templates"
+        output_dir = root / "output"
+        front_dist_dir.mkdir(parents=True, exist_ok=True)
+        upload_dir.mkdir(parents=True, exist_ok=True)
+        templates_dir.mkdir(parents=True, exist_ok=True)
+        output_dir.mkdir(parents=True, exist_ok=True)
+        (front_dist_dir / "index.html").write_text("<!doctype html><title>test</title>", encoding="utf-8")
+        docx_path = root / "input.docx"
+        output_path = output_dir / "formatted.docx"
+        docx_path.write_bytes(b"PK\x03\x04docx")
+        output_path.write_bytes(b"PK\x03\x04formatted")
+
+        try:
+            with patch(
+                "src.python.gui.web_api.run_langgraph_format",
+                return_value={
+                    "response": {
+                        "outputDocxPath": str(output_path),
+                        "summary": "工具执行但未产生 XML 修改",
+                        "diagnostics": [
+                            {
+                                "stage": "write_tool",
+                                "request_id": "format-noop",
+                                "executed": True,
+                                "mutation_changed": False,
+                                "error_code": "E_PATCH_NO_EFFECT",
+                                "message": "Patch operations produced no XML changes.",
+                            }
+                        ],
+                    }
+                },
+            ):
+                server = WebApiServer(
+                    WebApiConfig(
+                        port=0,
+                        front_dist_dir=front_dist_dir,
+                        upload_dir=upload_dir,
+                        templates_dir=templates_dir,
+                        output_dir=output_dir,
+                    )
+                )
+                server.start()
+                try:
+                    uploaded = self._post_multipart(f"{server.base_url}/api/workspace/documents", docx_path)
+                    defaults = self._get_json(f"{server.base_url}/api/workspace/default-config")
+                    created = self._post_json(
+                        f"{server.base_url}/api/workspace/format-runs",
+                        {
+                            "documentId": uploaded["json"]["document"]["documentId"],
+                            "config": defaults["json"]["config"],
+                        },
+                    )
+                    job_id = created["json"]["job"]["jobId"]
+                    time.sleep(0.2)
+                    failed = self._get_json(f"{server.base_url}/api/workspace/format-runs/{job_id}")
+                finally:
+                    server.stop()
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
+
+        self.assertEqual(failed["status"], 200)
+        self.assertEqual(failed["json"]["job"]["status"], "failed")
+        self.assertEqual(failed["json"]["job"]["error"]["code"], "E_PATCH_NO_EFFECT")
+        self.assertIn("format-noop", failed["json"]["job"]["summary"])
+        self.assertNotIn("outputPath", failed["json"]["job"])
+
+    def test_workspace_format_run_uses_real_langgraph_format_bridge_diagnostics(self) -> None:
+        root = Path(".tmp") / f"web-api-workspace-real-bridge-noop-{uuid4().hex}"
+        front_dist_dir = root / "front"
+        upload_dir = root / "uploads"
+        templates_dir = root / "templates"
+        output_dir = root / "output"
+        front_dist_dir.mkdir(parents=True, exist_ok=True)
+        upload_dir.mkdir(parents=True, exist_ok=True)
+        templates_dir.mkdir(parents=True, exist_ok=True)
+        output_dir.mkdir(parents=True, exist_ok=True)
+        (front_dist_dir / "index.html").write_text("<!doctype html><title>test</title>", encoding="utf-8")
+        source_docx = Path("docs") / "标准正文样本.docx"
+        docx_path = root / "input.docx"
+        shutil.copyfile(source_docx, docx_path)
+        first_text = _read_first_docx_run_text(docx_path)
+        test_model_steps = [
+            {
+                "type": "ai",
+                "text": "调用写工具写入相同文本。",
+                "toolCalls": [
+                    {
+                        "id": "tool-call-format-noop",
+                        "name": "write_document",
+                        "args": {
+                            "request_id": "format-real-bridge-noop",
+                            "operation": "set_text",
+                            "target": {
+                                "kind": "patch_targets",
+                                "patch_target_ids": ["target:inline:p_0_r_0"],
+                                "patch_part_paths": ["word/document.xml"],
+                            },
+                            "payload": {"value": first_text},
+                        },
+                    }
+                ],
+            },
+            {"type": "ai", "text": "未产生实际改动。"},
+        ]
+        bridge_options = LangGraphFormatBridgeOptions(
+            timeout_sec=30.0,
+            test_model_steps=test_model_steps,
+            extra_env={"DFC_TEST_STATIC_MODEL": "1"},
+        )
+
+        def run_with_static_model(document_path: str, prompt: str, *, timeout_sec=None, output_path=None, options=None):  # noqa: ANN001
+            _ = prompt, options
+            return run_langgraph_format(
+                document_path,
+                "写入相同文本",
+                timeout_sec=timeout_sec,
+                output_path=output_path,
+                options=bridge_options,
+            )
+
+        try:
+            with patch(
+                "src.python.gui.web_api.run_langgraph_format",
+                side_effect=run_with_static_model,
+            ), patch(
+                "src.python.gui.web_api.submit_agent_turn",
+                side_effect=AssertionError("format-runs must not call legacy submit_agent_turn"),
+            ):
+                server = WebApiServer(
+                    WebApiConfig(
+                        port=0,
+                        front_dist_dir=front_dist_dir,
+                        upload_dir=upload_dir,
+                        templates_dir=templates_dir,
+                        output_dir=output_dir,
+                    )
+                )
+                server.start()
+                try:
+                    uploaded = self._post_multipart(f"{server.base_url}/api/workspace/documents", docx_path)
+                    defaults = self._get_json(f"{server.base_url}/api/workspace/default-config")
+                    created = self._post_json(
+                        f"{server.base_url}/api/workspace/format-runs",
+                        {
+                            "documentId": uploaded["json"]["document"]["documentId"],
+                            "config": defaults["json"]["config"],
+                        },
+                    )
+                    job_id = created["json"]["job"]["jobId"]
+                    failed = self._wait_for_format_job(server.base_url, job_id)
+                finally:
+                    server.stop()
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
+
+        self.assertEqual(failed["status"], 200)
+        self.assertEqual(failed["json"]["job"]["status"], "failed")
+        self.assertEqual(failed["json"]["job"]["error"]["code"], "E_PATCH_NO_EFFECT")
+        self.assertIn("format-real-bridge-noop", failed["json"]["job"]["summary"])
+        self.assertNotIn("outputPath", failed["json"]["job"])
+
+    def test_workspace_format_run_allows_no_effect_diagnostic_when_other_mutations_changed(self) -> None:
+        root = Path(".tmp") / f"web-api-workspace-mixed-effect-{uuid4().hex}"
+        front_dist_dir = root / "front"
+        upload_dir = root / "uploads"
+        templates_dir = root / "templates"
+        output_dir = root / "output"
+        front_dist_dir.mkdir(parents=True, exist_ok=True)
+        upload_dir.mkdir(parents=True, exist_ok=True)
+        templates_dir.mkdir(parents=True, exist_ok=True)
+        output_dir.mkdir(parents=True, exist_ok=True)
+        (front_dist_dir / "index.html").write_text("<!doctype html><title>test</title>", encoding="utf-8")
+        docx_path = root / "input.docx"
+        output_path = output_dir / "formatted.docx"
+        docx_path.write_bytes(b"PK\x03\x04docx")
+        output_path.write_bytes(b"PK\x03\x04formatted")
+
+        try:
+            with patch(
+                "src.python.gui.web_api.run_langgraph_format",
+                return_value={
+                    "response": {
+                        "outputDocxPath": str(output_path),
+                        "summary": "部分工具无变化但已有有效修改",
+                        "diagnostics": [
+                            {
+                                "stage": "write_tool",
+                                "request_id": "format-change",
+                                "executed": True,
+                                "mutation_changed": True,
+                            },
+                            {
+                                "stage": "write_tool",
+                                "request_id": "format-noop",
+                                "executed": True,
+                                "mutation_changed": False,
+                                "error_code": "E_PATCH_NO_EFFECT",
+                                "message": "Patch operations produced no XML changes.",
+                            },
+                        ],
+                    }
+                },
+            ):
+                server = WebApiServer(
+                    WebApiConfig(
+                        port=0,
+                        front_dist_dir=front_dist_dir,
+                        upload_dir=upload_dir,
+                        templates_dir=templates_dir,
+                        output_dir=output_dir,
+                    )
+                )
+                server.start()
+                try:
+                    uploaded = self._post_multipart(f"{server.base_url}/api/workspace/documents", docx_path)
+                    defaults = self._get_json(f"{server.base_url}/api/workspace/default-config")
+                    created = self._post_json(
+                        f"{server.base_url}/api/workspace/format-runs",
+                        {
+                            "documentId": uploaded["json"]["document"]["documentId"],
+                            "config": defaults["json"]["config"],
+                        },
+                    )
+                    job_id = created["json"]["job"]["jobId"]
+                    time.sleep(0.2)
+                    completed = self._get_json(f"{server.base_url}/api/workspace/format-runs/{job_id}")
+                finally:
+                    server.stop()
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
+
+        self.assertEqual(completed["status"], 200)
+        self.assertEqual(completed["json"]["job"]["status"], "completed")
+        self.assertEqual(completed["json"]["job"]["outputPath"], str(output_path))
+
+    def test_workspace_format_run_fails_non_noop_write_error_even_when_other_mutations_changed(self) -> None:
+        root = Path(".tmp") / f"web-api-workspace-mixed-error-{uuid4().hex}"
+        front_dist_dir = root / "front"
+        upload_dir = root / "uploads"
+        templates_dir = root / "templates"
+        output_dir = root / "output"
+        front_dist_dir.mkdir(parents=True, exist_ok=True)
+        upload_dir.mkdir(parents=True, exist_ok=True)
+        templates_dir.mkdir(parents=True, exist_ok=True)
+        output_dir.mkdir(parents=True, exist_ok=True)
+        (front_dist_dir / "index.html").write_text("<!doctype html><title>test</title>", encoding="utf-8")
+        docx_path = root / "input.docx"
+        output_path = output_dir / "formatted.docx"
+        docx_path.write_bytes(b"PK\x03\x04docx")
+        output_path.write_bytes(b"PK\x03\x04formatted")
+
+        try:
+            with patch(
+                "src.python.gui.web_api.run_langgraph_format",
+                return_value={
+                    "response": {
+                        "outputDocxPath": str(output_path),
+                        "summary": "部分工具失败",
+                        "diagnostics": [
+                            {
+                                "stage": "write_tool",
+                                "request_id": "format-change",
+                                "executed": True,
+                                "mutation_changed": True,
+                            },
+                            {
+                                "stage": "write_tool",
+                                "request_id": "format-invalid",
+                                "executed": False,
+                                "error_code": "E_INVALID_OPERATION_PAYLOAD",
+                                "message": "set_font requires font_name.",
+                            },
+                        ],
+                    }
+                },
+            ):
+                server = WebApiServer(
+                    WebApiConfig(
+                        port=0,
+                        front_dist_dir=front_dist_dir,
+                        upload_dir=upload_dir,
+                        templates_dir=templates_dir,
+                        output_dir=output_dir,
+                    )
+                )
+                server.start()
+                try:
+                    uploaded = self._post_multipart(f"{server.base_url}/api/workspace/documents", docx_path)
+                    defaults = self._get_json(f"{server.base_url}/api/workspace/default-config")
+                    created = self._post_json(
+                        f"{server.base_url}/api/workspace/format-runs",
+                        {
+                            "documentId": uploaded["json"]["document"]["documentId"],
+                            "config": defaults["json"]["config"],
+                        },
+                    )
+                    job_id = created["json"]["job"]["jobId"]
+                    failed = self._wait_for_format_job(server.base_url, job_id)
+                finally:
+                    server.stop()
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
+
+        self.assertEqual(failed["status"], 200)
+        self.assertEqual(failed["json"]["job"]["status"], "failed")
+        self.assertEqual(failed["json"]["job"]["error"]["code"], "E_INVALID_OPERATION_PAYLOAD")
+        self.assertIn("format-invalid", failed["json"]["job"]["summary"])
+        self.assertNotIn("outputPath", failed["json"]["job"])
+
+    def test_workspace_format_run_fails_reconcile_error_code_even_with_readable_output(self) -> None:
+        root = Path(".tmp") / f"web-api-workspace-reconcile-error-{uuid4().hex}"
+        output_path = root / "output" / "formatted.docx"
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+        output_path.write_bytes(b"PK\x03\x04formatted")
+        try:
+            failed = self._run_workspace_format_job_with_bridge_result(
+                root,
+                {
+                    "response": {
+                        "outputDocxPath": str(output_path),
+                        "summary": "关系调和失败",
+                        "diagnostics": [
+                            {
+                                "stage": "reconcile",
+                                "request_id": "format-reconcile",
+                                "error_code": "E_UNSUPPORTED_REFERENCE_KIND",
+                                "message": "Unsupported relationship kind.",
+                            }
+                        ],
+                    }
+                },
+            )
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
+
+        self.assertEqual(failed["status"], 200)
+        self.assertEqual(failed["json"]["job"]["status"], "failed")
+        self.assertEqual(failed["json"]["job"]["error"]["code"], "E_UNSUPPORTED_REFERENCE_KIND")
+        self.assertIn("format-reconcile", failed["json"]["job"]["summary"])
+        self.assertNotIn("outputPath", failed["json"]["job"])
+
+    def test_workspace_format_run_output_path_missing_error_payload_contains_code(self) -> None:
+        root = Path(".tmp") / f"web-api-workspace-missing-output-{uuid4().hex}"
+        try:
+            failed = self._run_workspace_format_job_with_bridge_result(
+                root,
+                {"response": {"summary": "运行完成但缺少输出路径", "diagnostics": []}},
+            )
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
+
+        self.assertEqual(failed["status"], 200)
+        self.assertEqual(failed["json"]["job"]["status"], "failed")
+        self.assertEqual(failed["json"]["job"]["error"]["code"], "E_OUTPUT_NOT_FOUND")
+        self.assertNotIn("outputPath", failed["json"]["job"]["error"])
+        self.assertIn("output path does not exist", failed["json"]["job"]["error"]["message"])
+
+    def test_workspace_format_run_unreadable_output_error_payload_contains_path(self) -> None:
+        root = Path(".tmp") / f"web-api-workspace-unreadable-output-{uuid4().hex}"
+        output_path = root / "output" / "formatted.docx"
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+        output_path.write_text("", encoding="utf-8")
+        try:
+            failed = self._run_workspace_format_job_with_bridge_result(
+                root,
+                {
+                    "response": {
+                        "outputDocxPath": str(output_path),
+                        "summary": "运行完成但输出不可读",
+                        "diagnostics": [],
+                    }
+                },
+            )
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
+
+        self.assertEqual(failed["status"], 200)
+        self.assertEqual(failed["json"]["job"]["status"], "failed")
+        self.assertEqual(failed["json"]["job"]["error"]["code"], "E_OUTPUT_NOT_FOUND")
+        self.assertEqual(failed["json"]["job"]["error"]["outputPath"], str(output_path))
+        self.assertIn(str(output_path), failed["json"]["job"]["error"]["message"])
+
+    def test_workspace_format_run_deduplicates_repeated_diagnostics_in_job_error(self) -> None:
+        root = Path(".tmp") / f"web-api-workspace-duplicate-diagnostics-{uuid4().hex}"
+        diagnostic = {
+            "stage": "write_tool",
+            "request_id": "format-duplicate-noop",
+            "error_code": "E_PATCH_NO_EFFECT",
+            "message": "Patch operations produced no XML changes.",
+        }
+        try:
+            failed = self._run_workspace_format_job_with_bridge_result(
+                root,
+                {
+                    "response": {
+                        "summary": "重复 diagnostics",
+                        "diagnostics": [dict(diagnostic)],
+                        "runtimeDiagnostics": [dict(diagnostic)],
+                        "state": {"diagnostics": [dict(diagnostic)]},
+                    }
+                },
+            )
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
+
+        self.assertEqual(failed["status"], 200)
+        self.assertEqual(failed["json"]["job"]["status"], "failed")
+        self.assertEqual(failed["json"]["job"]["error"]["code"], "E_PATCH_NO_EFFECT")
+        self.assertEqual(failed["json"]["job"]["error"]["diagnostics"], [diagnostic])
+
+    def test_workspace_format_run_preserves_diagnostics_with_distinct_kind_or_details(self) -> None:
+        root = Path(".tmp") / f"web-api-workspace-distinct-diagnostics-{uuid4().hex}"
+        first = {
+            "stage": "write_tool",
+            "diagnostic_kind": "write_tool_detail",
+            "request_id": "format-distinct",
+            "error_code": "E_PATCH_NO_EFFECT",
+            "message": "same message",
+            "details": {"target": "paragraph-1"},
+        }
+        second = {
+            **first,
+            "diagnostic_kind": "write_tool_validation",
+            "details": {"target": "paragraph-2"},
+        }
+        try:
+            failed = self._run_workspace_format_job_with_bridge_result(
+                root,
+                {
+                    "response": {
+                        "summary": "不同诊断",
+                        "diagnostics": [first, second],
+                    }
+                },
+            )
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
+
+        self.assertEqual(failed["status"], 200)
+        self.assertEqual(failed["json"]["job"]["status"], "failed")
+        self.assertEqual(failed["json"]["job"]["error"]["diagnostics"], [first, second])
+
+    def test_workspace_format_run_consumes_canonical_runtime_outcome(self) -> None:
+        root = Path(".tmp") / f"web-api-workspace-runtime-outcome-{uuid4().hex}"
+        diagnostic = {
+            "stage": "materialize",
+            "diagnostic_kind": "validation",
+            "error_code": "E_DOCX_VALIDATION_FAILED",
+            "message": "invalid output",
+            "details": {"part": "word/document.xml"},
+        }
+        try:
+            failed = self._run_workspace_format_job_with_bridge_result(
+                root,
+                {
+                    "response": {
+                        "runtimeOutcome": {
+                            "status": "failed",
+                            "summary": "物化校验失败",
+                            "diagnostics": [diagnostic],
+                        }
+                    }
+                },
+            )
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
+
+        self.assertEqual(failed["status"], 200)
+        self.assertEqual(failed["json"]["job"]["status"], "failed")
+        self.assertEqual(failed["json"]["job"]["error"]["code"], "E_DOCX_VALIDATION_FAILED")
+
+    def test_workspace_format_run_honors_failed_runtime_outcome_without_diagnostics(self) -> None:
+        root = Path(".tmp") / f"web-api-workspace-runtime-outcome-empty-diagnostics-{uuid4().hex}"
+        output_path = root / "output" / "formatted.docx"
+        try:
+            output_path.parent.mkdir(parents=True, exist_ok=True)
+            output_path.write_bytes(b"PK\x03\x04result")
+            failed = self._run_workspace_format_job_with_bridge_result(
+                root,
+                {
+                    "response": {
+                        "runtimeOutcome": {
+                            "status": "failed",
+                            "summary": "运行时拒绝发布",
+                            "diagnostics": [],
+                            "artifact": {"kind": "docx", "path": str(output_path)},
+                        },
+                        "outputDocxPath": str(output_path),
+                    }
+                },
+            )
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
+
+        self.assertEqual(failed["status"], 200)
+        self.assertEqual(failed["json"]["job"]["status"], "failed")
+        self.assertEqual(failed["json"]["job"]["summary"], "运行时拒绝发布")
 
     def test_template_import_document_saves_docx_and_rejects_non_docx(self) -> None:
         root = Path(".tmp") / f"web-api-template-import-{uuid4().hex}"
@@ -1516,6 +2017,49 @@ class WebApiHttpRegressionTest(unittest.TestCase):
         )
         self.assertNotIn("outputPath", completed["json"]["job"])
 
+    def _run_workspace_format_job_with_bridge_result(
+        self,
+        root: Path,
+        bridge_result: dict[str, object],
+    ) -> dict[str, object]:
+        front_dist_dir = root / "front"
+        upload_dir = root / "uploads"
+        templates_dir = root / "templates"
+        output_dir = root / "output"
+        front_dist_dir.mkdir(parents=True, exist_ok=True)
+        upload_dir.mkdir(parents=True, exist_ok=True)
+        templates_dir.mkdir(parents=True, exist_ok=True)
+        output_dir.mkdir(parents=True, exist_ok=True)
+        (front_dist_dir / "index.html").write_text("<!doctype html><title>test</title>", encoding="utf-8")
+        docx_path = root / "input.docx"
+        docx_path.write_bytes(b"PK\x03\x04docx")
+
+        with patch("src.python.gui.web_api.run_langgraph_format", return_value=bridge_result):
+            server = WebApiServer(
+                WebApiConfig(
+                    port=0,
+                    front_dist_dir=front_dist_dir,
+                    upload_dir=upload_dir,
+                    templates_dir=templates_dir,
+                    output_dir=output_dir,
+                )
+            )
+            server.start()
+            try:
+                uploaded = self._post_multipart(f"{server.base_url}/api/workspace/documents", docx_path)
+                defaults = self._get_json(f"{server.base_url}/api/workspace/default-config")
+                created = self._post_json(
+                    f"{server.base_url}/api/workspace/format-runs",
+                    {
+                        "documentId": uploaded["json"]["document"]["documentId"],
+                        "config": defaults["json"]["config"],
+                    },
+                )
+                job_id = created["json"]["job"]["jobId"]
+                return self._wait_for_format_job(server.base_url, job_id)
+            finally:
+                server.stop()
+
     def _session_snapshot(self, state: dict[str, object]) -> dict[str, object]:
         attached_document = state["attachedDocument"]
         return {
@@ -1593,6 +2137,19 @@ class WebApiHttpRegressionTest(unittest.TestCase):
         req = request.Request(url, method="GET")
         return self._perform_request(req)
 
+    def _wait_for_format_job(self, base_url: str, job_id: str, *, timeout_sec: float = 5.0) -> dict[str, object]:
+        deadline = time.time() + timeout_sec
+        latest: dict[str, object] | None = None
+        while time.time() < deadline:
+            latest = self._get_json(f"{base_url}/api/workspace/format-runs/{job_id}")
+            job = latest["json"]["job"] if isinstance(latest.get("json"), dict) else {}
+            if isinstance(job, dict) and job.get("status") in {"completed", "failed"}:
+                return latest
+            time.sleep(0.05)
+        if latest is None:
+            raise AssertionError(f"format job {job_id} was never polled")
+        return latest
+
     def _patch_json(self, url: str, payload: dict[str, object]) -> dict[str, object]:
         data = json.dumps(payload).encode("utf-8")
         req = request.Request(
@@ -1606,6 +2163,17 @@ class WebApiHttpRegressionTest(unittest.TestCase):
     def _delete(self, url: str) -> dict[str, object]:
         req = request.Request(url, method="DELETE")
         return self._perform_request(req)
+
+
+def _read_first_docx_run_text(docx_path: Path) -> str:
+    with zipfile.ZipFile(docx_path) as docx:
+        document_xml = docx.read("word/document.xml")
+    root = ElementTree.fromstring(document_xml)
+    namespace = {"w": "http://schemas.openxmlformats.org/wordprocessingml/2006/main"}
+    first_text = root.find(".//w:body/w:p[1]/w:r[1]/w:t", namespace)
+    if first_text is None or not first_text.text:
+        raise AssertionError("fixture DOCX must contain text at word/document.xml body paragraph 1 run 1")
+    return first_text.text
 
 
 if __name__ == "__main__":

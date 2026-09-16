@@ -1,6 +1,8 @@
 import type { BaseMessage } from "@langchain/core/messages";
+import type { BaseCheckpointSaver } from "@langchain/langgraph";
 import type { ChatDocumentProjection, ParsedDocumentBundle, TemplateDocumentProjection } from "../contracts/document-contracts.js";
 import type { WriteToolInput } from "../tooling/contracts.js";
+import type { DocumentPackageHandle, DocxPatchSet, DocxValidationReport } from "../document-kernel/types.js";
 
 export type RuntimeMode = "chat" | "template" | "clarify";
 
@@ -40,6 +42,8 @@ export interface RuntimeDiagnostic extends Record<string, unknown> {
   provider_base_url?: string;
   provider_diagnostic_kind?:
     | "provider_protocol_error"
+    | "provider_unavailable"
+    | "provider_preflight"
     | "provider_read_loop_exhausted"
     | "provider_tool_args_invalid"
     | "provider_tool_args_unmappable"
@@ -53,7 +57,34 @@ export interface RuntimeArtifactRef {
   path: string;
 }
 
+export type RuntimeOutcomeStatus = "completed" | "failed" | "skipped";
+
+export interface RuntimeOutcome {
+  status: RuntimeOutcomeStatus;
+  summary?: string;
+  diagnostics: RuntimeDiagnostic[];
+  artifact?: RuntimeArtifactRef;
+}
+
+export type RuntimeEventType =
+  | "run.started" | "node.started" | "node.updated" | "tool.started"
+  | "tool.completed" | "tool.failed" | "artifact.created" | "run.interrupted"
+  | "run.completed" | "run.failed";
+
+export interface RuntimeEvent<T = unknown> {
+  schema_version: 1;
+  event_id: string;
+  run_id: string;
+  thread_id: string;
+  seq: number;
+  occurred_at: string;
+  type: RuntimeEventType;
+  source: string;
+  payload: T;
+}
+
 export interface AgentState {
+  checkpoint_schema_version: number;
   messages: BaseMessage[];
   mode?: RuntimeMode;
   document_path?: string;
@@ -67,14 +98,25 @@ export interface AgentState {
   executed_patch_keys: string[];
   diagnostics: RuntimeDiagnostic[];
   artifact_refs: RuntimeArtifactRef[];
+  docx_source_handle?: DocumentPackageHandle;
+  docx_patch_ledger: DocxPatchSet[];
+  pending_materialization: boolean;
+  mutation_revision: number;
+  last_materialized_revision: number;
+  docx_validation_report?: DocxValidationReport;
+  docx_transaction_id?: string;
 }
 
 export interface RunResult {
   state: AgentState;
   reply: string;
+  turnDiagnostics?: RuntimeDiagnostic[];
   artifacts: {
     output_docx_path?: string;
   };
+  run_id?: string;
+  runtime_events?: RuntimeEvent[];
+  runtime_event_warnings?: string[];
 }
 
 export interface RuntimeCheckpointer {
@@ -89,6 +131,10 @@ export interface RuntimeModelAdapter {
 export interface RuntimeDeps {
   model: RuntimeModelAdapter;
   checkpoint?: RuntimeCheckpointer;
+  checkpointer?: BaseCheckpointSaver;
+  run_id?: string;
+  event_log?: { append(event: RuntimeEvent): boolean };
+  event_persistence?: "enabled" | "disabled";
 }
 
 export interface StoredAgentState extends Omit<AgentState, "messages"> {

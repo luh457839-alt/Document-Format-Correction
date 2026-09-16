@@ -483,30 +483,6 @@ function createSyntheticBundle(paragraphs: SemanticParagraphSpec[]): ParsedDocum
         { path: "word/settings.xml", kind: "settings", xmlRoot: "w:settings", relationshipCount: 0 }
       ]
     },
-    package_snapshot: {
-      parts: {
-        "word/document.xml": {
-          path: "word/document.xml",
-          kind: "xml",
-          text: buildSyntheticDocumentXml(structureParagraphs, inlineNodes)
-        },
-        "word/styles.xml": {
-          path: "word/styles.xml",
-          kind: "xml",
-          text: "<w:styles/>"
-        },
-        "word/numbering.xml": {
-          path: "word/numbering.xml",
-          kind: "xml",
-          text: "<w:numbering/>"
-        },
-        "word/settings.xml": {
-          path: "word/settings.xml",
-          kind: "xml",
-          text: "<w:settings/>"
-        }
-      }
-    },
     structure_index: {
       paragraphs: structureParagraphs,
       paragraphMap: Object.fromEntries(structureParagraphs.map((paragraph) => [paragraph.id, paragraph])),
@@ -520,30 +496,4 @@ function createSyntheticBundle(paragraphs: SemanticParagraphSpec[]): ParsedDocum
       bySource: {}
     }
   };
-}
-
-function buildSyntheticDocumentXml(
-  paragraphs: DocumentAstParagraphRecord[],
-  inlineNodes: DocumentInlineRecord[]
-): string {
-  const body = paragraphs
-    .map((paragraph) => {
-      const runs = paragraph.runIds
-        .map((runId) => inlineNodes.find((node) => node.id === runId && node.nodeType === "text"))
-        .filter((node): node is Extract<DocumentInlineRecord, { nodeType: "text" }> => Boolean(node))
-        .map((node) => `<w:r w:id="${node.id}"><w:t>${escapeXml(node.text ?? "")}</w:t></w:r>`)
-        .join("");
-      return `<w:p w:id="${paragraph.id}">${runs}</w:p>`;
-    })
-    .join("");
-  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${body}</w:body></w:document>`;
-}
-
-function escapeXml(value: string): string {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll("\"", "&quot;")
-    .replaceAll("'", "&apos;");
 }

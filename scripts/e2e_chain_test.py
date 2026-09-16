@@ -4,7 +4,7 @@
   A) 模板管线：导入文档 → 列出模板 → 创建模板任务 → 轮询进度 → 检查输出
   B) 对话+文档：创建会话 → 绑定文档 → 发送消息 → 轮询 → 检查结果
 
-不依赖 PyQt5 GUI，直接启动 WebApiServer 并通过 HTTP 调用测试。
+不依赖桌面 GUI，直接启动 WebApiServer 并通过 HTTP 调用测试。
 """
 from __future__ import annotations
 
@@ -16,13 +16,11 @@ import time
 import uuid
 from pathlib import Path
 
-# Bootstrap archive modules
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _bootstrap import PROJECT_ROOT, load_all
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
 
-load_all()
-
-from _host.gui.web_api import WebApiConfig, WebApiServer
+from src.python.gui.web_api import WebApiConfig, WebApiServer
 
 import urllib.request
 import urllib.error

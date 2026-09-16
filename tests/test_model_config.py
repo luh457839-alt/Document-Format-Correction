@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import shutil
 import unittest
+from unittest import mock
 from pathlib import Path
 from uuid import uuid4
 
@@ -103,6 +104,25 @@ class ModelConfigCompatibilityTest(unittest.TestCase):
             self.assertEqual(env["TS_AGENT_MAX_TURNS"], "32")
             self.assertEqual(env["TS_AGENT_SYNC_REQUEST_TIMEOUT_MS"], "420000")
             self.assertEqual(env["TS_AGENT_PLANNER_USE_JSON_SCHEMA"], "true")
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
+
+    def test_memory_config_defaults_disabled_and_exports_overrideable_root(self) -> None:
+        root = Path(".tmp") / f"model-config-{uuid4().hex}"
+        root.mkdir(parents=True, exist_ok=True)
+        try:
+            config_path = root / "config.json"
+            config_path.write_text(
+                json.dumps({"chat": {}, "planner": {}, "memory": {"enabled": True}}, ensure_ascii=False),
+                encoding="utf-8",
+            )
+            loaded = load_model_config(config_path)
+            self.assertTrue(loaded.memory.enabled)
+            with mock.patch.dict("os.environ", {"DFC_MEMORY_ROOT": str(root / "override-memory")}, clear=False):
+                env = build_ts_agent_env(loaded)
+            self.assertEqual(env["DFC_MEMORY_ENABLED"], "1")
+            self.assertEqual(env["DFC_MEMORY_ROOT"], str((root / "override-memory").resolve()))
+            self.assertEqual(load_model_config(root / "default.json").memory.enabled, False)
         finally:
             shutil.rmtree(root, ignore_errors=True)
 

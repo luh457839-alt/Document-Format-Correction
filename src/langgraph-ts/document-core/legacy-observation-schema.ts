@@ -245,6 +245,23 @@ export interface DocxPatchTarget {
 export interface DocxPatchOperation {
   id: string;
   type:
+    | "set_font"
+    | "set_size"
+    | "set_line_spacing"
+    | "set_alignment"
+    | "set_font_color"
+    | "set_bold"
+    | "set_italic"
+    | "set_underline"
+    | "set_strike"
+    | "set_highlight_color"
+    | "set_all_caps"
+    | "set_page_layout"
+    | "set_paragraph_spacing"
+    | "set_paragraph_indent"
+    | "set_style_definition"
+    | "set_numbering_level"
+    | "set_settings_flag"
     | "replace_text"
     | "set_attribute"
     | "remove_attribute"

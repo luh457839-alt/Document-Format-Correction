@@ -132,11 +132,12 @@ export function createProviderModelAdapter(
             toolChoice: "auto"
           });
         } catch (error) {
+          const unavailable = isProviderUnavailableError(error);
           return buildProviderFailureMessage(
             config,
-            "provider_protocol_error",
+            unavailable ? "provider_unavailable" : "provider_protocol_error",
             `provider invocation failed: ${error instanceof Error ? error.message : String(error)}`,
-            {},
+            { error_code: unavailable ? "E_PROVIDER_UNAVAILABLE" : "E_PROVIDER_PROTOCOL_ERROR" },
             traceDiagnostics
           );
         }
@@ -603,7 +604,7 @@ async function buildProviderReadToolResult(
     document_summary: {
       paragraphCount: bundle.structure_index.paragraphs.length,
         sectionCount: bundle.document_package.packageMeta.sectionCount,
-        settingsPartPresent: Boolean(bundle.package_snapshot.parts["word/settings.xml"]),
+        settingsPartPresent: bundle.document_package.parts.some((part) => part.path === "word/settings.xml"),
       headerFooterBindings: bundle.document_package.packageMeta.headerFooterBindings.map((binding) => ({
         sectionId: binding.sectionId,
         headers: binding.headers,
@@ -681,6 +682,13 @@ function buildProviderFailureMessage(
   });
 }
 
+function isProviderUnavailableError(error: unknown): boolean {
+  const message = error instanceof Error ? error.message : String(error);
+  return /(?:timed?\s*out|timeout|abort(?:ed)?|ECONNREFUSED|ECONNRESET|ENOTFOUND|EAI_AGAIN|fetch failed|network error|HTTP\s+(?:408|429|5\d\d))/i.test(
+    message
+  );
+}
+
 function buildProviderTraceDiagnostic(
   config: ProviderAdapterConfig,
   kind: "provider_tool_call_trace" | "provider_tool_call_normalized",
@@ -740,6 +748,7 @@ function getChatOpenAIClient(llm: ChatOpenAI): {
       apiKey?: string;
       organization?: string;
       baseURL?: string | null;
+      timeout?: number;
       dangerouslyAllowBrowser?: boolean;
       defaultHeaders?: Record<string, string>;
     };
@@ -760,6 +769,7 @@ function getChatOpenAIClient(llm: ChatOpenAI): {
     const params = {
       ...chatModel.clientConfig,
       baseURL: endpoint ?? undefined,
+      timeout: typeof chatModel.timeout === "number" ? chatModel.timeout : undefined,
       maxRetries: 0
     };
     if (!params.baseURL) {
@@ -826,7 +836,12 @@ function mapProviderPayloadAliases(operation: OperationType, payload: Record<str
       };
     case "set_font":
       return {
-        font_name: payload.font_name ?? payload.fontName ?? payload.font
+        ...(isProviderSemanticAlignmentPayload(payload)
+          ? {
+              baseline_from_semantic: payload.baseline_from_semantic,
+              sync_fields: payload.sync_fields
+            }
+          : { font_name: payload.font_name ?? payload.fontName ?? payload.font })
       };
     case "set_size":
       return {
@@ -838,7 +853,12 @@ function mapProviderPayloadAliases(operation: OperationType, payload: Record<str
       };
     case "set_alignment":
       return {
-        paragraph_alignment: payload.paragraph_alignment ?? payload.alignment
+        ...(isProviderSemanticAlignmentPayload(payload)
+          ? {
+              baseline_from_semantic: payload.baseline_from_semantic,
+              sync_fields: payload.sync_fields
+            }
+          : { paragraph_alignment: payload.paragraph_alignment ?? payload.alignment })
       };
     case "set_page_layout":
       return {
@@ -857,6 +877,10 @@ function mapProviderPayloadAliases(operation: OperationType, payload: Record<str
   }
 }
 
+function isProviderSemanticAlignmentPayload(payload: Record<string, unknown>): boolean {
+  return payload.baseline_from_semantic === "body_like_paragraphs" || Array.isArray(payload.sync_fields);
+}
+
 async function normalizeProviderTarget(
   operation: OperationType,
   rawTarget: unknown,
@@ -864,6 +888,7 @@ async function normalizeProviderTarget(
 ): Promise<WriteToolInput["target"]> {
   const source = asRecord(rawTarget);
   const targetKind = readNonEmptyString(source.kind);
+  const isDocumentShorthand = typeof rawTarget === "string" && /^(?:doc|document)$/i.test(rawTarget.trim());
 
   if (
     targetKind === "selector" ||
@@ -919,7 +944,7 @@ async function normalizeProviderTarget(
     };
   }
 
-  if (targetKind === "document" || readNonEmptyString(source.kind)?.toLowerCase() === "document") {
+  if (isDocumentShorthand || targetKind?.toLowerCase() === "document") {
     if (operation === "set_settings_flag") {
       return {
         kind: "patch_targets",

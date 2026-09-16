@@ -1,11 +1,9 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { applyPatchOperationsToBundle } from "../runtime/bundle-mutation.js";
-import { reconcileBundleRelationships } from "../runtime/relationship-reconcile.js";
+import { applyDocxTransaction } from "../document-kernel/index.js";
 import {
   createRealDocxFixture,
   getRealDocxSample,
   parseOutputDocx,
-  requirePatchTarget,
   runPhase3WithStaticModel
 } from "./real-docx-fixtures.js";
 import type { WriteToolInput } from "../tooling/contracts.js";
@@ -55,8 +53,10 @@ describe("real docx boundary behavior", () => {
       }
     ]);
 
-    expect(result.artifacts.output_docx_path).toBe(outputPath);
-    const reparsed = await parseOutputDocx(outputPath, "boundary-hyperlink-safe");
+    const artifactPath = result.artifacts.output_docx_path;
+    expect(artifactPath).toBeDefined();
+    expect(artifactPath).not.toBe(outputPath);
+    const reparsed = await parseOutputDocx(artifactPath!, "boundary-hyperlink-safe");
     expect(reparsed.relationship_graph.edges.filter((edge) => /hyperlink/i.test(edge.type)).length).toBeGreaterThanOrEqual(
       fixture.bundle.relationship_graph.edges.filter((edge) => /hyperlink/i.test(edge.type)).length
     );
@@ -67,19 +67,20 @@ describe("real docx boundary behavior", () => {
     const fixture = await createRealDocxFixture(getRealDocxSample("hyperlink"));
     cleanups.push(() => fixture.cleanup());
 
-    const paragraphTarget = requirePatchTarget(fixture.bundle, "target:block:p_1");
-    const mutated = applyPatchOperationsToBundle(fixture.bundle, [paragraphTarget], [
-      {
-        id: "force-hyperlink",
-        type: "ensure_node",
-        target_id: paragraphTarget.id,
-        path: "/document/body/p[1]",
-        xml_tag: "w:hyperlink",
-        attrs: { "r:id": "rIdHyperlinkNew" }
-      }
-    ]).bundle;
+    const result = await applyDocxTransaction({
+      sourcePath: fixture.docxPath,
+      outputPath: fixture.outputPath("unsafe-hyperlink"),
+      patchSets: [{
+        operations: [{
+          type: "ensure_node",
+          partPath: "word/_rels/document.xml.rels",
+          xmlPath: "/Relationships/Relationship[0]",
+          value: { "r:id": "rIdHyperlinkNew" }
+        }]
+      }]
+    });
 
-    expect(() => reconcileBundleRelationships(mutated)).toThrow(/E_UNSUPPORTED_REFERENCE_KIND|hyperlink/i);
+    expect(result).toMatchObject({ ok: false, error: { code: "E_DOCX_UNSAFE_OPERATION" } });
   });
 
   it("returns structured semantic failure instead of not-implemented gap on 脏文档样本", async () => {
@@ -169,8 +170,10 @@ describe("real docx boundary behavior", () => {
       }
     ]);
 
-    expect(result.artifacts.output_docx_path).toBe(outputPath);
-    const reparsed = await parseOutputDocx(outputPath, "boundary-complex-safe");
+    const artifactPath = result.artifacts.output_docx_path;
+    expect(artifactPath).toBeDefined();
+    expect(artifactPath).not.toBe(outputPath);
+    const reparsed = await parseOutputDocx(artifactPath!, "boundary-complex-safe");
     expect(reparsed.relationship_graph.edges.filter((edge) => /hyperlink/i.test(edge.type)).length).toBeGreaterThanOrEqual(1);
     expect(reparsed.document_ast.documentMeta.totalTables).toBe(1);
   });

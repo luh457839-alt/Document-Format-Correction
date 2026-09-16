@@ -193,17 +193,6 @@ export interface DocumentPackageModel {
   parts: DocumentPartModel[];
 }
 
-export interface PackageSnapshotPart {
-  path: string;
-  kind: "xml" | "binary";
-  text?: string;
-  base64?: string;
-}
-
-export interface DocumentPackageSnapshot {
-  parts: Record<string, PackageSnapshotPart>;
-}
-
 export interface DocumentAst {
   documentMeta: {
     totalParagraphs: number;
@@ -231,7 +220,6 @@ export interface ParsedDocumentBundle {
   };
   document_ast: DocumentAst;
   document_package: DocumentPackageModel;
-  package_snapshot: DocumentPackageSnapshot;
   structure_index: DocumentStructureIndex;
   relationship_graph: RelationshipGraph;
 }

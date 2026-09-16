@@ -9,6 +9,7 @@ import {
   buildProviderWriteDocumentTool,
   convertToProviderWireMessages,
   createProviderModelAdapter,
+  normalizeProviderWriteToolInput,
   type ProviderAdapterConfig,
   type ProviderTransport,
   type ProviderTransportRequest
@@ -665,6 +666,80 @@ describe("provider model adapter", () => {
         stage: "provider_adapter",
         provider: "deepseek",
         provider_diagnostic_kind: "provider_read_loop_exhausted"
+      })
+    ]);
+  });
+
+  it("normalizes the DeepSeek doc shorthand into a document-wide page layout target", async () => {
+    const fixture = await createFixture();
+
+    const normalized = await normalizeProviderWriteToolInput(
+      {
+        request_id: "page-a4",
+        operation: "set_page_layout",
+        target: "doc",
+        payload: { paper_size: "A4" }
+      },
+      fixture.runtimeInput
+    );
+
+    expect(normalized).toEqual({
+      request_id: "page-a4",
+      operation: "set_page_layout",
+      target: {
+        kind: "patch_targets",
+        patch_target_ids: ["target:document:section:0"],
+        patch_part_paths: ["word/document.xml"]
+      },
+      payload: { paper_size: "A4" }
+    });
+  });
+
+  it("classifies transport timeouts as provider_unavailable", async () => {
+    const fixture = await createFixture();
+    const transport: ProviderTransport = {
+      async invoke() {
+        throw new Error("request timed out");
+      }
+    };
+    const adapter = createProviderModelAdapter(
+      { provider: "openai-compatible", baseUrl: "http://127.0.0.1:8080/v1", model: "local-model" },
+      transport
+    );
+
+    const result = await adapter.invoke(buildMessages(), fixture.runtimeInput);
+
+    expect(result).toBeInstanceOf(AIMessage);
+    const aiResult = result as AIMessage;
+    expect(aiResult.additional_kwargs?.runtime_diagnostics).toEqual([
+      expect.objectContaining({
+        provider_diagnostic_kind: "provider_unavailable",
+        error_code: "E_PROVIDER_UNAVAILABLE"
+      })
+    ]);
+  });
+
+  it("includes provider_unavailable in the response content for transport timeouts", async () => {
+    const fixture = await createFixture();
+    const transport: ProviderTransport = {
+      async invoke() {
+        throw new Error("request timed out after 120000ms");
+      }
+    };
+    const adapter = createProviderModelAdapter(
+      { provider: "openai-compatible", baseUrl: "http://127.0.0.1:8080/v1", model: "local-model" },
+      transport
+    );
+
+    const result = await adapter.invoke(buildMessages(), fixture.runtimeInput);
+
+    expect(result).toBeInstanceOf(AIMessage);
+    const aiResult = result as AIMessage;
+    expect(aiResult.content).toContain("provider_unavailable");
+    expect(aiResult.additional_kwargs?.runtime_diagnostics).toEqual([
+      expect.objectContaining({
+        provider_diagnostic_kind: "provider_unavailable",
+        error_code: "E_PROVIDER_UNAVAILABLE"
       })
     ]);
   });

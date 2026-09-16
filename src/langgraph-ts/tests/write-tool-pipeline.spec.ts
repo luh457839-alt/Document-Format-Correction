@@ -39,6 +39,28 @@ afterAll(async () => {
 });
 
 describe("phase 2 write tool schema", () => {
+  it("rejects unsafe XML and structure operations at the public schema boundary", () => {
+    for (const operation of ["set_attr", "remove_attr", "remove_node", "ensure_node", "replace_node_xml", "merge_paragraph", "split_paragraph"] as const) {
+      const parsed = parseWriteToolInput({
+        request_id: `unsafe-${operation}`,
+        operation,
+        target: { kind: "node_ids", node_ids: ["p_1"] },
+        payload: operation === "replace_node_xml"
+          ? { node_xml: "<w:r/>" }
+          : operation === "ensure_node"
+            ? { path: "w:p", xml_tag: "w:r" }
+            : operation === "split_paragraph"
+              ? { split_offset: 1 }
+              : {}
+      });
+
+      expect(parsed).toMatchObject({
+        ok: false,
+        error_code: "E_TOOL_INPUT_INVALID"
+      });
+    }
+  });
+
   it("rejects shallow-invalid input and mixed target shapes", () => {
     const missingRequestId = parseWriteToolInput({
       operation: "set_font",
@@ -160,6 +182,22 @@ describe("phase 2 patch compilation", () => {
     expect(compilation.targetCount).toBe(firstParagraph.runIds.length);
     expect(compilation.patchSet.operations).toHaveLength(firstParagraph.runIds.length);
   });
+
+  it("resolves a paragraph block text write to its unique inline text locator", () => {
+    const paragraph = bundle.structure_index.paragraphs.find((candidate) => candidate.runIds.length === 1);
+    expect(paragraph).toBeDefined();
+    if (!paragraph) throw new Error("expected a single-run paragraph");
+    const blockId = `target:block:${paragraph.id}`;
+    const input = {
+      request_id: "compile-block-text",
+      operation: "set_text" as const,
+      target: { kind: "patch_targets" as const, patch_target_ids: [blockId], patch_part_paths: [paragraph.partPath ?? "word/document.xml"] },
+      payload: { value: "updated" }
+    };
+    const compilation = compileWriteToolPatchSet(bundle, input, analyzeWriteTarget(bundle, input.target));
+    expect(compilation.patchSet.targets[0]?.target_kind).toBe("inline");
+    expect(compilation.patchSet.operations[0]?.target_id).toMatch(/^target:inline:/);
+  });
 });
 
 describe("phase 2 write tool execution", () => {
@@ -233,7 +271,8 @@ describe("phase 2 write tool execution", () => {
     if (compileFailureResult.ok) {
       throw new Error("expected validation failure");
     }
-    expect(compileFailureResult.stage).toBe("compile");
+    expect(compileFailureResult.stage).toBe("target");
+    expect(compileFailureResult.error_code).toBe("E_TOOL_INPUT_INVALID");
 
   });
 
@@ -412,9 +451,8 @@ describe("phase 2 write tool execution", () => {
     const compilation = compileWriteToolPatchSet(semanticBundle, input, analysis);
 
     expect(compilation.patchTargetIds).toEqual(["target:inline:r_title_same_style"]);
-    expect(compilation.patchSet.operations.map((operation) => operation.name)).toEqual(
-      expect.arrayContaining(["font_name", "font_size_pt", "is_bold"])
-    );
+    expect(compilation.patchSet.operations.map((operation) => operation.type)).toEqual(["set_font"]);
+    expect(compilation.patchSet.operations[0]?.value).toMatchObject({ font_name: expect.any(String), font_size_pt: expect.any(Number), is_bold: expect.any(Boolean) });
     expect(compilation.patchSet.operations.map((operation) => operation.name)).not.toEqual(
       expect.arrayContaining(["paragraph_alignment", "line_spacing", "space_before_pt", "first_line_indent_pt"])
     );
@@ -436,9 +474,8 @@ describe("phase 2 write tool execution", () => {
     const compilation = compileWriteToolPatchSet(semanticBundle, input, analysis);
 
     expect(compilation.patchTargetIds).toEqual(["target:block:p_heading_structural"]);
-    expect(compilation.patchSet.operations.map((operation) => operation.name)).toEqual(
-      expect.arrayContaining(["paragraph_alignment", "line_spacing", "font_name"])
-    );
+    expect(compilation.patchSet.operations.map((operation) => operation.type)).toEqual(["set_alignment"]);
+    expect(compilation.patchSet.operations[0]?.value).toMatchObject({ paragraph_alignment: expect.any(String), line_spacing: expect.anything(), font_name: expect.any(String) });
     expect(compilation.patchSet.operations.map((operation) => operation.name)).not.toEqual(
       expect.arrayContaining(["space_before_pt", "space_after_pt", "first_line_indent_pt"])
     );
@@ -555,6 +592,7 @@ describe("phase 2 write tool execution", () => {
     if (compileUnsafe.ok) {
       throw new Error("expected compile safety failure");
     }
-    expect(compileUnsafe.stage).toBe("compile");
+    expect(compileUnsafe.stage).toBe("target");
+    expect(compileUnsafe.error_code).toBe("E_TOOL_INPUT_INVALID");
   });
 });

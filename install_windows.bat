@@ -137,30 +137,7 @@ if "%DRY_RUN%"=="1" (
 )
 
 echo.
-echo [install] Installing and building desktop frontend
-if "%DRY_RUN%"=="1" (
-  echo [dry-run] pushd src\frontend
-  echo [dry-run] npm install
-  echo [dry-run] npm run build
-  echo [dry-run] popd
-) else (
-  pushd src\frontend
-  call npm install
-  if errorlevel 1 (
-    popd
-    echo [install] Failed to install frontend dependencies.
-    set "EXIT_CODE=1"
-    goto :finish
-  )
-  call npm run build
-  set "STEP_EXIT=%ERRORLEVEL%"
-  popd
-  if not "%STEP_EXIT%"=="0" (
-    echo [install] Failed to build the desktop frontend.
-    set "EXIT_CODE=1"
-    goto :finish
-  )
-)
+echo [install] Gradio Web frontend is provided by the Python runtime.
 
 echo.
 if exist "config.json" (

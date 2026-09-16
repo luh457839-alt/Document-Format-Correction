@@ -18,6 +18,11 @@ from src.python.api.ts_agent_bridge import (
     get_turn_run_status,
     get_session_state,
     list_sessions,
+    memory_delete,
+    memory_get,
+    memory_list,
+    memory_put,
+    replay_runtime_events,
     submit_agent_turn,
     update_session_title,
 )
@@ -34,9 +39,9 @@ class TsAgentBridgeCommandsTest(unittest.TestCase):
             shutil.rmtree(root, ignore_errors=True)
 
     def _make_options(self, root: Path) -> TsAgentBridgeOptions:
-        cli = root / "src" / "ts" / "dist" / "runtime"
+        cli = root / "src" / "ts" / "dist" / "langgraph-ts" / "runtime"
         cli.mkdir(parents=True, exist_ok=True)
-        (cli / "cli.js").write_text("// mock", encoding="utf-8")
+        (cli / "session-cli.js").write_text("// mock", encoding="utf-8")
         return TsAgentBridgeOptions(project_root=root)
 
     def test_submit_agent_turn_sends_command_payload(self) -> None:
@@ -223,6 +228,74 @@ class TsAgentBridgeCommandsTest(unittest.TestCase):
                 result = delete_session("chat-main", options=options)
 
             self.assertEqual(result["deletedSessionId"], "chat-main")
+
+    def test_replay_and_memory_wrappers_send_canonical_cli_commands(self) -> None:
+        with self._tempdir() as tmp:
+            root = Path(tmp)
+            options = self._make_options(root)
+            namespace = {"profile_id": "user-1", "project_id": "project-1", "memory_type": "semantic"}
+            seen: list[dict] = []
+
+            def fake_run(*args, **kwargs):  # noqa: ANN001
+                cmd = args[0]
+                input_path = Path(cmd[3])
+                output_path = Path(cmd[5])
+                request = json.loads(input_path.read_text(encoding="utf-8"))
+                seen.append(request["command"])
+                output_path.write_text(json.dumps({"ok": True}), encoding="utf-8")
+                return SimpleNamespace(returncode=0, stderr="")
+
+            with patch("src.python.api.ts_agent_bridge.subprocess.run", side_effect=fake_run):
+                replay_runtime_events("run-1", after_seq=3, options=options)
+                memory_get(namespace, "preference", options=options)
+                memory_list(namespace, options=options)
+                memory_put(namespace, "preference", {"language": "zh"}, summary="Chinese", options=options)
+                memory_delete(namespace, "preference", options=options)
+
+            self.assertEqual(
+                seen,
+                [
+                    {"type": "replay_events", "runId": "run-1", "afterSeq": 3},
+                    {"type": "memory_get", "namespace": namespace, "key": "preference"},
+                    {"type": "memory_list", "namespace": namespace},
+                    {"type": "memory_put", "namespace": namespace, "key": "preference", "value": {"language": "zh"}, "summary": "Chinese"},
+                    {"type": "memory_delete", "namespace": namespace, "key": "preference"},
+                ],
+            )
+
+    def test_rejects_invalid_canonical_runtime_payload(self) -> None:
+        with self._tempdir() as tmp:
+            root = Path(tmp)
+            options = self._make_options(root)
+
+            def fake_run(*args, **kwargs):  # noqa: ANN001
+                output_path = Path(args[0][5])
+                output_path.write_text(
+                    json.dumps({"runtimeOutcome": {"status": "complete", "diagnostics": "not-an-array"}}),
+                    encoding="utf-8",
+                )
+                return SimpleNamespace(returncode=0, stderr="")
+
+            with patch("src.python.api.ts_agent_bridge.subprocess.run", side_effect=fake_run):
+                with self.assertRaisesRegex(TsAgentBridgeError, "E_TS_AGENT_RUNTIME_PAYLOAD_INVALID"):
+                    submit_agent_turn("chat-main", "你好", options=options)
+
+    def test_rejects_invalid_runtime_event_payload(self) -> None:
+        with self._tempdir() as tmp:
+            root = Path(tmp)
+            options = self._make_options(root)
+
+            def fake_run(*args, **kwargs):  # noqa: ANN001
+                output_path = Path(args[0][5])
+                output_path.write_text(
+                    json.dumps({"events": [{"schema_version": 2}]}),
+                    encoding="utf-8",
+                )
+                return SimpleNamespace(returncode=0, stderr="")
+
+            with patch("src.python.api.ts_agent_bridge.subprocess.run", side_effect=fake_run):
+                with self.assertRaisesRegex(TsAgentBridgeError, "E_TS_AGENT_RUNTIME_PAYLOAD_INVALID"):
+                    replay_runtime_events("run-1", options=options)
 
     def test_submit_agent_turn_surfaces_business_error_from_cli(self) -> None:
         with self._tempdir() as tmp:

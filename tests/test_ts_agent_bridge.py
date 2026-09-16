@@ -30,9 +30,9 @@ class TsAgentBridgeCommandHelpersTest(unittest.TestCase):
             shutil.rmtree(root, ignore_errors=True)
 
     def _make_options(self, root: Path) -> TsAgentBridgeOptions:
-        cli = root / "src" / "ts" / "dist" / "runtime"
+        cli = root / "src" / "ts" / "dist" / "langgraph-ts" / "runtime"
         cli.mkdir(parents=True, exist_ok=True)
-        (cli / "cli.js").write_text("// mock", encoding="utf-8")
+        (cli / "session-cli.js").write_text("// mock", encoding="utf-8")
         return TsAgentBridgeOptions(project_root=root)
 
     def test_create_session_sends_command_payload(self) -> None:

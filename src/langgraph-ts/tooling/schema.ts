@@ -20,14 +20,7 @@ const operationTypes = [
   "set_style_definition",
   "set_numbering_level",
   "set_settings_flag",
-  "set_attr",
-  "remove_attr",
-  "set_text",
-  "remove_node",
-  "ensure_node",
-  "replace_node_xml",
-  "merge_paragraph",
-  "split_paragraph"
+  "set_text"
 ] as const satisfies readonly OperationType[];
 
 const nonEmptyString = z.string().trim().min(1);

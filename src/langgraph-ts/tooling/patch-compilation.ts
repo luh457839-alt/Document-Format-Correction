@@ -97,19 +97,25 @@ function resolvePatchTargets(
   for (const requestedTargetId of requestedTargetIds) {
     const directTarget = targetIndex.get(requestedTargetId);
     if (directTarget) {
-      results.push(useBlockTargets ? coerceBlockTarget(bundle, directTarget, targetIndex) : directTarget);
+      results.push(input.operation === "set_text"
+        ? coerceTextTarget(bundle, directTarget)
+        : useBlockTargets ? coerceBlockTarget(bundle, directTarget, targetIndex) : directTarget);
       continue;
     }
 
     const inferredInlineTarget = targetIndex.get(`target:inline:${requestedTargetId}`);
     if (inferredInlineTarget) {
-      results.push(useBlockTargets ? coerceBlockTarget(bundle, inferredInlineTarget, targetIndex) : inferredInlineTarget);
+      results.push(input.operation === "set_text"
+        ? coerceTextTarget(bundle, inferredInlineTarget)
+        : useBlockTargets ? coerceBlockTarget(bundle, inferredInlineTarget, targetIndex) : inferredInlineTarget);
       continue;
     }
 
     const synthesizedTarget = synthesizePatchTarget(bundle, requestedTargetId, input, normalizedPayload);
     if (synthesizedTarget) {
-      results.push(useBlockTargets ? coerceBlockTarget(bundle, synthesizedTarget, targetIndex) : synthesizedTarget);
+      results.push(input.operation === "set_text"
+        ? coerceTextTarget(bundle, synthesizedTarget)
+        : useBlockTargets ? coerceBlockTarget(bundle, synthesizedTarget, targetIndex) : synthesizedTarget);
       continue;
     }
 
@@ -117,6 +123,38 @@ function resolvePatchTargets(
   }
 
   return dedupeTargets(results);
+}
+
+function coerceTextTarget(bundle: ParsedDocumentBundle, target: ResolvedPatchTarget): ResolvedPatchTarget {
+  if (target.target_kind === "inline") {
+    if (!target.locator?.xml_path.endsWith("/t")) {
+      throw patchCompileError(
+        `Inline target '${target.id}' is not an exact writable text node.`,
+        "E_DOCX_COMPLEX_TEXT_REWRITE_UNSUPPORTED"
+      );
+    }
+    return target;
+  }
+  const candidates = readPatchTargets(bundle).filter(
+    (candidate) => candidate.target_kind === "inline" && candidate.block_id === target.block_id && candidate.locator
+  );
+  if (candidates.length !== 1 || !candidates[0].locator?.xml_path.endsWith("/t")) {
+    throw patchCompileError(
+      `Paragraph '${target.block_id}' does not have a unique safe text run; complex text rewrites are unsupported.`,
+      "E_DOCX_COMPLEX_TEXT_REWRITE_UNSUPPORTED"
+    );
+  }
+  const candidate = candidates[0];
+  return {
+    id: candidate.id,
+    target_kind: candidate.target_kind,
+    part_path: candidate.part_path,
+    block_id: candidate.block_id,
+    node_id: candidate.node_id,
+    xml_tag: candidate.xml_tag,
+    parent_target_id: candidate.parent_target_id,
+    locator: candidate.locator
+  };
 }
 
 function compilePatchOperations(
@@ -134,27 +172,33 @@ function compilePatchOperations(
 
   if (input.operation === "set_style_definition") {
     for (const target of targets) {
-      for (const [name, value] of Object.entries(readNestedRecord(normalizedPayload, "style_definition"))) {
-        pushOperation({ type: "set_attr", target_id: target.id, name: ensureWordAttrName(name), value });
-      }
+      pushOperation({ type: "set_style_definition", target_id: target.id, value: normalizedPayload });
     }
     return operations;
   }
 
   if (input.operation === "set_numbering_level") {
     for (const target of targets) {
-      for (const [name, value] of Object.entries(readNestedRecord(normalizedPayload, "numbering_level"))) {
-        pushOperation({ type: "set_attr", target_id: target.id, name: ensureWordAttrName(name), value });
-      }
+      pushOperation({ type: "set_numbering_level", target_id: target.id, value: normalizedPayload });
     }
     return operations;
   }
 
   if (input.operation === "set_settings_flag") {
     for (const target of targets) {
-      for (const [name, value] of Object.entries(readNestedRecord(normalizedPayload, "settings"))) {
-        pushOperation({ type: "set_attr", target_id: target.id, name: ensureWordAttrName(name), value });
-      }
+      pushOperation({ type: "set_settings_flag", target_id: target.id, value: normalizedPayload });
+    }
+    return operations;
+  }
+
+  const typedFormatOperations = new Set([
+    "set_font", "set_size", "set_line_spacing", "set_alignment", "set_font_color", "set_bold", "set_italic",
+    "set_underline", "set_strike", "set_highlight_color", "set_all_caps", "set_page_layout", "set_paragraph_spacing",
+    "set_paragraph_indent", "set_style_definition", "set_numbering_level", "set_settings_flag"
+  ]);
+  if (typedFormatOperations.has(input.operation)) {
+    for (const target of targets) {
+      pushOperation({ type: input.operation as DocxPatchOperation["type"], target_id: target.id, value: normalizedPayload });
     }
     return operations;
   }
@@ -465,9 +509,9 @@ function sanitizeTargetSuffix(value: string): string {
   return value.replace(/[^a-zA-Z0-9:_-]+/g, "_");
 }
 
-function patchCompileError(message: string): AgentError {
+function patchCompileError(message: string, code: string = "E_PATCH_COMPILE_FAILED"): AgentError {
   return new AgentError({
-    code: "E_PATCH_COMPILE_FAILED",
+    code,
     message,
     retryable: false
   });

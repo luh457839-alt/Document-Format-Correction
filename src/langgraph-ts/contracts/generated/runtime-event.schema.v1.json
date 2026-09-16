@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "dfc/runtime-event.schema.v1.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "event_id", "run_id", "thread_id", "seq", "occurred_at", "type", "source", "payload"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "event_id": { "type": "string", "minLength": 1 },
+    "run_id": { "type": "string", "minLength": 1 },
+    "thread_id": { "type": "string", "minLength": 1 },
+    "seq": { "type": "integer", "minimum": 0 },
+    "occurred_at": { "type": "string", "format": "date-time" },
+    "type": { "enum": ["run.started", "node.started", "node.updated", "tool.started", "tool.completed", "tool.failed", "artifact.created", "run.interrupted", "run.completed", "run.failed"] },
+    "source": { "type": "string", "minLength": 1 },
+    "payload": {}
+  }
+}

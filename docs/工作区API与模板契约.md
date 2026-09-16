@@ -17,12 +17,12 @@
 - 新前端：`src/frontend/`
 - 前端 API client：`src/frontend/services/backendApiClient.ts`
 - 前端契约类型：`src/frontend/types/apiContracts.ts`
-- 当前本地 Web API host：`archive/legacy/python-host/python/gui/web_api.py`
+- 当前本地 Web API host：`src/python/gui/web_api.py`
 - runtime 输入 / 状态契约：`src/langgraph-ts/runtime/contracts.ts`
 - runtime graph：`src/langgraph-ts/runtime/graph.ts`
 - provider adapter 与强约束 tool schema：`src/langgraph-ts/model/provider-adapter.ts`
 - 文档投影类型：`src/langgraph-ts/contracts/document-contracts.ts`
-- Template v2.0 参考实现：`archive/legacy/ts-runtime/src/templates/template-contract.ts`
+- Template graph 转换入口：`src/langgraph-ts/runtime/template-cli.ts`
 
 ## 2. 可见性边界
 
@@ -715,7 +715,8 @@ Template 外部主契约继续使用 `TemplateContract`，`schema_version = "2.0
 
 已落地或保留：
 
-- 当前本地 Web API host 仍由 `archive/legacy/python-host/python/gui/web_api.py` 承载。
+- 当前本地 Web API host 由 `src/python/gui/web_api.py` 承载；session、format、template bridge 均位于 `src/python/api/`。
+- 三条文档链路分别调用 clean build 可生成的 `dist/langgraph-ts/runtime/session-cli.js`、`format-cli.js`、`template-cli.js`，并统一进入 `runDocumentAgentGraph` 与 document kernel。
 - 模板任务步骤 ID 已固定为 `load_inputs`、`run_template_pipeline`、`validate_result`、`materialize_output`。
 - `TemplateJobSnapshot` 当前已返回 `jobId`、`status`、`summary`、`steps`、`error`、`warnings`、`outputPath`。
 - 设置接口 `GET /api/model-config` 与 `PUT /api/model-config` 已存在，可由新设置页复用。

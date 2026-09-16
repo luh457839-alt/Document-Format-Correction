@@ -7,14 +7,17 @@
 `0.4.0` 版本对应当前仓库的真实形态，而不是历史设想：
 
 - 它是本地桌面应用，不是在线 SaaS。
-- 当前系统形态是“legacy 宿主兼容层 + `src/langgraph-ts/` 新主链”，其中 `archive/legacy/` 只保留迁移参考价值，不再定义当前行为。
+- 当前系统形态是“`src/python/` Python 宿主 + `src/langgraph-ts/` LangGraph 主链”。`archive/legacy/` 只保存历史材料，不参与启动、bridge 或写回。
 - 仓库当前仍处于施工中，重构在持续推进，当前 README 只描述已落地的真实能力。
-- 旧主链是 `React 前端 + Python 宿主 + TypeScript Agent Runtime`，已归档到 `archive/legacy/`。
+- 旧 Python host、旧前端和旧 TypeScript runtime 已归档到历史目录，现役代码不从中导入。
 - 新实现主战场是 `src/langgraph-ts/`，当前已承载文档解析、投影、provider adapter、runtime graph、模板分类、写类 Tool 编译与真实 DOCX 物化主链。
 - TypeScript 负责会话状态、模式判定、规划、执行编排、任务审计和运行预算。
-- Python 负责桌面 GUI、本地 Web API、TS CLI 桥接、Python 工具执行和最终 DOCX 物化。
+- Python 负责 Gradio Web UI、本地 Web API、TS CLI 桥接和只读 observation；最终 DOCX 物化只由 TypeScript document kernel 完成。
 - 文档 observation 已统一到一份共享 schema，Python 路径和 TS 原生 fallback 都向上暴露同一结构。
-- 聊天式处理和模板式处理共享同一套宿主与运行时基础设施。
+- 普通会话、格式化任务和模板任务共享同一套 Python 宿主，但 runtime 入口仍分三类维护：
+  - 普通会话：LangGraph session bridge，调用 `src/ts/dist/langgraph-ts/runtime/session-cli.js`。
+  - 格式化任务：LangGraph format runtime，调用 `src/ts/dist/langgraph-ts/runtime/format-cli.js`。
+  - 模板任务：LangGraph template bridge，调用 `src/ts/dist/langgraph-ts/runtime/template-cli.js`。
 
 本次 `0.4.0` 迭代补齐了当前主链的关键能力：
 
@@ -49,11 +52,11 @@
 
 ## 仓库结构
 
-- `src/langgraph-ts/`：当前主链代码，包含 document-core、contracts、projections、model、runtime、tooling 以及分层回归测试。
-- `src/ts/`：新骨架沿用的 TypeScript 构建与测试包配置。
-- `archive/legacy/python-host/`：旧 Python 宿主与工具链。
-- `archive/legacy/frontend/`：旧桌面前端。
-- `archive/legacy/ts-runtime/`：旧 TypeScript runtime 与测试。
+- `src/langgraph-ts/`：当前 LangGraph runtime 源码，包含 document-core、contracts、projections、model、runtime、tooling 以及分层回归测试。
+- `src/python/`：唯一现役 Python host，承载桌面 GUI、本地 Web API 和三个轻量 bridge。
+- `src/ts/`：TypeScript package/build harness，负责依赖、Vitest、tsconfig 和 `dist/` 产物，不承载 runtime 源码。
+- `src/python/webapp/`：Gradio Web 前端与 API client。
+- 历史归档目录：仅供迁移追溯，不允许作为新运行时依赖或 fallback。
 - `docs/`：用户与开发者文档。
 - `tests/`：根级 Python 测试与回归测试。
 
@@ -63,7 +66,7 @@
 - Node.js（建议使用当前 LTS）
 - `python-docx`
 - `lxml`
-- GUI 场景额外需要 `PyQt5` 与 `PyQtWebEngine`
+- Web UI 场景额外需要 `gradio`
 
 安装 Python 依赖时：
 
@@ -86,7 +89,7 @@ pip install -e ".[gui]"
 
 - 创建项目本地虚拟环境 `.venv`
 - 安装 Python 核心依赖与 GUI 依赖
-- 安装并构建 `src/ts` 与 `src/frontend`
+- 安装并构建 `src/ts`
 - 若 `config.json` 不存在，则从 `config.example.json` 自动生成
 
 如需安装完成后立即尝试启动：
@@ -112,13 +115,7 @@ npm install
 npm run build
 ```
 
-3. 构建桌面前端
-
-```powershell
-cd src/frontend
-npm install
-npm run build
-```
+3. Gradio 前端由 Python 启动器直接提供，无需单独构建。
 
 ### 配置模型
 
@@ -195,12 +192,13 @@ launch_gui.bat
 
 启动器会检查：
 
-- `PyQt5` 与 `PyQtWebEngine`
+- `gradio`
 - `node` 是否可用
 - `config.json` 是否存在
-- `src/ts/dist/runtime/cli.js` 是否存在
-- `src/frontend/dist/index.html` 是否存在
-- `src/ts/src` 是否比 `src/ts/dist` 更新
+- `src/ts/dist/langgraph-ts/runtime/session-cli.js` 是否存在
+- `src/ts/dist/langgraph-ts/runtime/format-cli.js` 是否可由当前构建生成
+- `src/ts/dist/langgraph-ts/runtime/template-cli.js` 是否存在
+- `src/langgraph-ts` 是否比 `src/ts/dist/langgraph-ts` 更新
 
 ## 典型使用流程
 
@@ -277,7 +275,7 @@ python prompt_generator.py
 - `output/`：生成后的 DOCX
 - `agent_workspace/`：运行时工作区
 - `.tmp/`：临时目录
-- `.tmp/qtwebengine/`：Qt WebEngine 运行时目录
+- `.tmp/web_uploads/`：Web 上传临时目录
 
 ## 常见问题
 
@@ -290,7 +288,7 @@ pip install -e .
 pip install -e ".[gui]"
 ```
 
-### 启动器提示 `src/ts/dist` 或 `src/frontend/dist` 不存在
+### 启动器提示 `src/ts/dist` 不存在
 
 说明构建产物缺失，重新执行：
 
@@ -300,15 +298,9 @@ npm install
 npm run build
 ```
 
-```powershell
-cd src/frontend
-npm install
-npm run build
-```
+### 修改源码后，运行时仍是旧版本
 
-### 修改源码后，GUI 里仍是旧版本
-
-桌面应用读取的是构建产物，不是源码目录。只要改了 `src/ts/src/` 或 `src/frontend/`，就需要重新构建。
+只要改了 `src/langgraph-ts/`，就需要在 `src/ts` 重新构建。
 
 ### 同步请求超时，是不是已经失败了
 
@@ -341,8 +333,11 @@ npm run build
 - `src/langgraph-ts/projections/build-chat-projection.ts`
 - `src/langgraph-ts/projections/build-template-projection.ts`
 - `scripts/launch_gui.py`
-- `archive/legacy/python-host/gui/web_window.py`
-- `archive/legacy/python-host/gui/web_api.py`
-- `archive/legacy/frontend/store/useChatStore.ts`
-- `archive/legacy/ts-runtime/src/runtime/session-service.ts`
-- `archive/legacy/ts-runtime/src/runtime/engine.ts`
+- `src/python/gui/web_api.py`
+- `src/python/api/ts_agent_bridge.py`
+- `src/python/api/langgraph_format_bridge.py`
+- `src/python/api/template_bridge.py`
+- `src/python/webapp/gradio_app.py`
+- `src/python/webapp/api_client.py`
+
+历史归档不属于现役运行边界；排查当前行为时只从 `src/python/` 与 `src/langgraph-ts/` 进入。

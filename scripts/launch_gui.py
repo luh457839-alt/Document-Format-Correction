@@ -6,14 +6,23 @@ import sys
 from pathlib import Path
 from typing import Iterable
 
-# Bootstrap archive modules before importing from _host.*
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _bootstrap import PROJECT_ROOT, load_all
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
 
-load_all()
-
-from _host.core.model_config import load_model_config
-from _host.core.project_paths import CONFIG_PATH, FRONTEND_DIST_DIR, TS_ROOT
+from src.python.core.model_config import load_model_config
+from src.python.core.project_paths import (
+    CONFIG_PATH,
+    FORMAT_CLI_PATH,
+    LANGGRAPH_TS_ROOT,
+    SESSION_CLI_PATH,
+    TEMPLATE_CLI_PATH,
+    TS_DIST_ROOT,
+    TS_ROOT,
+)
+# Kept as an import-time compatibility symbol for older launcher tests; Gradio
+# no longer requires a frontend dist artifact.
+FRONTEND_INDEX_HTML = TS_ROOT.parent / "frontend" / "dist" / "index.html"
 
 
 class LaunchCheckError(RuntimeError):
@@ -58,16 +67,17 @@ def _ensure_model_config() -> None:
     _require_path(CONFIG_PATH, "模型配置文件", "启动器已尝试生成默认配置，请检查文件权限或磁盘状态。")
 
 
-def _iter_files(root: Path) -> Iterable[Path]:
+def _iter_files(root: Path, *, ignored_parts: set[str] | None = None) -> Iterable[Path]:
     if not root.exists():
         return ()
-    return (path for path in root.rglob("*") if path.is_file())
+    ignored = ignored_parts or set()
+    return (path for path in root.rglob("*") if path.is_file() and not ignored.intersection(path.parts))
 
 
-def _latest_file(root: Path) -> Path | None:
+def _latest_file(root: Path, *, ignored_parts: set[str] | None = None) -> Path | None:
     latest_path: Path | None = None
     latest_mtime = float("-inf")
-    for path in _iter_files(root):
+    for path in _iter_files(root, ignored_parts=ignored_parts):
         mtime = path.stat().st_mtime
         if mtime > latest_mtime:
             latest_mtime = mtime
@@ -76,9 +86,8 @@ def _latest_file(root: Path) -> Path | None:
 
 
 def _ensure_ts_dist_is_fresh() -> None:
-    ts_src_root = TS_ROOT / "src"
-    ts_dist_root = TS_ROOT / "dist"
-    latest_src = _latest_file(ts_src_root)
+    ts_dist_root = TS_DIST_ROOT / "langgraph-ts"
+    latest_src = _latest_file(LANGGRAPH_TS_ROOT, ignored_parts={"tests"})
     latest_dist = _latest_file(ts_dist_root)
     if latest_src is None or latest_dist is None:
         return
@@ -86,7 +95,7 @@ def _ensure_ts_dist_is_fresh() -> None:
         return
 
     raise LaunchCheckError(
-        "检测到 `src/ts/src` 比 `src/ts/dist` 更新，当前 TS Agent 构建产物已过期。\n"
+        "检测到 `src/langgraph-ts` 比 `src/ts/dist/langgraph-ts` 更新，当前 LangGraph runtime 构建产物已过期。\n"
         f"较新的源码文件：{latest_src}\n"
         f"较新的构建产物：{latest_dist}\n"
         "请先在 `src/ts` 目录执行：npm run build"
@@ -103,8 +112,7 @@ def _run_gui() -> int:
 
 
 def perform_preflight_checks() -> None:
-    _require_python_module("PyQt5", 'pip install -e ".[gui]"')
-    _require_python_module("PyQt5.QtWebEngineWidgets", 'pip install -e ".[gui]"')
+    _require_python_module("gradio", 'pip install -e ".[gui]"')
     _require_node()
     _ensure_model_config()
 
@@ -114,16 +122,21 @@ def perform_preflight_checks() -> None:
         "请确认仓库结构完整，`src/ts` 未缺失。",
     )
     _require_path(
-        TS_ROOT / "dist" / "runtime" / "cli.js",
-        "TS Agent 构建产物",
+        SESSION_CLI_PATH,
+        "TS Agent session 构建产物",
+        "请先在 `src/ts` 目录执行：npm install && npm run build",
+    )
+    _require_path(
+        FORMAT_CLI_PATH,
+        "LangGraph format runtime 构建产物",
+        "请先在 `src/ts` 目录执行：npm install && npm run build",
+    )
+    _require_path(
+        TEMPLATE_CLI_PATH,
+        "LangGraph template runtime 构建产物",
         "请先在 `src/ts` 目录执行：npm install && npm run build",
     )
     _ensure_ts_dist_is_fresh()
-    _require_path(
-        FRONTEND_DIST_DIR / "index.html",
-        "桌面前端构建产物",
-        "请先在 `src/frontend` 目录执行：npm install && npm run build",
-    )
 
 
 def main() -> int:

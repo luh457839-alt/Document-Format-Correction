@@ -76,9 +76,6 @@ export function mapLegacyStateToBundle(state: DocxObservationState, docxPath: st
       patchTargets: structuredClone(state.patch_targets)
     },
     document_package: mapPackageModel(state.package_model),
-    package_snapshot: {
-      parts: {}
-    },
     structure_index: mapStructureIndex(state.structure_index),
     relationship_graph: relationshipGraph
   };

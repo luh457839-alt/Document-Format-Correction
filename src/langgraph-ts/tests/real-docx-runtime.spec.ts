@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import {
+  createDocxFromWordXmlDirectoryFixture,
   createRealDocxFixture,
   getRealDocxSample,
   parseOutputDocx,
@@ -15,6 +16,135 @@ afterEach(async () => {
 });
 
 describe("real docx runtime loop", () => {
+  it("materializes font, bold, indent, style, and numbering writes on docs/runtime-regression fixture package", async () => {
+    const fixture = await createDocxFromWordXmlDirectoryFixture();
+    cleanups.push(() => fixture.cleanup());
+
+    const title = fixture.findInlineTargetByText("“慧眼垄行”——设施农业数智化作业开拓者");
+    const numberedParagraph = fixture.findBlockTargetByPartTextContains("word/document.xml", "极速适配");
+    let outputPath = fixture.outputPath("runtime-word-xml-fixture");
+
+    const result = await runPhase3WithStaticModel(fixture, {
+      thread_id: "real-word-xml-runtime",
+      output_path: outputPath,
+      user_message: "修改真实 XML 包中的标题、编号段落、样式和编号"
+    }, [
+      {
+        type: "ai",
+        text: "修改真实 XML 包重建的 DOCX。",
+        toolCalls: [
+          {
+            id: "word-xml-title-font",
+            name: "write_document",
+            args: {
+              request_id: "word-xml-title-font",
+              operation: "set_font",
+              target: {
+                kind: "patch_targets",
+                patch_target_ids: [title.target.id],
+                patch_part_paths: [title.target.part_path]
+              },
+              payload: { font_name: "Arial" }
+            } satisfies WriteToolInput
+          },
+          {
+            id: "word-xml-title-size",
+            name: "write_document",
+            args: {
+              request_id: "word-xml-title-size",
+              operation: "set_size",
+              target: {
+                kind: "patch_targets",
+                patch_target_ids: [title.target.id],
+                patch_part_paths: [title.target.part_path]
+              },
+              payload: { font_size_pt: 16 }
+            } satisfies WriteToolInput
+          },
+          {
+            id: "word-xml-title-bold",
+            name: "write_document",
+            args: {
+              request_id: "word-xml-title-bold",
+              operation: "set_bold",
+              target: {
+                kind: "patch_targets",
+                patch_target_ids: [title.target.id],
+                patch_part_paths: [title.target.part_path]
+              },
+              payload: { is_bold: true }
+            } satisfies WriteToolInput
+          },
+          {
+            id: "word-xml-numbered-indent",
+            name: "write_document",
+            args: {
+              request_id: "word-xml-numbered-indent",
+              operation: "set_paragraph_indent",
+              target: {
+                kind: "patch_targets",
+                patch_target_ids: [numberedParagraph.id],
+                patch_part_paths: [numberedParagraph.part_path]
+              },
+              payload: { first_line_indent_pt: 24 }
+            } satisfies WriteToolInput
+          },
+          {
+            id: "word-xml-style",
+            name: "write_document",
+            args: {
+              request_id: "word-xml-style",
+              operation: "set_style_definition",
+              target: {
+                kind: "patch_targets",
+                patch_target_ids: ["target:styles:style:Heading1"],
+                patch_part_paths: ["word/styles.xml"]
+              },
+              payload: { style_definition: { color: "336699" } }
+            } satisfies WriteToolInput
+          },
+          {
+            id: "word-xml-numbering",
+            name: "write_document",
+            args: {
+              request_id: "word-xml-numbering",
+              operation: "set_numbering_level",
+              target: {
+                kind: "patch_targets",
+                patch_target_ids: ["target:numbering:1:0"],
+                patch_part_paths: ["word/numbering.xml"]
+              },
+              payload: { numbering_level: { lvlText: "第%1项" } }
+            } satisfies WriteToolInput
+          }
+        ]
+      },
+      {
+        type: "ai",
+        text: "真实 XML 包已更新。"
+      }
+    ]);
+
+    outputPath = result.artifacts.output_docx_path!;
+    const documentXml = await readZipText(outputPath, "word/document.xml");
+    const stylesXml = await readZipText(outputPath, "word/styles.xml");
+    const numberingXml = await readZipText(outputPath, "word/numbering.xml");
+
+    expect(documentXml).toMatch(/w:rFonts[^>]*w:ascii="Arial"/);
+    expect(documentXml).toMatch(/<w:sz\b[^>]*w:val="32"/);
+    expect(documentXml).toMatch(/<w:b\b[^>]*w:val="1"/);
+    expect(documentXml).toMatch(/<w:bCs\b[^>]*w:val="1"/);
+    expect(documentXml).toMatch(/<w:ind\b[^>]*w:firstLine="480"/);
+    expect(stylesXml).toMatch(/w:color[^>]*w:val="336699"/);
+    expect(numberingXml).toMatch(/第%1项/);
+
+    const reparsed = await parseOutputDocx(outputPath, "word-xml-regression");
+    const reparsedTitle = reparsed.document_ast.inlineNodes.find((node) => node.id === title.runId);
+    expect(reparsedTitle?.style?.fontName).toBe("Arial");
+    expect(reparsedTitle?.style?.fontSizePt).toBe(16);
+    expect(reparsedTitle?.style?.isBold).toBe(true);
+  }, 15000);
+
   it("keeps key structure stable after body, table, and header/footer writes on 标准正文样本", async () => {
     const fixture = await createRealDocxFixture(getRealDocxSample("standard"));
     cleanups.push(() => fixture.cleanup());
@@ -24,7 +154,7 @@ describe("real docx runtime loop", () => {
     const header = fixture.findBlockTargetByPartTextContains("word/header1.xml", "页眉");
     const footer = fixture.findBlockTargetByPartTextContains("word/footer1.xml", "页脚");
     const paragraphBlock = fixture.findBlockTargetByText("这是一个标准正文段落，用于验证主链基础闭环。");
-    const outputPath = fixture.outputPath("runtime-standard");
+    let outputPath = fixture.outputPath("runtime-standard");
 
     const result = await runPhase3WithStaticModel(fixture, {
       thread_id: "real-standard-runtime",
@@ -113,7 +243,7 @@ describe("real docx runtime loop", () => {
       }
     ]);
 
-    expect(result.artifacts.output_docx_path).toBe(outputPath);
+    outputPath = result.artifacts.output_docx_path!;
 
     const reparsed = await parseOutputDocx(outputPath, "standard");
     expect(reparsed.structure_index.paragraphs).toHaveLength(fixture.bundle.structure_index.paragraphs.length);
@@ -139,7 +269,7 @@ describe("real docx runtime loop", () => {
     cleanups.push(() => fixture.cleanup());
 
     const caption = fixture.findInlineTargetByText("图 1. 本地真实图片素材占位");
-    const outputPath = fixture.outputPath("runtime-image");
+    let outputPath = fixture.outputPath("runtime-image");
 
     const result = await runPhase3WithStaticModel(fixture, {
       thread_id: "real-image-runtime",
@@ -172,7 +302,7 @@ describe("real docx runtime loop", () => {
       }
     ]);
 
-    expect(result.artifacts.output_docx_path).toBe(outputPath);
+    outputPath = result.artifacts.output_docx_path!;
     const mediaListing = await readZipText(outputPath, "word/_rels/document.xml.rels");
     const reparsed = await parseOutputDocx(outputPath, "image");
 
@@ -181,14 +311,14 @@ describe("real docx runtime loop", () => {
     expect(reparsed.document_ast.inlineNodes.find((node) => node.id === caption.runId)?.text).toBe("图 1. 图注改写后保留图片关系");
   });
 
-  it("writes multi-section header/footer content without changing counts on 含页眉页脚样本", async () => {
+  it("writes exact multi-section header/footer text nodes without changing counts on 含页眉页脚样本", async () => {
     const fixture = await createRealDocxFixture(getRealDocxSample("headersFooters"));
     cleanups.push(() => fixture.cleanup());
 
-    const firstSectionHeader = fixture.findBlockTargetByPartTextContains("word/header2.xml", "2026");
-    const secondSectionHeader = fixture.findBlockTargetByPartTextContains("word/header4.xml", "页眉占位");
-    const secondSectionFooter = fixture.findBlockTargetByPartTextContains("word/footer4.xml", "页脚占位");
-    const outputPath = fixture.outputPath("runtime-headers-footers");
+    const firstSectionHeader = fixture.findFirstWritableInlineInPart("word/header2.xml");
+    const secondSectionHeader = fixture.findFirstWritableInlineInPart("word/header4.xml");
+    const secondSectionFooter = fixture.findFirstWritableInlineInPart("word/footer4.xml");
+    let outputPath = fixture.outputPath("runtime-headers-footers");
 
     const result = await runPhase3WithStaticModel(fixture, {
       thread_id: "real-header-footer-runtime",
@@ -207,10 +337,10 @@ describe("real docx runtime loop", () => {
               operation: "set_text",
               target: {
                 kind: "patch_targets",
-                patch_target_ids: [firstSectionHeader.id],
-                patch_part_paths: [firstSectionHeader.part_path]
+                patch_target_ids: [firstSectionHeader.target.id],
+                patch_part_paths: [firstSectionHeader.target.part_path]
               },
-              payload: { value: "第一页页眉（已更新）" }
+              payload: { value: "2030" }
             } satisfies WriteToolInput
           },
           {
@@ -221,10 +351,10 @@ describe("real docx runtime loop", () => {
               operation: "set_text",
               target: {
                 kind: "patch_targets",
-                patch_target_ids: [secondSectionHeader.id],
-                patch_part_paths: [secondSectionHeader.part_path]
+                patch_target_ids: [secondSectionHeader.target.id],
+                patch_part_paths: [secondSectionHeader.target.part_path]
               },
-              payload: { value: "第二节页眉（已更新）" }
+              payload: { value: "已更新第二节" }
             } satisfies WriteToolInput
           },
           {
@@ -235,10 +365,10 @@ describe("real docx runtime loop", () => {
               operation: "set_text",
               target: {
                 kind: "patch_targets",
-                patch_target_ids: [secondSectionFooter.id],
-                patch_part_paths: [secondSectionFooter.part_path]
+                patch_target_ids: [secondSectionFooter.target.id],
+                patch_part_paths: [secondSectionFooter.target.part_path]
               },
-              payload: { value: "第二节页脚（已更新）" }
+              payload: { value: "已更新第二节" }
             } satisfies WriteToolInput
           }
         ]
@@ -249,7 +379,7 @@ describe("real docx runtime loop", () => {
       }
     ]);
 
-    expect(result.artifacts.output_docx_path).toBe(outputPath);
+    outputPath = result.artifacts.output_docx_path!;
     const reparsed = await parseOutputDocx(outputPath, "headers-footers");
     expect(reparsed.document_ast.documentMeta.totalHeaders).toBe(4);
     expect(reparsed.document_ast.documentMeta.totalFooters).toBe(4);
@@ -258,17 +388,17 @@ describe("real docx runtime loop", () => {
     );
     expect(
       reparsed.structure_index.paragraphs.some(
-        (entry) => entry.partPath === "word/header2.xml" && entry.text === "第一页页眉（已更新）"
+        (entry) => entry.partPath === "word/header2.xml" && entry.text === "2030年5月13日"
       )
     ).toBe(true);
     expect(
       reparsed.structure_index.paragraphs.some(
-        (entry) => entry.partPath === "word/header4.xml" && entry.text === "第二节页眉（已更新）"
+        (entry) => entry.partPath === "word/header4.xml" && entry.text === "已更新第二节 页眉占位"
       )
     ).toBe(true);
     expect(
       reparsed.structure_index.paragraphs.some(
-        (entry) => entry.partPath === "word/footer4.xml" && entry.text === "第二节页脚（已更新）"
+        (entry) => entry.partPath === "word/footer4.xml" && entry.text === "已更新第二节 页脚占位"
       )
     ).toBe(true);
   });
@@ -279,8 +409,8 @@ describe("real docx runtime loop", () => {
     cleanups.push(() => styleFixture.cleanup(), () => settingsFixture.cleanup());
 
     const heading = styleFixture.findInlineTargetByText("二级标题样式");
-    const outputStylePath = styleFixture.outputPath("runtime-styles");
-    const outputSettingsPath = settingsFixture.outputPath("runtime-settings");
+    let outputStylePath = styleFixture.outputPath("runtime-styles");
+    let outputSettingsPath = settingsFixture.outputPath("runtime-settings");
 
     const styleRun = await runPhase3WithStaticModel(styleFixture, {
       thread_id: "real-style-runtime",
@@ -341,7 +471,7 @@ describe("real docx runtime loop", () => {
       }
     ]);
 
-    expect(styleRun.artifacts.output_docx_path).toBe(outputStylePath);
+    outputStylePath = styleRun.artifacts.output_docx_path!;
     expect(await readZipText(outputStylePath, "word/numbering.xml")).toMatch(/%1、/);
     const reparsedStyles = await parseOutputDocx(outputStylePath, "styles");
     expect(reparsedStyles.document_ast.inlineNodes.find((node) => node.id === heading.runId)?.style?.fontName).toBe("Arial");
@@ -387,7 +517,7 @@ describe("real docx runtime loop", () => {
                 patch_target_ids: ["target:settings:settings"],
                 patch_part_paths: ["word/settings.xml"]
               },
-              payload: { settings: { zoom: "bestFit" } }
+              payload: { settings: { zoom: "fullPage" } }
             } satisfies WriteToolInput
           }
         ]
@@ -398,17 +528,17 @@ describe("real docx runtime loop", () => {
       }
     ]);
 
-    expect(settingsRun.artifacts.output_docx_path).toBe(outputSettingsPath);
+    outputSettingsPath = settingsRun.artifacts.output_docx_path!;
     expect(await readZipText(outputSettingsPath, "word/document.xml")).toMatch(/w:pgSz|w:pgMar/);
     expect(await readZipText(outputSettingsPath, "word/settings.xml")).toMatch(/w:zoom/);
     expect(await readZipText(outputSettingsPath, "word/_rels/document.xml.rels")).toMatch(/relationships\/settings/);
-  });
+  }, 30_000);
 
   it("synchronizes title-like paragraph font to body baseline on 样式与编号差异样本 without changing structure fields", async () => {
     const fixture = await createRealDocxFixture(getRealDocxSample("stylesNumbering"));
     cleanups.push(() => fixture.cleanup());
 
-    const outputPath = fixture.outputPath("runtime-semantic-title-font");
+    let outputPath = fixture.outputPath("runtime-semantic-title-font");
     const originalNumberingXml = await readZipText(fixture.docxPath, "word/numbering.xml");
 
     const result = await runPhase3WithStaticModel(fixture, {
@@ -445,7 +575,7 @@ describe("real docx runtime loop", () => {
     ]);
 
     if (result.artifacts.output_docx_path) {
-      expect(result.artifacts.output_docx_path).toBe(outputPath);
+      outputPath = result.artifacts.output_docx_path!;
       expect(result.state.diagnostics).toEqual(
         expect.arrayContaining([
           expect.objectContaining({
@@ -478,7 +608,7 @@ describe("real docx runtime loop", () => {
     const numberingParagraph = fixture.findBlockTargetByText("一级编号项 A");
     const header = fixture.findBlockTargetByPartTextContains("word/header1.xml", "页眉");
     const tableCell = fixture.findInlineTargetByText("组合要素");
-    const outputPath = fixture.outputPath("runtime-complex");
+    let outputPath = fixture.outputPath("runtime-complex");
 
     const result = await runPhase3WithStaticModel(fixture, {
       thread_id: "real-complex-runtime",
@@ -553,7 +683,7 @@ describe("real docx runtime loop", () => {
       }
     ]);
 
-    expect(result.artifacts.output_docx_path).toBe(outputPath);
+    outputPath = result.artifacts.output_docx_path!;
     const relsXml = await readZipText(outputPath, "word/_rels/document.xml.rels");
     expect(relsXml).toMatch(/relationships\/image/);
     expect(relsXml).toMatch(/relationships\/hyperlink/);
@@ -577,7 +707,7 @@ describe("real docx runtime loop", () => {
     cleanups.push(() => fixture.cleanup());
 
     const body = fixture.findInlineTargetByText("这是一个标准正文段落，用于验证主链基础闭环。");
-    const outputPath = fixture.outputPath("runtime-template-classified");
+    let outputPath = fixture.outputPath("runtime-template-classified");
 
     const result = await runPhase3WithStaticModel(fixture, {
       thread_id: "real-template-classified-runtime",
@@ -604,7 +734,7 @@ describe("real docx runtime loop", () => {
       }
     }, []);
 
-    expect(result.artifacts.output_docx_path).toBe(outputPath);
+    outputPath = result.artifacts.output_docx_path!;
     expect(result.state.semantic_tags.length).toBeGreaterThan(0);
     expect(result.state.semantic_tags).not.toEqual(["ignore_config_tags"]);
     expect(result.state.diagnostics).toEqual(

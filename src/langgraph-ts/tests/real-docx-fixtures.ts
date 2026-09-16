@@ -1,11 +1,15 @@
 import { fileURLToPath } from "node:url";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
-import os from "node:os";
+import { copyFile, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import JSZip from "jszip";
 import type { BaseMessage, AIMessage } from "@langchain/core/messages";
 import { parseDocumentBundle } from "../document-core/parse-document-bundle.js";
-import { tryCreateRuntimeModelFromConfig } from "../model/model-factory.js";
+import {
+  preflightRuntimeModelFromConfig,
+  resolveModelConfigPath,
+  tryCreateRuntimeModelFromConfig,
+  type ModelEndpointPreflightResult
+} from "../model/model-factory.js";
 import { runDocumentAgentGraph } from "../runtime/graph.js";
 import type {
   RuntimeCheckpointer,
@@ -20,6 +24,9 @@ import { normalizeProviderWriteToolInput } from "../model/provider-adapter.js";
 
 const THIS_DIR = path.dirname(fileURLToPath(import.meta.url));
 const DOCS_DIR = path.resolve(THIS_DIR, "..", "..", "..", "docs");
+const RUNTIME_REGRESSION_DIR = path.join(DOCS_DIR, "runtime-regression");
+const REGRESSION_FIXTURES_DIR = path.join(RUNTIME_REGRESSION_DIR, "fixtures");
+const REGRESSION_OUTPUTS_DIR = path.join(RUNTIME_REGRESSION_DIR, "outputs");
 const SUPPORT_DIR_PREFIX = "langgraph-real-docx-";
 
 export interface RealDocxSampleSpec {
@@ -196,11 +203,45 @@ export function getRealDocxSample(key: RealDocxSampleSpec["key"]): RealDocxSampl
 }
 
 export async function createRealDocxFixture(sample: RealDocxSampleSpec): Promise<RealDocxFixture> {
-  const dir = await mkdtemp(path.join(os.tmpdir(), SUPPORT_DIR_PREFIX));
-  const docxPath = path.join(DOCS_DIR, sample.fileName);
+  const dir = await makeRegressionOutputDir();
+  const sourceDocxPath = path.join(DOCS_DIR, sample.fileName);
+  const docxPath = path.join(dir, sample.fileName);
+  await copyFile(sourceDocxPath, docxPath);
   const mediaDir = path.join(dir, "media");
   const bundle = await parseDocumentBundle({ docxPath, mediaDir });
   return new RealDocxFixture(sample, dir, docxPath, bundle);
+}
+
+export async function createDocxFromWordXmlDirectoryFixture(): Promise<RealDocxFixture> {
+  const dir = await makeRegressionOutputDir();
+  const sourceDir = path.join(REGRESSION_FIXTURES_DIR, "word-xml-format");
+  const docxPath = path.join(dir, "word-xml-fixture.docx");
+  const zip = new JSZip();
+  await addDirectoryToZip(zip, sourceDir, "");
+  await writeFile(docxPath, await zip.generateAsync({ type: "nodebuffer" }));
+  const bundle = await parseDocumentBundle({ docxPath, mediaDir: path.join(dir, "media") });
+  return new RealDocxFixture(
+    {
+      key: "standard",
+      name: "word xml格式重建样本",
+      fileName: "word-xml-fixture.docx",
+      expected: {
+        paragraphs: bundle.document_ast.documentMeta.totalParagraphs,
+        tables: bundle.document_ast.documentMeta.totalTables,
+        images: bundle.document_ast.documentMeta.totalImages ?? 0,
+        headers: bundle.document_ast.documentMeta.totalHeaders ?? 0,
+        footers: bundle.document_ast.documentMeta.totalFooters ?? 0,
+        relationships: bundle.document_package.packageMeta.relationshipCount,
+        hasStyles: bundle.document_package.parts.some((part) => part.path === "word/styles.xml"),
+        hasNumbering: bundle.document_package.parts.some((part) => part.path === "word/numbering.xml"),
+        hasSettings: bundle.document_package.parts.some((part) => part.path === "word/settings.xml"),
+        hyperlinkRels: countRelationships(bundle, /hyperlink/i)
+      }
+    },
+    dir,
+    docxPath,
+    bundle
+  );
 }
 
 export class RealDocxFixture {
@@ -292,15 +333,30 @@ export function collectBundleHealth(bundle: ParsedDocumentBundle) {
     headers: bundle.document_ast.documentMeta.totalHeaders ?? 0,
     footers: bundle.document_ast.documentMeta.totalFooters ?? 0,
     relationships: bundle.document_package.packageMeta.relationshipCount,
-    hasStyles: Boolean(bundle.package_snapshot.parts["word/styles.xml"]),
-    hasNumbering: Boolean(bundle.package_snapshot.parts["word/numbering.xml"]),
-    hasSettings: Boolean(bundle.package_snapshot.parts["word/settings.xml"]),
+    hasStyles: bundle.document_package.parts.some((part) => part.path === "word/styles.xml"),
+    hasNumbering: bundle.document_package.parts.some((part) => part.path === "word/numbering.xml"),
+    hasSettings: bundle.document_package.parts.some((part) => part.path === "word/settings.xml"),
     hyperlinkRels: countRelationships(bundle, /hyperlink/i)
   };
 }
 
 export function countRelationships(bundle: ParsedDocumentBundle, pattern: RegExp): number {
   return bundle.relationship_graph.edges.filter((entry) => pattern.test(entry.type)).length;
+}
+
+async function addDirectoryToZip(zip: JSZip, sourceDir: string, zipPrefix: string): Promise<void> {
+  const entries = await readdir(sourceDir, { withFileTypes: true });
+  for (const entry of entries) {
+    const absolutePath = path.join(sourceDir, entry.name);
+    const zipPath = zipPrefix ? `${zipPrefix}/${entry.name}` : entry.name;
+    if (entry.isDirectory()) {
+      await addDirectoryToZip(zip, absolutePath, zipPath);
+      continue;
+    }
+    if (entry.isFile()) {
+      zip.file(zipPath, await readFile(absolutePath));
+    }
+  }
 }
 
 export async function loadZip(outputPath: string): Promise<JSZip> {
@@ -367,12 +423,18 @@ export class StaticModelAdapter implements RuntimeModelAdapter {
 }
 
 export async function parseOutputDocx(outputPath: string, label = "reparsed"): Promise<ParsedDocumentBundle> {
-  const mediaDir = await mkdtemp(path.join(os.tmpdir(), `${SUPPORT_DIR_PREFIX}${label}-`));
+  const mediaDir = await makeRegressionOutputDir(label);
   try {
     return await parseDocumentBundle({ docxPath: outputPath, mediaDir });
   } finally {
     await rm(mediaDir, { recursive: true, force: true });
   }
+}
+
+async function makeRegressionOutputDir(label = ""): Promise<string> {
+  await mkdir(REGRESSION_OUTPUTS_DIR, { recursive: true });
+  const safeLabel = label ? `${label.replace(/[^a-zA-Z0-9_-]+/g, "-")}-` : "";
+  return mkdtemp(path.join(REGRESSION_OUTPUTS_DIR, `${SUPPORT_DIR_PREFIX}${safeLabel}`));
 }
 
 export async function runPhase3WithStaticModel(
@@ -463,18 +525,24 @@ export async function synthesizeSmokeWriteToolInputFromPrompt(
   return undefined;
 }
 
-export function createOpenAICompatibleModelFromEnv(): {
+export type OpenAICompatibleModelResult = {
   model: RuntimeModelAdapter;
   reason?: undefined;
 } | {
   model?: undefined;
   reason: string;
-} {
+};
+
+export function createOpenAICompatibleModelFromEnv(): OpenAICompatibleModelResult {
   return tryCreateRuntimeModelFromConfig("chat");
 }
 
+export async function preflightOpenAICompatibleModelFromEnv(): Promise<ModelEndpointPreflightResult> {
+  return preflightRuntimeModelFromConfig("chat", resolveModelConfigPath());
+}
+
 async function parseBundleForSmoke(documentPath: string): Promise<ParsedDocumentBundle> {
-  const mediaDir = await mkdtemp(path.join(os.tmpdir(), `${SUPPORT_DIR_PREFIX}model-`));
+  const mediaDir = await makeRegressionOutputDir("model");
   try {
     return await parseDocumentBundle({ docxPath: documentPath, mediaDir });
   } finally {

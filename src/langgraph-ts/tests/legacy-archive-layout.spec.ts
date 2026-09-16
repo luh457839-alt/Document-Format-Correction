@@ -10,8 +10,8 @@ describe("phase 1 archive layout", () => {
     expect(existsSync(path.join(repoRoot, "archive/legacy/frontend"))).toBe(true);
     expect(existsSync(path.join(repoRoot, "archive/legacy/ts-runtime/src"))).toBe(true);
     expect(existsSync(path.join(repoRoot, "archive/legacy/ts-runtime/tests"))).toBe(true);
-    expect(existsSync(path.join(repoRoot, "src/python"))).toBe(false);
-    expect(existsSync(path.join(repoRoot, "src/frontend"))).toBe(false);
+    expect(existsSync(path.join(repoRoot, "src/python"))).toBe(true);
+    expect(existsSync(path.join(repoRoot, "src/frontend"))).toBe(true);
     expect(existsSync(path.join(repoRoot, "src/ts/src"))).toBe(false);
 
     const readme = readFileSync(path.join(repoRoot, "archive/legacy/README.md"), "utf8");

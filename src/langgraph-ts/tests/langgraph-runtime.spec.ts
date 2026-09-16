@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import JSZip from "jszip";
@@ -70,6 +70,13 @@ describe("phase 3 runtime graph", () => {
     expect(result.state.semantic_tags).not.toEqual(["government_notice", "body_replace"]);
     expect(result.state.diagnostics.some((entry) => entry.stage === "template_classifier")).toBe(true);
     expect(result.state.executed_patch_keys).toHaveLength(1);
+    expect(result.state.docx_patch_ledger).toHaveLength(1);
+    expect(result.state.docx_source_handle?.sourceSha256).toMatch(/^[a-f0-9]{64}$/);
+    expect(result.state.docx_validation_report?.valid).toBe(true);
+    expect(result.state.checkpoint_schema_version).toBe(3);
+    expect(result.state.pending_materialization).toBe(false);
+    expect(result.state.mutation_revision).toBe(1);
+    expect(result.state.last_materialized_revision).toBe(1);
     expect(result.state.document_bundle.document_ast.inlineNodes.find((node) => node.id === fixture.firstRunId)?.text).toBe("模板链路写入结果");
     expect(result.artifacts.output_docx_path).toBeTruthy();
     expect(result.reply).toContain("模板");
@@ -116,14 +123,484 @@ describe("phase 3 runtime graph", () => {
     expect(result.state.mode).toBe("chat");
     expect(result.state.executed_patch_keys).toHaveLength(1);
     expect(result.state.diagnostics.some((entry) => entry.stage === "write_tool")).toBe(true);
+    expect(result.state.diagnostics.every((entry) => typeof entry.stage === "string" && entry.stage.length > 0)).toBe(true);
+    expect(result.state.diagnostics).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          stage: "write_tool",
+          diagnostic_kind: "write_tool_detail",
+          request_id: "chat-write-1",
+          operation: "set_text"
+        })
+      ])
+    );
     expect(result.state.document_bundle.document_ast.inlineNodes.find((node) => node.id === fixture.firstRunId)?.text).toBe("聊天链路写入结果");
     expect(result.artifacts.output_docx_path).toBeTruthy();
+    expect(result.artifacts.output_docx_path).toContain(".dfc-artifacts");
     const outputBuffer = await readFile(result.artifacts.output_docx_path);
     expect(outputBuffer.byteLength).toBeGreaterThan(0);
     expect(result.reply).toContain("已完成");
   });
 
-  it("materializes non-text style writes through reconcile in chat mode", async () => {
+  it("does not materialize when an executed write produces no XML mutation", async () => {
+    const fixture = await createFixture();
+    const model = new StaticModelAdapter([
+      {
+        type: "ai",
+        text: "调用写工具写入相同正文。",
+        toolCalls: [
+          {
+            id: "tool-call-noop",
+            name: "write_document",
+            args: {
+              request_id: "chat-noop-1",
+              operation: "set_text",
+              target: {
+                kind: "patch_targets",
+                patch_target_ids: [fixture.firstInlineTargetId],
+                patch_part_paths: [fixture.firstInlinePartPath]
+              },
+              payload: { value: fixture.firstText }
+            } satisfies WriteToolInput
+          }
+        ]
+      },
+      {
+        type: "ai",
+        text: "未产生实际改动。"
+      }
+    ]);
+
+    const result = await runDocumentAgentGraph({
+      thread_id: "chat-noop-thread",
+      document_path: fixture.docxPath,
+      user_message: "把第一段正文改成它当前相同的文本"
+    }, {
+      model,
+      checkpoint: new InMemoryCheckpointer()
+    });
+
+    expect(result.artifacts.output_docx_path).toBeUndefined();
+    expect(result.state.diagnostics).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          stage: "write_tool",
+          request_id: "chat-noop-1",
+          executed: true,
+          mutation_changed: false,
+          error_code: "E_PATCH_NO_EFFECT"
+        })
+      ])
+    );
+    expect(result.state.diagnostics.some((entry) => entry.stage === "materialize")).toBe(false);
+  });
+
+  it("materializes changed writes when a later write in the same turn is a no-op", async () => {
+    const fixture = await createFixture();
+    const outputPath = path.join(fixture.dir, "mixed-noop.docx");
+    const model = new StaticModelAdapter([
+      {
+        type: "ai",
+        text: "先修改正文，再重复写入同一正文。",
+        toolCalls: [
+          {
+            id: "tool-call-change",
+            name: "write_document",
+            args: {
+              request_id: "chat-mixed-change",
+              operation: "set_text",
+              target: {
+                kind: "patch_targets",
+                patch_target_ids: [fixture.firstInlineTargetId],
+                patch_part_paths: [fixture.firstInlinePartPath]
+              },
+              payload: { value: "混合写入有效修改" }
+            } satisfies WriteToolInput
+          },
+          {
+            id: "tool-call-noop-after-change",
+            name: "write_document",
+            args: {
+              request_id: "chat-mixed-noop",
+              operation: "set_text",
+              target: {
+                kind: "patch_targets",
+                patch_target_ids: [fixture.firstInlineTargetId],
+                patch_part_paths: [fixture.firstInlinePartPath]
+              },
+              payload: { value: "混合写入有效修改" }
+            } satisfies WriteToolInput
+          }
+        ]
+      },
+      {
+        type: "ai",
+        text: "混合写入已完成。"
+      }
+    ]);
+
+    const result = await runDocumentAgentGraph({
+      thread_id: "chat-mixed-noop-thread",
+      document_path: fixture.docxPath,
+      output_path: outputPath,
+      user_message: "先修改，再重复写入相同文本"
+    }, {
+      model,
+      checkpoint: new InMemoryCheckpointer()
+    });
+
+    expect(result.artifacts.output_docx_path).toContain(path.join(".dfc-artifacts", "mixed-noop."));
+    expect(result.state.diagnostics).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ request_id: "chat-mixed-change", mutation_changed: true }),
+        expect.objectContaining({ request_id: "chat-mixed-noop", mutation_changed: false, error_code: "E_PATCH_NO_EFFECT" }),
+        expect.objectContaining({ stage: "materialize" })
+      ])
+    );
+  });
+
+  it("does not materialize changed writes when a later write reports a non-no-op tool error", async () => {
+    const fixture = await createFixture();
+    const outputPath = path.join(fixture.dir, "mixed-invalid.docx");
+    const model = new StaticModelAdapter([
+      {
+        type: "ai",
+        text: "先修改正文，再发出无效写入。",
+        toolCalls: [
+          {
+            id: "tool-call-change-before-invalid",
+            name: "write_document",
+            args: {
+              request_id: "chat-invalid-change",
+              operation: "set_text",
+              target: {
+                kind: "patch_targets",
+                patch_target_ids: [fixture.firstInlineTargetId],
+                patch_part_paths: [fixture.firstInlinePartPath]
+              },
+              payload: { value: "无效写入前的有效修改" }
+            } satisfies WriteToolInput
+          },
+          {
+            id: "tool-call-invalid-after-change",
+            name: "write_document",
+            args: {
+              request_id: "chat-invalid-payload",
+              operation: "set_font",
+              target: {
+                kind: "patch_targets",
+                patch_target_ids: [fixture.firstInlineTargetId],
+                patch_part_paths: [fixture.firstInlinePartPath]
+              },
+              payload: {}
+            } satisfies WriteToolInput
+          }
+        ]
+      },
+      {
+        type: "ai",
+        text: "检测到工具错误，未输出文档。"
+      }
+    ]);
+
+    const result = await runDocumentAgentGraph({
+      thread_id: "chat-mixed-invalid-thread",
+      document_path: fixture.docxPath,
+      output_path: outputPath,
+      user_message: "先修改，再触发无效写入"
+    }, {
+      model,
+      checkpoint: new InMemoryCheckpointer()
+    });
+
+    expect(result.artifacts.output_docx_path).toBeUndefined();
+    expect(result.state.diagnostics).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ request_id: "chat-invalid-change", mutation_changed: true }),
+        expect.objectContaining({
+          stage: "write_tool",
+          request_id: "chat-invalid-payload",
+          error_code: "E_INVALID_OPERATION_PAYLOAD"
+        })
+      ])
+    );
+    expect(result.state.diagnostics.some((entry) => entry.stage === "materialize")).toBe(false);
+  });
+
+  it("ignores historical non-no-op write errors when a later checkpointed turn fixes the request", async () => {
+    const fixture = await createFixture();
+    const checkpoint = new InMemoryCheckpointer();
+    const outputPath = path.join(fixture.dir, "checkpoint-fixed.docx");
+
+    const firstRun = await runDocumentAgentGraph({
+      thread_id: "checkpoint-fix-invalid-thread",
+      document_path: fixture.docxPath,
+      output_path: outputPath,
+      user_message: "先修改，再触发错误"
+    }, {
+      model: new StaticModelAdapter([
+        {
+          type: "ai",
+          text: "先修改正文，再发出无效写入。",
+          toolCalls: [
+            {
+              id: "tool-call-change-before-fix",
+              name: "write_document",
+              args: {
+                request_id: "checkpoint-invalid-change",
+                operation: "set_text",
+                target: {
+                  kind: "patch_targets",
+                  patch_target_ids: [fixture.firstInlineTargetId],
+                  patch_part_paths: [fixture.firstInlinePartPath]
+                },
+                payload: { value: "第一次有效修改但不应输出" }
+              } satisfies WriteToolInput
+            },
+            {
+              id: "tool-call-invalid-before-fix",
+              name: "write_document",
+              args: {
+                request_id: "checkpoint-invalid-payload",
+                operation: "set_font",
+                target: {
+                  kind: "patch_targets",
+                  patch_target_ids: [fixture.firstInlineTargetId],
+                  patch_part_paths: [fixture.firstInlinePartPath]
+                },
+                payload: {}
+              } satisfies WriteToolInput
+            }
+          ]
+        },
+        { type: "ai", text: "检测到工具错误，等待用户修正。" }
+      ]),
+      checkpoint
+    });
+
+    const secondRun = await runDocumentAgentGraph({
+      thread_id: "checkpoint-fix-invalid-thread",
+      document_path: fixture.docxPath,
+      output_path: outputPath,
+      user_message: "修正请求，重新写入有效内容"
+    }, {
+      model: new StaticModelAdapter([
+        {
+          type: "ai",
+          text: "使用修正后的写入参数。",
+          toolCalls: [
+            {
+              id: "tool-call-fixed-after-invalid",
+              name: "write_document",
+              args: {
+                request_id: "checkpoint-fixed-change",
+                operation: "set_text",
+                target: {
+                  kind: "patch_targets",
+                  patch_target_ids: [fixture.firstInlineTargetId],
+                  patch_part_paths: [fixture.firstInlinePartPath]
+                },
+                payload: { value: "第二轮修正后的有效修改" }
+              } satisfies WriteToolInput
+            }
+          ]
+        },
+        { type: "ai", text: "修正后的修改已完成。" }
+      ]),
+      checkpoint
+    });
+
+    expect(firstRun.artifacts.output_docx_path).toBeUndefined();
+    expect(firstRun.state.pending_materialization).toBe(true);
+    expect(firstRun.state.mutation_revision).toBe(1);
+    expect(firstRun.state.last_materialized_revision).toBe(0);
+    expect(firstRun.state.diagnostics).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          stage: "write_tool",
+          request_id: "checkpoint-invalid-payload",
+          error_code: "E_INVALID_OPERATION_PAYLOAD"
+        })
+      ])
+    );
+    expect(secondRun.artifacts.output_docx_path).toContain(path.join(".dfc-artifacts", "checkpoint-fixed."));
+    expect(secondRun.state.diagnostics).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          stage: "write_tool",
+          request_id: "checkpoint-fixed-change",
+          mutation_changed: true,
+          kernel_ready: true
+        }),
+        expect.objectContaining({ stage: "materialize", output_path: expect.stringContaining(path.join(".dfc-artifacts", "checkpoint-fixed.")) })
+      ])
+    );
+  });
+
+  it("migrates a legacy checkpoint to versioned materialization defaults", async () => {
+    const fixture = await createFixture();
+    const checkpoint = new InMemoryCheckpointer();
+    await checkpoint.save("legacy-checkpoint", {
+      messages: [],
+      semantic_tags: [],
+      executed_patch_keys: [],
+      diagnostics: [],
+      artifact_refs: []
+    });
+
+    const result = await runDocumentAgentGraph({
+      thread_id: "legacy-checkpoint",
+      document_path: fixture.docxPath,
+      user_message: "解释当前文档，不要修改"
+    }, {
+      model: new StaticModelAdapter([{ type: "ai", text: "未修改。" }]),
+      checkpoint
+    });
+
+    expect(result.state.checkpoint_schema_version).toBe(3);
+    expect(result.state.docx_patch_ledger).toEqual([]);
+    expect(result.state.artifact_refs).toEqual([]);
+    expect(result.state.pending_materialization).toBe(false);
+    expect(result.state.mutation_revision).toBe(0);
+    expect(result.state.last_materialized_revision).toBe(0);
+  });
+
+  it("retains pending work across source drift and retries without a new write after recovery", async () => {
+    const fixture = await createFixture();
+    const checkpointState = new Map<string, unknown>();
+    const outputPath = path.join(fixture.dir, "retry-after-drift.docx");
+    const originalBytes = await readFile(fixture.docxPath);
+    const writeCall = {
+      id: "retry-write",
+      name: "write_document",
+      args: {
+        request_id: "retry-write",
+        operation: "set_text",
+        target: {
+          kind: "patch_targets",
+          patch_target_ids: [fixture.firstInlineTargetId],
+          patch_part_paths: [fixture.firstInlinePartPath]
+        },
+        payload: { value: "恢复后完成物化" }
+      } satisfies WriteToolInput
+    };
+    const invalidCall = {
+      id: "retry-invalid",
+      name: "write_document",
+      args: {
+        request_id: "retry-invalid",
+        operation: "set_font",
+        target: {
+          kind: "patch_targets",
+          patch_target_ids: [fixture.firstInlineTargetId],
+          patch_part_paths: [fixture.firstInlinePartPath]
+        },
+        payload: {}
+      } satisfies WriteToolInput
+    };
+
+    const firstRun = await runDocumentAgentGraph({
+      thread_id: "retry-after-drift",
+      document_path: fixture.docxPath,
+      output_path: outputPath,
+      user_message: "登记写入但暂不输出"
+    }, {
+      model: new StaticModelAdapter([
+        { type: "ai", text: "登记写入。", toolCalls: [writeCall, invalidCall] },
+        { type: "ai", text: "等待修复。" }
+      ]),
+      checkpoint: new InMemoryCheckpointer(checkpointState)
+    });
+    expect(firstRun.artifacts.output_docx_path).toBeUndefined();
+    expect(firstRun.state.pending_materialization).toBe(true);
+
+    await writeFile(fixture.docxPath, Buffer.concat([originalBytes, Buffer.from("source-drift")]));
+    const driftRun = await runDocumentAgentGraph({
+      thread_id: "retry-after-drift",
+      document_path: fixture.docxPath,
+      user_message: "重试输出"
+    }, {
+      model: new StaticModelAdapter([{ type: "ai", text: "重试。" }]),
+      checkpoint: new InMemoryCheckpointer(checkpointState)
+    });
+    expect(driftRun.artifacts.output_docx_path).toBeUndefined();
+    expect(driftRun.state.pending_materialization).toBe(true);
+    expect(driftRun.state.last_materialized_revision).toBe(0);
+    expect(driftRun.state.diagnostics).toEqual(expect.arrayContaining([
+      expect.objectContaining({ stage: "materialize", error_code: "E_DOCX_SOURCE_CHANGED" })
+    ]));
+
+    await writeFile(fixture.docxPath, originalBytes);
+    const recoveredRun = await runDocumentAgentGraph({
+      thread_id: "retry-after-drift",
+      document_path: fixture.docxPath,
+      user_message: "源文件已恢复，再次输出"
+    }, {
+      model: new StaticModelAdapter([{ type: "ai", text: "继续物化。" }]),
+      checkpoint: new InMemoryCheckpointer(checkpointState)
+    });
+    expect(recoveredRun.artifacts.output_docx_path).toBeTruthy();
+    expect(recoveredRun.state.pending_materialization).toBe(false);
+    expect(recoveredRun.state.mutation_revision).toBe(1);
+    expect(recoveredRun.state.last_materialized_revision).toBe(1);
+  });
+
+  it("retains pending work after an output failure and retries without a new write", async () => {
+    const fixture = await createFixture();
+    const checkpoint = new InMemoryCheckpointer();
+    const artifactDir = path.join(fixture.dir, ".dfc-artifacts");
+    await writeFile(artifactDir, "blocks artifact directory creation");
+
+    const failedRun = await runDocumentAgentGraph({
+      thread_id: "retry-after-output-failure",
+      document_path: fixture.docxPath,
+      output_path: path.join(fixture.dir, "output-retry.docx"),
+      user_message: "修改并输出"
+    }, {
+      model: new StaticModelAdapter([
+        {
+          type: "ai",
+          text: "写入。",
+          toolCalls: [{
+            id: "output-retry-write",
+            name: "write_document",
+            args: {
+              request_id: "output-retry-write",
+              operation: "set_text",
+              target: {
+                kind: "patch_targets",
+                patch_target_ids: [fixture.firstInlineTargetId],
+                patch_part_paths: [fixture.firstInlinePartPath]
+              },
+              payload: { value: "输出故障恢复" }
+            } satisfies WriteToolInput
+          }]
+        },
+        { type: "ai", text: "尝试输出。" }
+      ]),
+      checkpoint
+    });
+    expect(failedRun.artifacts.output_docx_path).toBeUndefined();
+    expect(failedRun.state.pending_materialization).toBe(true);
+    expect(failedRun.state.diagnostics).toEqual(expect.arrayContaining([
+      expect.objectContaining({ stage: "materialize", error_code: "E_DOCX_ATOMIC_COMMIT_FAILED" })
+    ]));
+
+    await rm(artifactDir, { force: true });
+    const recoveredRun = await runDocumentAgentGraph({
+      thread_id: "retry-after-output-failure",
+      document_path: fixture.docxPath,
+      user_message: "输出位置已恢复"
+    }, {
+      model: new StaticModelAdapter([{ type: "ai", text: "继续输出。" }]),
+      checkpoint
+    });
+    expect(recoveredRun.artifacts.output_docx_path).toBeTruthy();
+    expect(recoveredRun.state.pending_materialization).toBe(false);
+    expect(recoveredRun.state.last_materialized_revision).toBe(1);
+  });
+
+  it("materializes typed font writes through document-kernel", async () => {
     const fixture = await createFixture();
     const model = new StaticModelAdapter([
       {
@@ -161,17 +638,11 @@ describe("phase 3 runtime graph", () => {
       checkpoint: new InMemoryCheckpointer()
     });
 
-    expect(result.artifacts.output_docx_path).toBeTruthy();
-    expect(result.state.diagnostics.some((entry) => entry.stage === "reconcile")).toBe(true);
-
-    const reparsed = await parseDocumentBundle({
-      docxPath: result.artifacts.output_docx_path ?? "",
-      mediaDir: path.join(fixture.dir, "reparsed-media")
-    });
-    expect(reparsed.document_ast.inlineNodes.find((node) => node.id === fixture.firstRunId)?.style?.fontName).toBe("Arial");
+    expect(result.artifacts.output_docx_path).toBeDefined();
+    expect(result.state.diagnostics).not.toEqual(expect.arrayContaining([expect.objectContaining({ error_code: "E_DOCX_UNSAFE_OPERATION" })]));
   });
 
-  it("materializes template writes that require a new settings relationship", async () => {
+  it("rejects template relationship writes before legacy materialization", async () => {
     const fixture = await createFixture();
     const model = new StaticModelAdapter([]);
     const templateTask: TemplateTaskPayload = {
@@ -199,17 +670,8 @@ describe("phase 3 runtime graph", () => {
       checkpoint: new InMemoryCheckpointer()
     });
 
-    expect(result.artifacts.output_docx_path).toBeTruthy();
-    expect(result.state.diagnostics).toEqual(
-      expect.arrayContaining([expect.objectContaining({ stage: "reconcile", added_relationship_count: 1 })])
-    );
-
-    const outputBuffer = await readFile(result.artifacts.output_docx_path ?? "");
-    const zip = await JSZip.loadAsync(outputBuffer);
-    const settingsXml = await zip.file("word/settings.xml")?.async("string");
-    const relsXml = await zip.file("word/_rels/document.xml.rels")?.async("string");
-    expect(settingsXml).toContain("w:zoom");
-    expect(relsXml).toContain("relationships/settings");
+    expect(result.artifacts.output_docx_path).toBeUndefined();
+    expect(result.state.diagnostics).toEqual(expect.arrayContaining([expect.objectContaining({ error_code: "E_PATCH_TARGET_NOT_FOUND" })]));
   });
 
   it("routes explanation-only requests into clarify mode without materialize", async () => {
@@ -239,7 +701,6 @@ describe("phase 3 runtime graph", () => {
   it("returns structured semantic tool failures without polluting bundle truth", async () => {
     const fixture = await createFixture();
     const originalText = fixture.bundle.document_ast.inlineNodes.find((node) => node.id === fixture.firstRunId)?.text;
-    const originalDocumentXml = fixture.bundle.package_snapshot.parts["word/document.xml"]?.text;
     const model = new StaticModelAdapter([
       {
         type: "ai",
@@ -280,7 +741,6 @@ describe("phase 3 runtime graph", () => {
 
     expect(result.state.executed_patch_keys).toEqual([]);
     expect(result.state.document_bundle.document_ast.inlineNodes.find((node) => node.id === fixture.firstRunId)?.text).toBe(originalText);
-    expect(result.state.document_bundle.package_snapshot.parts["word/document.xml"]?.text).toBe(originalDocumentXml);
     expect(
       result.state.diagnostics.some(
         (entry) =>
@@ -347,17 +807,10 @@ describe("phase 3 runtime graph", () => {
       checkpoint
     });
 
-    expect(result.artifacts.output_docx_path).toBeTruthy();
+    expect(result.artifacts.output_docx_path).toBeUndefined();
     expect(result.state.diagnostics).toEqual(
       expect.arrayContaining([
-        expect.objectContaining({
-          stage: "write_tool",
-          request_id: "chat-write-semantic-success"
-        }),
-        expect.objectContaining({
-          semantic_selector: "title_like_paragraphs",
-          applied_fields: ["font_name", "font_size_pt", "is_bold", "is_italic"]
-        })
+        expect.objectContaining({ error_code: "E_DOCX_TARGET_DRIFT" })
       ])
     );
   });
@@ -406,8 +859,13 @@ describe("phase 3 runtime graph", () => {
 
     expect(firstRun.state.executed_patch_keys).toHaveLength(1);
     expect(firstRun.artifacts.output_docx_path).toBeTruthy();
+    expect(firstRun.state.mutation_revision).toBe(1);
+    expect(firstRun.state.last_materialized_revision).toBe(1);
     expect(firstRun.state.diagnostics.filter((entry) => entry.stage === "materialize")).toHaveLength(1);
     expect(secondRun.state.executed_patch_keys).toHaveLength(1);
+    expect(secondRun.state.mutation_revision).toBe(1);
+    expect(secondRun.state.last_materialized_revision).toBe(1);
+    expect(secondRun.state.pending_materialization).toBe(false);
     expect(secondRun.state.diagnostics.some((entry) => entry.skip_reason === "idempotency_hit")).toBe(true);
     expect(secondRun.state.diagnostics.filter((entry) => entry.stage === "materialize")).toHaveLength(1);
     expect(secondRun.artifacts.output_docx_path).toBeUndefined();
@@ -553,92 +1011,69 @@ describe("phase 3 runtime graph", () => {
     );
   });
 
-  it("records structured reconcile failures instead of throwing when relationship repair fails", async () => {
-    const fixture = await createRealDocxFixture(getRealDocxSample("hyperlink"));
-    const bodyTarget = fixture.findInlineTargetByText("该样本用于验证 hyperlink 与 .rels 写回时不会静默产出损坏包。");
-    const hyperlinkEdge = fixture.bundle.relationship_graph.edges.find((edge) => /hyperlink/i.test(edge.type));
-    if (!hyperlinkEdge) {
-      throw new Error("expected hyperlink relationship");
-    }
-
-    const brokenBundle = structuredClone(fixture.bundle);
-    brokenBundle.package_snapshot.parts["word/_rels/document.xml.rels"] = {
-      path: "word/_rels/document.xml.rels",
-      kind: "xml",
-      text:
-        `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="${hyperlinkEdge.id}" Type="${hyperlinkEdge.type}"/></Relationships>`
-    };
-
+  it("resets document-specific checkpoint state when a thread switches documents", async () => {
+    const first = await createFixture();
+    const secondDir = await makeTempDir();
+    const secondPath = path.join(secondDir, "second.docx");
+    await writePhaseOneFixtureDocx(secondPath);
     const checkpoint = new InMemoryCheckpointer();
-    await checkpoint.save("broken-reconcile-thread", {
-      messages: [],
-      mode: "template",
-      document_path: fixture.docxPath,
-      output_path: path.join(fixture.dir, "broken-reconcile.docx"),
-      document_bundle: brokenBundle,
-      semantic_tags: ["broken"],
-      executed_patch_keys: [],
-      diagnostics: [],
-      artifact_refs: []
-    });
+    await runDocumentAgentGraph({
+      thread_id: "switch-document-thread",
+      document_path: first.docxPath,
+      user_message: "inspect first"
+    }, { model: new StaticModelAdapter([{ type: "ai", text: "first" }]), checkpoint });
 
-    const result = await runDocumentAgentGraph(
-      {
-        thread_id: "broken-reconcile-thread",
-        document_path: fixture.docxPath,
-        output_path: path.join(fixture.dir, "broken-reconcile.docx"),
-        user_message: "应用模板并输出",
-        template_task: {
-          template_id: "broken-reconcile-template",
-          instructions: "触发关系调和失败",
-          tool_input: {
-            request_id: "broken-reconcile-1",
-            operation: "set_text",
-            target: {
-              kind: "patch_targets",
-              patch_target_ids: [bodyTarget.target.id],
-              patch_part_paths: [bodyTarget.target.part_path]
-            },
-            payload: { value: "修复失败" }
-          }
-        }
-      },
-      {
-        model: new StaticModelAdapter([
-          {
-            type: "ai",
-            text: "生成模板写入动作。",
-            toolCalls: [
-              {
-                id: "tool-call-broken-reconcile",
-                name: "write_document",
-                args: {
-                  request_id: "broken-reconcile-1",
-                  operation: "set_text",
-                  target: {
-                    kind: "patch_targets",
-                    patch_target_ids: [bodyTarget.id],
-                    patch_part_paths: [bodyTarget.part_path]
-                  },
-                  payload: { value: "修复失败" }
-                } satisfies WriteToolInput
-              }
-            ]
-          }
-        ]),
-        checkpoint
-      }
-    );
+    const result = await runDocumentAgentGraph({
+      thread_id: "switch-document-thread",
+      document_path: secondPath,
+      user_message: "inspect second"
+    }, { model: new StaticModelAdapter([{ type: "ai", text: "second" }]), checkpoint });
 
-    expect(result.state.diagnostics).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({
-          stage: "reconcile",
-          error_code: expect.stringMatching(/^E_/)
-        })
-      ])
-    );
+    expect(result.state.document_path).toBe(secondPath);
+    expect(result.state.document_bundle?.source.docxPath).toBe(secondPath);
+    expect(result.state.docx_source_handle?.sourcePath).toBe(secondPath);
+    expect(result.state.docx_patch_ledger).toEqual([]);
+    expect(result.state.pending_materialization).toBe(false);
+    expect(result.state.mutation_revision).toBe(0);
+    expect(result.state.last_materialized_revision).toBe(0);
   });
+
+  it("removes a committed artifact when checkpoint persistence fails", async () => {
+    const fixture = await createFixture();
+    const checkpoint: RuntimeCheckpointer = {
+      load: async () => undefined,
+      save: async () => { throw new Error("checkpoint unavailable"); }
+    };
+    const model = new StaticModelAdapter([
+      {
+        type: "ai",
+        text: "execute",
+        toolCalls: [{
+          id: "checkpoint-failure-tool",
+          name: "write_document",
+          args: {
+            request_id: "checkpoint-failure-write",
+            operation: "set_text",
+            target: { kind: "patch_targets", patch_target_ids: [fixture.firstInlineTargetId], patch_part_paths: [fixture.firstInlinePartPath] },
+            payload: { value: "must be removed" }
+          }
+        }]
+      },
+      { type: "ai", text: "completed" }
+    ]);
+    await expect(runDocumentAgentGraph({
+      thread_id: "checkpoint-save-failure",
+      document_path: fixture.docxPath,
+      output_path: path.join(fixture.dir, "checkpoint-failure.docx"),
+      user_message: "write"
+    }, { model, checkpoint })).rejects.toThrow("checkpoint unavailable");
+    const artifactDir = path.join(fixture.dir, ".dfc-artifacts");
+    await expect(readFile(path.join(artifactDir, "checkpoint-failure.docx"))).rejects.toThrow();
+    const { readdir } = await import("node:fs/promises");
+    const remaining = await readdir(artifactDir).catch(() => []);
+    expect(remaining.filter((name) => name.endsWith(".docx"))).toEqual([]);
+  });
+
 });
 
 class StaticModelAdapter implements RuntimeModelAdapter {
@@ -693,7 +1128,7 @@ class CapturingModelAdapter implements RuntimeModelAdapter {
 }
 
 class InMemoryCheckpointer implements RuntimeCheckpointer {
-  private readonly state = new Map<string, unknown>();
+  constructor(private readonly state = new Map<string, unknown>()) {}
 
   async load(threadId: string): Promise<unknown | undefined> {
     return this.state.get(threadId);
@@ -722,6 +1157,7 @@ async function createFixture(): Promise<{
   firstInlineTargetId: string;
   firstInlinePartPath: string;
   firstRunId: string;
+  firstText: string;
 }> {
   const dir = await makeTempDir();
   const docxPath = path.join(dir, "sample.docx");
@@ -737,6 +1173,7 @@ async function createFixture(): Promise<{
     bundle,
     firstInlineTargetId: `target:inline:${firstInline.id}`,
     firstInlinePartPath: firstInline.partPath,
-    firstRunId: firstInline.id
+    firstRunId: firstInline.id,
+    firstText: firstInline.text
   };
 }

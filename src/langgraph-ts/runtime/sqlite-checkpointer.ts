@@ -6,9 +6,17 @@ export class SqliteCheckpointer implements RuntimeCheckpointer {
   private readonly saver: SqliteSaver;
   private readonly db: Database.Database;
 
-  constructor(sqlitePath: string) {
-    this.db = new Database(sqlitePath);
+  constructor(sqlitePathOrDb: string | Database.Database) {
+    this.db = typeof sqlitePathOrDb === "string" ? new Database(sqlitePathOrDb) : sqlitePathOrDb;
     this.saver = new SqliteSaver(this.db);
+  }
+
+  get nativeSaver(): SqliteSaver {
+    return this.saver;
+  }
+
+  get database(): Database.Database {
+    return this.db;
   }
 
   async load(threadId: string): Promise<AgentState | undefined> {

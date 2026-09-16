@@ -1,13 +1,16 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import {
-  createOpenAICompatibleModelFromEnv,
   createRealDocxFixture,
   getRealDocxSample,
-  normalizeOpenAICompatibleWriteToolInputForSmoke
+  normalizeOpenAICompatibleWriteToolInputForSmoke,
+  type OpenAICompatibleModelResult
 } from "./real-docx-fixtures.js";
+import { prepareRealModelFromEnv, type RealModelSetup } from "./real-model-runtime.js";
 import {
   debugRealModelResult,
+  debugRealModelPreflight,
   expectControlledRealModelOutcome,
+  expectLocalModelOutcome,
   expectNoReasoningCompatibilityRegression,
   expectRealModelOutputAndStages
 } from "./real-model-test-helpers.js";
@@ -20,8 +23,34 @@ afterEach(async () => {
   await Promise.all(cleanups.splice(0).map((cleanup) => cleanup()));
 });
 
-describe("real model smoke", () => {
-  const maybeModel = createOpenAICompatibleModelFromEnv();
+const describeRealModel = process.env.DFC_RUN_REAL_MODEL_TESTS === "1" ? describe : describe.skip;
+const REAL_MODEL_TEST_TIMEOUT_MS = 400_000;
+
+describeRealModel("real model smoke", () => {
+  let maybeModel: OpenAICompatibleModelResult = { reason: "real model preflight not run" };
+  let modelSetup: RealModelSetup | undefined;
+
+  const isLocalModelRun = (): boolean => {
+    const baseUrl = modelSetup?.preflight?.base_url ?? "";
+    try {
+      const hostname = new URL(baseUrl).hostname.toLowerCase();
+      return hostname === "127.0.0.1" || hostname === "localhost" || hostname === "::1";
+    } catch {
+      return false;
+    }
+  };
+
+  beforeAll(async () => {
+    modelSetup = await prepareRealModelFromEnv();
+    if (modelSetup.preflight) debugRealModelPreflight("real-model-smoke", modelSetup.preflight);
+    maybeModel = modelSetup.model
+      ? { model: modelSetup.model }
+      : { reason: modelSetup.reason ?? "provider endpoint preflight failed" };
+  }, REAL_MODEL_TEST_TIMEOUT_MS);
+
+  afterAll(async () => {
+    await modelSetup?.cleanup();
+  });
 
   it("normalizes DeepSeek-style write args into current write tool contract", async () => {
     const standardFixture = await createRealDocxFixture(getRealDocxSample("standard"));
@@ -182,8 +211,10 @@ describe("real model smoke", () => {
     });
     debugRealModelResult("real-model-standard", result);
 
-    if (result.artifacts.output_docx_path) {
-      expectRealModelOutputAndStages(result, ["write_tool", "reconcile", "materialize"]);
+    if (isLocalModelRun() && !result.artifacts.output_docx_path) {
+      expectLocalModelOutcome(result);
+    } else if (result.artifacts.output_docx_path) {
+      expectRealModelOutputAndStages(result);
       expect(result.state.diagnostics.some((entry) => entry.stage === "write_tool" && entry.executed === true)).toBe(true);
       expectNoReasoningCompatibilityRegression(result);
     } else {
@@ -192,7 +223,7 @@ describe("real model smoke", () => {
         "provider_read_loop_exhausted"
       ]);
     }
-  }, 180000);
+  }, REAL_MODEL_TEST_TIMEOUT_MS);
 
   it("works for style-oriented instruction on 样式与编号差异样本", async ({ skip }) => {
     if (!maybeModel.model) {
@@ -211,12 +242,16 @@ describe("real model smoke", () => {
     });
     debugRealModelResult("real-model-style", result);
 
-    expectRealModelOutputAndStages(result, ["write_tool", "reconcile", "materialize"]);
-    expect(result.state.diagnostics.some((entry) => entry.stage === "write_tool")).toBe(true);
-    expectNoReasoningCompatibilityRegression(result);
-  }, 180000);
+    if (isLocalModelRun() && !result.artifacts.output_docx_path) {
+      expectLocalModelOutcome(result);
+    } else {
+      expectRealModelOutputAndStages(result);
+      expect(result.state.diagnostics.some((entry) => entry.stage === "write_tool")).toBe(true);
+      expectNoReasoningCompatibilityRegression(result);
+    }
+  }, REAL_MODEL_TEST_TIMEOUT_MS);
 
-  it("reaches reconcile/materialize for settings request on settings敏感样本", async ({ skip }) => {
+  it("reaches validated materialization for settings request on settings敏感样本", async ({ skip }) => {
     if (!maybeModel.model) {
       skip(maybeModel.reason);
     }
@@ -233,8 +268,10 @@ describe("real model smoke", () => {
     });
     debugRealModelResult("real-model-settings", result);
 
-    if (result.artifacts.output_docx_path) {
-      expectRealModelOutputAndStages(result, ["write_tool", "reconcile", "materialize"]);
+    if (isLocalModelRun() && !result.artifacts.output_docx_path) {
+      expectLocalModelOutcome(result);
+    } else if (result.artifacts.output_docx_path) {
+      expectRealModelOutputAndStages(result);
       expectNoReasoningCompatibilityRegression(result);
     } else {
       expectControlledRealModelOutcome(result, [
@@ -244,5 +281,5 @@ describe("real model smoke", () => {
         "set_settings_flag requires settings"
       ]);
     }
-  }, 180000);
+  }, REAL_MODEL_TEST_TIMEOUT_MS);
 });

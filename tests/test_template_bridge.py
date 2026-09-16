@@ -29,7 +29,7 @@ class TemplateBridgeTest(unittest.TestCase):
             shutil.rmtree(root, ignore_errors=True)
 
     def _make_options(self, root: Path) -> TemplateBridgeOptions:
-        cli = root / "src" / "ts" / "dist" / "templates"
+        cli = root / "src" / "ts" / "dist" / "langgraph-ts" / "runtime"
         cli.mkdir(parents=True, exist_ok=True)
         (cli / "template-cli.js").write_text("// mock", encoding="utf-8")
         return TemplateBridgeOptions(project_root=root)
