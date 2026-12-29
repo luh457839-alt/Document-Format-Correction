@@ -1,0 +1,84 @@
+import csv
+import json
+from pathlib import Path
+
+import pytest
+from docx import Document
+
+from .holdout import check, generate, verify
+from .package import check_package
+from .perception import scan
+
+
+def test_repeatable_and_aligned(tmp_path):
+    first, second = tmp_path / 'first', tmp_path / 'second'
+    for directory in (first, second):
+        generate(directory, 2, 417)
+        check(directory)
+    assert (first / 'manifest.json').read_bytes() == (second / 'manifest.json').read_bytes()
+    for path in (first / 'data').glob('*.docx'):
+        check_package(path.read_bytes())
+        doc = Document(path)
+        assert doc.inline_shapes and doc.tables and doc.element.xpath('//m:oMath')
+        labels = json.loads(path.with_suffix('.json').read_bytes())
+        assert set(labels.values()) == {-1, 0, 1, 2, 3}
+        assert [row['id'] for row in scan(doc)] == list(labels)
+
+
+def test_review_and_adjudication(tmp_path):
+    folder = tmp_path / 'holdout'
+    output = tmp_path / 'approved'
+    generate(folder, 1, 123)
+    with pytest.raises(ValueError, match='待复核'):
+        verify(folder, output)
+    assert not output.exists()
+    path = folder / 'review.csv'
+    with path.open(encoding='utf-8-sig', newline='') as stream:
+        table = list(csv.DictReader(stream))
+
+    def save():
+        with path.open('w', encoding='utf-8-sig', newline='') as stream:
+            writer = csv.DictWriter(stream, fieldnames=table[0].keys())
+            writer.writeheader()
+            writer.writerows(table)
+
+    # Simulate decisions exclusively in the test's temporary directory.
+    for row in table:
+        row.update(reviewer='test-A', role=row['proposed'], decision='通过')
+    table[0].update(decision='争议', role='0')
+    save()
+    with pytest.raises(ValueError, match='裁决'):
+        verify(folder, output)
+    table[0].update(judge='test-B', final='0', reason='test fixture')
+    save()
+    verify(folder, output)
+    labels = json.loads((output / table[0]['file']).with_suffix('.json').read_bytes())
+    assert labels[table[0]['anchor'][1:]] == 0
+    table[0]['text'] = 'changed'
+    save()
+    with pytest.raises(ValueError):
+        check(folder)
+
+
+@pytest.mark.parametrize('target', ['*.docx', '*.json'])
+def test_reject_tampered_pair(tmp_path, target):
+    folder = tmp_path / 'holdout'
+    generate(folder, 1, 8)
+    next((folder / 'data').glob(target)).write_bytes(b'changed')
+    with pytest.raises(ValueError, match='哈希'):
+        check(folder)
+
+
+def test_reject_missing_or_duplicate_review_and_manifest_edit(tmp_path):
+    folder = tmp_path / 'holdout'
+    generate(folder, 1, 42)
+    table = folder / 'review.csv'
+    rows = table.read_bytes().splitlines(keepends=True)
+    for edited in (rows[:-1], rows + [rows[-1]]):
+        table.write_bytes(b''.join(edited))
+        with pytest.raises(ValueError):
+            check(folder)
+    table.write_bytes(b''.join(rows))
+    (folder / 'manifest.json').write_bytes(b'{}')
+    with pytest.raises(ValueError, match='清单哈希'):
+        check(folder)

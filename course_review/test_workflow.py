@@ -124,3 +124,17 @@ def test_mismatched_child_requires_evidence():
     wf.topology(rows)
     assert [r['role'] for r in rows] == [1,-1,1]
 
+
+
+def test_review_decision_reapplied_to_original():
+    original = report()
+    audit, _ = wf.review(original)
+    key = audit['rows'][1]['id']
+    corrected, output = wf.review(original, overrides={key: 2})
+    assert output and corrected['rows'][1]['reason'] == '人工复核'
+    assert wf.scan(Document(BytesIO(output)))[1]['level'] == 2
+    assert corrected['input_sha256'] == audit['input_sha256']
+    for bad in ({key: 4}, {key: True}, {'12345678': 2}, {key: 3}):
+        audit, output = wf.review(original, overrides=bad)
+        assert not output and audit['errors']
+

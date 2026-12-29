@@ -161,6 +161,46 @@ class WriterTest(unittest.TestCase):
         self.assertTrue(row['runs'][0]['protected'])
         self.assertTrue(verify(original, out, roles, self.rules)['fingerprint'])
 
+    def test_heading_style_does_not_introduce_numbering(self):
+        doc = Document()
+        paragraph(doc, 1, '第十章 结论')
+        props = doc.styles['Heading 1'].element.get_or_add_pPr()
+        props.get_or_add_numPr().get_or_add_numId().val = 5
+        original = save(doc)
+        roles = {'00000001': 1}
+        out = repair(original, roles, self.rules)
+        p = Document(BytesIO(out)).paragraphs[0]
+        self.assertEqual(p._p.pPr.numPr.numId.val, 0)
+        self.assertEqual(p.text, '第十章 结论')
+        self.assertEqual(out, repair(out, roles, self.rules))
+        self.assertTrue(verify(original, out, roles, self.rules)['fingerprint'])
+
+    def test_multilevel_and_ambiguous_prefixes(self):
+        from copy import deepcopy
+
+        doc = Document()
+        root = doc.part.numbering_part.element
+        abstract = root.xpath('./w:abstractNum[@w:abstractNumId="7"]')[0]
+        abstract.find(qn('w:multiLevelType')).set(qn('w:val'), 'multilevel')
+        second = deepcopy(abstract.find(qn('w:lvl')))
+        second.set(qn('w:ilvl'), '1')
+        second.remove(second.find(qn('w:pStyle')))
+        second.find(qn('w:lvlText')).set(qn('w:val'), '%1.%2')
+        abstract.append(second)
+        roles = {}
+        for index, (level, text) in enumerate([(0,'1. 需求'), (1,'1.1 范围'), (1,'1.4 保留'),
+                                               (0,'2. 2. 有歧义'), (1,'2.1 重启')], 1):
+            roles[f'{index:08X}'] = level + 1
+            num = paragraph(doc, index, text)._p.get_or_add_pPr().get_or_add_numPr()
+            num.get_or_add_numId().val = 5
+            num.get_or_add_ilvl().val = level
+        original = save(doc)
+        out = repair(original, roles, self.rules)
+        self.assertEqual([p.text for p in Document(BytesIO(out)).paragraphs],
+                         ['需求', '范围', '1.4 保留', '2. 2. 有歧义', '重启'])
+        self.assertEqual(out, repair(out, roles, self.rules))
+        self.assertTrue(verify(original, out, roles, self.rules)['fingerprint'])
+
     def test_missing_anchor_cannot_be_regenerated_during_verification(self):
         out = repair(self.original, self.roles, self.rules)
         doc = Document(BytesIO(out))

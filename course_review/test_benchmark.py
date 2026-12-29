@@ -53,5 +53,7 @@ class BenchmarkTests(unittest.TestCase):
             self.assertEqual(len((results / 'evidence.jsonl').read_text(encoding='utf-8').splitlines()), 4)
             self.assertTrue((results / 'metrics.png').is_file())
             path.with_suffix('.json').write_text('{}')
+            with self.assertRaises(FileExistsError):
+                evaluate(path.parent, results)
             with self.assertRaises(ValueError):
                 _read_pair(path)

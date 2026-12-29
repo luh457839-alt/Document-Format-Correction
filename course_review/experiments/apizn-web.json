@@ -1,0 +1,337 @@
+[
+  {
+    "stage": "upload",
+    "ok": true,
+    "rules": {
+      "1": {
+        "font": "黑体",
+        "size": 16.0,
+        "bold": true,
+        "align": "center"
+      },
+      "2": {
+        "font": "黑体",
+        "size": 14.0,
+        "bold": true,
+        "align": "left"
+      },
+      "3": {
+        "font": "黑体",
+        "size": 12.0,
+        "bold": true,
+        "align": "left"
+      },
+      "0": {
+        "font": "宋体",
+        "size": 12.0,
+        "line": 1.5
+      }
+    },
+    "errors": [],
+    "attempts": 1,
+    "gates": {
+      "schema": true,
+      "fingerprint": true,
+      "effective": true
+    },
+    "variant": "full",
+    "mode": "模型",
+    "input_sha256": "7e07c686e9b52d7635e61fd47783a849c72941e7c62beed8b72addc7369e3f7f",
+    "overrides": {},
+    "history": [
+      {
+        "errors": [],
+        "retry_ids": []
+      }
+    ],
+    "evidence": {
+      "schema": true,
+      "fingerprint": true,
+      "effective": true,
+      "failed_ids": [],
+      "removed_prefixes": {},
+      "expected_counts": {
+        "math": 1,
+        "charts": 0,
+        "images": 0
+      },
+      "actual_counts": {
+        "math": 1,
+        "charts": 0,
+        "images": 0
+      },
+      "expected_hashes": {
+        "text": "df58d388b4e30b7cfd9ce612df974773d83662abe2cf50038924802aaba8750a",
+        "math": "b28ca6755a974c0719b2fa18d6c2b92994281212a973ba989caac92579b2b145",
+        "media": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "parts": "47e884ac552bc60e8fd0ab100070eaf4e1c32cc070652422ca12a297a6a78e6c",
+        "styles": "870998d5549fc0fd81d923130223bc985266d3c7906ce74762d78a9261c5e7dc",
+        "document": "365bff9406d3ee730b600abd2651d266ff61e653454ddd0094bfc3e8a6eeb6fa"
+      },
+      "actual_hashes": {
+        "text": "df58d388b4e30b7cfd9ce612df974773d83662abe2cf50038924802aaba8750a",
+        "math": "b28ca6755a974c0719b2fa18d6c2b92994281212a973ba989caac92579b2b145",
+        "media": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "parts": "47e884ac552bc60e8fd0ab100070eaf4e1c32cc070652422ca12a297a6a78e6c",
+        "styles": "870998d5549fc0fd81d923130223bc985266d3c7906ce74762d78a9261c5e7dc",
+        "document": "365bff9406d3ee730b600abd2651d266ff61e653454ddd0094bfc3e8a6eeb6fa"
+      }
+    },
+    "removed_prefixes": {},
+    "output_sha256": "505df827283c337bb0ec339034b036fbff1b9910876bfb4769fc0e70bee8abc0",
+    "proposed_rules": {
+      "0": {
+        "font": "宋体",
+        "size": 12.0,
+        "line": 1.5
+      },
+      "1": {
+        "font": "黑体",
+        "size": 16.0,
+        "bold": true,
+        "align": "center"
+      },
+      "2": {
+        "font": "黑体",
+        "size": 14.0,
+        "bold": true,
+        "align": "left"
+      },
+      "3": {
+        "font": "黑体",
+        "size": 12.0,
+        "bold": true,
+        "align": "left"
+      }
+    },
+    "provider": "APIZN",
+    "tokens": 2880,
+    "calls": 2,
+    "model": "deepseek-v4.1-flash",
+    "elapsed_ms": 6197.18
+  },
+  {
+    "stage": "override",
+    "ok": true,
+    "rules": {
+      "1": {
+        "font": "黑体",
+        "size": 16.0,
+        "bold": true,
+        "align": "center"
+      },
+      "2": {
+        "font": "黑体",
+        "size": 14.0,
+        "bold": true,
+        "align": "left"
+      },
+      "3": {
+        "font": "黑体",
+        "size": 12.0,
+        "bold": true,
+        "align": "left"
+      },
+      "0": {
+        "font": "宋体",
+        "size": 12.0,
+        "line": 1.5
+      }
+    },
+    "errors": [],
+    "attempts": 1,
+    "gates": {
+      "schema": true,
+      "fingerprint": true,
+      "effective": true
+    },
+    "variant": "full",
+    "mode": "模型",
+    "input_sha256": "7e07c686e9b52d7635e61fd47783a849c72941e7c62beed8b72addc7369e3f7f",
+    "overrides": {
+      "00000001": 1
+    },
+    "history": [
+      {
+        "errors": [],
+        "retry_ids": []
+      }
+    ],
+    "evidence": {
+      "schema": true,
+      "fingerprint": true,
+      "effective": true,
+      "failed_ids": [],
+      "removed_prefixes": {},
+      "expected_counts": {
+        "math": 1,
+        "charts": 0,
+        "images": 0
+      },
+      "actual_counts": {
+        "math": 1,
+        "charts": 0,
+        "images": 0
+      },
+      "expected_hashes": {
+        "text": "df58d388b4e30b7cfd9ce612df974773d83662abe2cf50038924802aaba8750a",
+        "math": "b28ca6755a974c0719b2fa18d6c2b92994281212a973ba989caac92579b2b145",
+        "media": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "parts": "47e884ac552bc60e8fd0ab100070eaf4e1c32cc070652422ca12a297a6a78e6c",
+        "styles": "870998d5549fc0fd81d923130223bc985266d3c7906ce74762d78a9261c5e7dc",
+        "document": "365bff9406d3ee730b600abd2651d266ff61e653454ddd0094bfc3e8a6eeb6fa"
+      },
+      "actual_hashes": {
+        "text": "df58d388b4e30b7cfd9ce612df974773d83662abe2cf50038924802aaba8750a",
+        "math": "b28ca6755a974c0719b2fa18d6c2b92994281212a973ba989caac92579b2b145",
+        "media": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "parts": "47e884ac552bc60e8fd0ab100070eaf4e1c32cc070652422ca12a297a6a78e6c",
+        "styles": "870998d5549fc0fd81d923130223bc985266d3c7906ce74762d78a9261c5e7dc",
+        "document": "365bff9406d3ee730b600abd2651d266ff61e653454ddd0094bfc3e8a6eeb6fa"
+      }
+    },
+    "removed_prefixes": {},
+    "output_sha256": "505df827283c337bb0ec339034b036fbff1b9910876bfb4769fc0e70bee8abc0",
+    "proposed_rules": {
+      "0": {
+        "font": "宋体",
+        "size": 12.0,
+        "line": 1.5
+      },
+      "1": {
+        "font": "黑体",
+        "size": 16.0,
+        "bold": true,
+        "align": "center"
+      },
+      "2": {
+        "font": "黑体",
+        "size": 14.0,
+        "bold": true,
+        "align": "left"
+      },
+      "3": {
+        "font": "黑体",
+        "size": 12.0,
+        "bold": true,
+        "align": "left"
+      }
+    },
+    "provider": "APIZN",
+    "tokens": 2880,
+    "calls": 2,
+    "model": "deepseek-v4.1-flash",
+    "elapsed_ms": 4303.27
+  },
+  {
+    "stage": "recheck",
+    "ok": true,
+    "rules": {
+      "1": {
+        "font": "黑体",
+        "size": 16.0,
+        "bold": true,
+        "align": "center"
+      },
+      "2": {
+        "font": "黑体",
+        "size": 14.0,
+        "bold": true,
+        "align": "left"
+      },
+      "3": {
+        "font": "黑体",
+        "size": 12.0,
+        "bold": true,
+        "align": "left"
+      },
+      "0": {
+        "font": "宋体",
+        "size": 12.0,
+        "line": 1.5
+      }
+    },
+    "errors": [],
+    "attempts": 1,
+    "gates": {
+      "schema": true,
+      "fingerprint": true,
+      "effective": true
+    },
+    "variant": "full",
+    "mode": "模型",
+    "input_sha256": "505df827283c337bb0ec339034b036fbff1b9910876bfb4769fc0e70bee8abc0",
+    "overrides": {},
+    "history": [
+      {
+        "errors": [],
+        "retry_ids": []
+      }
+    ],
+    "evidence": {
+      "schema": true,
+      "fingerprint": true,
+      "effective": true,
+      "failed_ids": [],
+      "removed_prefixes": {},
+      "expected_counts": {
+        "math": 1,
+        "charts": 0,
+        "images": 0
+      },
+      "actual_counts": {
+        "math": 1,
+        "charts": 0,
+        "images": 0
+      },
+      "expected_hashes": {
+        "text": "df58d388b4e30b7cfd9ce612df974773d83662abe2cf50038924802aaba8750a",
+        "math": "b28ca6755a974c0719b2fa18d6c2b92994281212a973ba989caac92579b2b145",
+        "media": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "parts": "47e884ac552bc60e8fd0ab100070eaf4e1c32cc070652422ca12a297a6a78e6c",
+        "styles": "870998d5549fc0fd81d923130223bc985266d3c7906ce74762d78a9261c5e7dc",
+        "document": "365bff9406d3ee730b600abd2651d266ff61e653454ddd0094bfc3e8a6eeb6fa"
+      },
+      "actual_hashes": {
+        "text": "df58d388b4e30b7cfd9ce612df974773d83662abe2cf50038924802aaba8750a",
+        "math": "b28ca6755a974c0719b2fa18d6c2b92994281212a973ba989caac92579b2b145",
+        "media": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "parts": "47e884ac552bc60e8fd0ab100070eaf4e1c32cc070652422ca12a297a6a78e6c",
+        "styles": "870998d5549fc0fd81d923130223bc985266d3c7906ce74762d78a9261c5e7dc",
+        "document": "365bff9406d3ee730b600abd2651d266ff61e653454ddd0094bfc3e8a6eeb6fa"
+      }
+    },
+    "removed_prefixes": {},
+    "output_sha256": "505df827283c337bb0ec339034b036fbff1b9910876bfb4769fc0e70bee8abc0",
+    "proposed_rules": {
+      "0": {
+        "font": "宋体",
+        "size": 12.0,
+        "line": 1.5
+      },
+      "1": {
+        "font": "黑体",
+        "size": 16.0,
+        "bold": true,
+        "align": "center"
+      },
+      "2": {
+        "font": "黑体",
+        "size": 14.0,
+        "bold": true,
+        "align": "left"
+      },
+      "3": {
+        "font": "黑体",
+        "size": 12.0,
+        "bold": true,
+        "align": "left"
+      }
+    },
+    "provider": "APIZN",
+    "tokens": 2151,
+    "calls": 1,
+    "model": "deepseek-v4.1-flash",
+    "elapsed_ms": 3282.04
+  }
+]

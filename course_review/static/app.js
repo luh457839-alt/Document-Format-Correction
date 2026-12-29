@@ -8,8 +8,31 @@ const issueLabels = {
   line: '行距', indent: '首行缩进', before: '段前间距', after: '段后间距'
 };
 let selected;
+let repaired;
+let lastRows = [];
+const choices = new Map();
+const roleLabels = ['正文', '一级标题', '二级标题', '三级标题'];
+
+function roleName(role) {
+  return role < 0 ? '保留原段' : roleLabels[role];
+}
+
+function updateSelection() {
+  byId('selection').hidden = !choices.size;
+  byId('selectedCount').textContent = '已指定 ' + choices.size + ' 段。修改规范后仍沿用人工选择。';
+  byId('run').textContent = choices.size ? '按人工选择审查并修复' : '审查并修复';
+}
+
+byId('clearChoices').onclick = () => {
+  choices.clear();
+  clearResult();
+};
 
 function clearResult() {
+  repaired = null;
+  updateSelection();
+  byId('changes').hidden = true;
+  byId('recheck').hidden = true;
   for (const link of [byId('audit'), byId('download')]) {
     if (link.hasAttribute('href')) URL.revokeObjectURL(link.href);
     link.removeAttribute('href');
@@ -29,6 +52,8 @@ function showError(message) {
 }
 
 function selectReport(file) {
+  choices.clear();
+  lastRows = [];
   selected = file;
   if (!file || !file.name.toLowerCase().endsWith('.docx') || !file.size || file.size > 20 * 1024 ** 2) {
     selected = null;
@@ -52,6 +77,7 @@ drop.ondrop = event => {
 };
 byId('demo').onclick = async () => {
   controls.disabled = true;
+  byId('result').inert = true;
   try {
     const response = await fetch('/api/demo');
     if (!response.ok) throw Error();
@@ -60,6 +86,7 @@ byId('demo').onclick = async () => {
     showError('无法加载示例报告，请检查服务并重试。');
   } finally {
     controls.disabled = false;
+    byId('result').inert = false;
   }
 };
 
@@ -119,8 +146,7 @@ function showRules({rules, proposed_rules: proposed}) {
   if (compare) add(header, 'th', '模型建议');
   if (available) add(header, 'th', '采用值');
   let differences = 0;
-  const roles = ['正文', '一级标题', '二级标题', '三级标题'];
-  for (const [index, role] of roles.entries()) {
+  for (const [index, role] of roleLabels.entries()) {
     for (const [field, label] of Object.entries(issueLabels)) {
       const suggestion = proposed?.[index]?.[field];
       const value = rules[index]?.[field];
@@ -148,9 +174,51 @@ function offer(id, blob, suffix) {
   link.hidden = false;
 }
 
+function showParagraphs(rows, failedIds, previous) {
+  const originalStatus = byId('status').textContent;
+  const pending = byId('pending');
+  const others = byId('issues');
+  pending.replaceChildren();
+  others.replaceChildren();
+  const failed = new Set(failedIds);
+  const applied = new Map(choices);
+  for (const [index, row] of rows.entries()) {
+    const flagged = row.manual_review || failed.has(row.id) || (row.role < 0 && row.issues.length)
+      || (previous && choices.has(row.id));
+    const item = add(flagged ? pending : others, 'article', row.text);
+    const labels = row.issues.map(issue => issueLabels[issue] || issue);
+    if (failed.has(row.id)) labels.unshift('格式读回未通过');
+    const position = '第 ' + (index + 1) + ' 段';
+    add(item, 'small', [position, row.id, roleName(row.role), row.reason, ...labels].join(' · '));
+    const select = add(item, 'select', '');
+    select.setAttribute('aria-label', position + '复核角色');
+    select.add(new Option('自动判定', ''));
+    for (const role of [0, 1, 2, 3, -1]) select.add(new Option(roleName(role), role));
+    select.disabled = row.reason === '目录或代码保护';
+    select.value = choices.get(row.id) ?? '';
+    select.onchange = () => {
+      if (select.value === '') choices.delete(row.id);
+      else choices.set(row.id, Number(select.value));
+      updateSelection();
+      const dirty = applied.size !== choices.size || [...applied].some(([id, role]) => choices.get(id) !== role);
+      byId('changes').hidden = !dirty;
+      byId('download').hidden = byId('recheck').hidden = dirty || !repaired;
+      byId('audit').hidden = dirty;
+      byId('status').textContent = dirty ? '人工选择待应用' : originalStatus;
+    };
+  }
+  byId('manualCount').textContent = '待人工复核 · ' + pending.children.length + ' 段';
+  byId('manual').open = pending.children.length > 0;
+  byId('manual').hidden = !rows.length;
+  if (!pending.children.length) add(pending, 'small', '本次审查没有标记需复核的段落。');
+  byId('count').textContent = '查看与调整其他段落 · ' + others.children.length + ' 段';
+  byId('allRows').hidden = !others.children.length;
+  byId('allRows').open = false;
+}
+
 function render({audit, docx}) {
   const {rows, gates, tokens, attempts, elapsed_ms} = audit;
-  const ready = audit.ok && docx;
+  const ready = audit.ok && Boolean(docx);
   byId('status').textContent = ready ? '通过校验' : '审查未通过';
   byId('stats').textContent = [rows.length + ' 个段落', attempts + ' 次尝试',
     Math.round(elapsed_ms) + ' ms', audit.mode, tokens == null ? '' : tokens + ' tokens'].filter(Boolean).join(' · ');
@@ -162,32 +230,34 @@ function render({audit, docx}) {
     add(checks, 'span', label + ' ' + state).className = passed ? 'pass' : 'fail';
   }
   byId('errors').hidden = !audit.errors.length;
-  byId('errors').textContent = audit.errors.join('，');
+  byId('errors').textContent = audit.errors.join('\n');
+  byId('billing').hidden = !model.checked || model.dataset.provider !== 'DeepSeek'
+    || !audit.errors.some(message => /HTTP\s*402/.test(message));
+  byId('editRules').hidden = byId('retry').hidden = ready;
+  document.querySelector('.outline').hidden = !rows.length;
   outline(rows, ready, ready ? audit.removed_prefixes : {});
   showRules(audit);
-  const issues = byId('issues');
-  const pending = byId('pending');
-  issues.replaceChildren();
-  pending.replaceChildren();
-  for (const row of rows) {
-    if (!row.issues.length) continue;
-    const item = add(row.role < 0 || row.manual_review ? pending : issues, 'article', row.text);
-    const labels = row.issues.map(issue => issueLabels[issue] || issue);
-    add(item, 'small', row.id + ' · ' + labels.join('、') + ' · ' + row.reason);
-  }
-  byId('manualCount').textContent = '待人工复核 · ' + pending.children.length + ' 段';
-  byId('manual').open = pending.children.length > 0;
-  byId('manual').hidden = !rows.length;
-  if (!pending.children.length) add(pending, 'small', '未发现需人工确认的编号冲突。');
-  byId('count').textContent = '格式与层级问题 · ' + issues.children.length + ' 段';
+  if (rows.length) lastRows = rows;
+  const previous = !rows.length && choices.size > 0 && lastRows.length > 0;
+  byId('previous').hidden = !previous;
+  showParagraphs(previous ? lastRows : rows, audit.evidence?.failed_ids, previous);
   offer('audit', new Blob([JSON.stringify(audit, null, 2)], {type: 'application/json'}), '_审计.json');
   if (ready) {
     const bytes = Uint8Array.from(atob(docx), char => char.charCodeAt(0));
-    offer('download', new Blob([bytes]), '_合规.docx');
+    repaired = new File([bytes], selected.name.slice(0, -5) + '_合规.docx');
+    offer('download', repaired, '_合规.docx');
+    byId('recheck').hidden = false;
   }
   byId('result').hidden = false;
   if (window.innerWidth < 800) byId('status').scrollIntoView();
 }
+
+byId('editRules').onclick = () => rules.focus();
+byId('retry').onclick = byId('rerun').onclick = () => form.requestSubmit();
+byId('recheck').onclick = () => {
+  selectReport(repaired);
+  if (selected) form.requestSubmit();
+};
 
 form.onsubmit = async event => {
   event.preventDefault();
@@ -200,6 +270,7 @@ form.onsubmit = async event => {
   data.append('file', selected);
   data.append('instruction', rules.value);
   data.append('use_model', model.checked);
+  if (choices.size) data.append('overrides', JSON.stringify(Object.fromEntries(choices)));
   try {
     const response = await fetch('/api/review', {method: 'POST', body: data});
     const result = await response.json();
@@ -215,7 +286,7 @@ form.onsubmit = async event => {
 async function initialize() {
   const response = await fetch('/api/config');
   if (!response.ok) throw Error();
-  const {configured, instruction} = await response.json();
+  const {configured, instruction, provider, model: modelName, prefer_online} = await response.json();
   rules.value = instruction;
   rules.oninput = clearResult;
   byId('reset').onclick = () => {
@@ -223,9 +294,19 @@ async function initialize() {
     clearResult();
   };
   model.disabled = !configured;
-  model.checked = false;
-  byId('hint').textContent = configured ? '默认离线。启用后，模型服务将收到规范和部分段落。' : '当前离线运行。配置 COURSE_MODEL 后可启用。';
-  model.onchange = clearResult;
+  model.checked = configured && prefer_online;
+  model.dataset.provider = provider;
+  byId('provider').textContent = configured ? [provider, modelName].filter(Boolean).join(' · ') : '尚未配置模型';
+  function describeMode() {
+    byId('hint').textContent = model.checked
+      ? '每次审查或复查会将格式规范发送至模型服务。遇到难判段落时，还会发送段落原文片段、相邻段落片段和格式特征。'
+      : '当前离线运行，文档和规范在本机处理。';
+  }
+  describeMode();
+  model.onchange = () => {
+    describeMode();
+    clearResult();
+  };
   controls.disabled = false;
 }
 initialize().catch(() => showError('无法读取默认规范，请刷新页面。'));

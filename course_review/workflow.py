@@ -26,6 +26,7 @@ class State(TypedDict, total=False):
     rules: dict
     rows: list
     roles: dict
+    overrides: dict[str, int]
     output: bytes | None
     history: list
     evidence: dict
@@ -89,6 +90,9 @@ def _diagnose(state):
     rows = scan(Document(BytesIO(state['original'])), shallow=variant in ('shallow', 'llm'))
     if not rows:
         raise ValueError('未找到可审查的正文段落')
+    overrides = state['overrides']
+    if overrides.keys() - {row['id'] for row in rows}:
+        raise ValueError('复核段落与当前文档不匹配，请重新上传')
     if variant == 'llm':
         answers = adviser.classify([{'id': r['id'], 'text': r['text']} for r in rows])
         return {'rows': [_summary(r, answers[r['id']], '全文模型判定', state['rules']) for r in rows]}
@@ -97,6 +101,12 @@ def _diagnose(state):
     probabilities = train().booster_.predict([r['vector'] for r in rows], num_threads=1)
     windows, output = [], []
     for i, (row, prob) in enumerate(zip(rows, probabilities)):
+        if row['id'] in overrides:
+            role = overrides[row['id']]
+            if (row.get('toc') or row.get('code')) and role != -1:
+                raise ValueError('目录和代码段仅支持保留原样')
+            output.append(_summary(row, role, '人工复核', state['rules']))
+            continue
         if row.get('toc') or row.get('code'):
             output.append(_summary(row, -1, '目录或代码保护', state['rules']))
             continue
@@ -208,6 +218,9 @@ def _plan(state):
     if state['variant'] not in ('llm', 'local'):
         topology(rows)
     roles = {row['id']: row['role'] for row in rows}
+    conflicts = [key for key, role in state['overrides'].items() if roles[key] != role]
+    if conflicts:
+        raise ValueError('复核层级与上级标题或编号存在冲突，请检查段落 ' + '、'.join(conflicts))
     return {'rows': rows, 'roles': roles}
 
 
@@ -250,18 +263,26 @@ def _graph():
     return graph.compile()
 
 
-def review(data: bytes, instruction: str = DEFAULT_INSTRUCTION, *, use_model=False, variant='full'):
+def review(data: bytes, instruction: str = DEFAULT_INSTRUCTION, *, use_model=False, variant='full',
+           overrides: dict[str, int] | None = None):
     started = perf_counter()
     adviser = None
     audit = dict(ok=False, rows=[], rules={}, errors=[], attempts=0, gates={}, variant=variant,
                  mode='模型' if use_model else '离线', input_sha256=sha256(data).hexdigest())
     output = None
     try:
+        if overrides is None:
+            overrides = {}
+        if not isinstance(overrides, dict) or any(type(v) is not int or v not in range(-1, 4)
+                                                  for v in overrides.values()):
+            raise ValueError('复核角色应为 -1 至 3 的整数')
+        audit['overrides'] = overrides
         if variant not in ('full', 'llm', 'shallow', 'local', 'style') or (variant == 'llm' and not use_model):
             raise ValueError('未知实验组或全文基线未启用模型')
         check_package(data, validate=False)
         adviser = Adviser() if use_model else None
-        state = _graph().invoke(dict(original=data, instruction=instruction, variant=variant, adviser=adviser, history=[]))
+        state = _graph().invoke(dict(original=data, instruction=instruction, variant=variant,
+                                     adviser=adviser, history=[], overrides=overrides))
         output = state['output']
         evidence = state['evidence']
         gates = {k: evidence[k] for k in ('schema','fingerprint','effective') if k in evidence}
@@ -277,6 +298,7 @@ def review(data: bytes, instruction: str = DEFAULT_INSTRUCTION, *, use_model=Fal
     except Exception as exc:
         audit['errors'] = [f'审查中止，原件保留 ({type(exc).__name__})']
     audit['proposed_rules'] = adviser.proposed_rules if adviser else None
+    audit['provider'] = adviser.provider if adviser else None
     audit.update(tokens=adviser.tokens if adviser else 0, calls=adviser.calls if adviser else 0,
                  model=adviser.model if adviser else None, elapsed_ms=round((perf_counter()-started)*1000, 2))
     return audit, output

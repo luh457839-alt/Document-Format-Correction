@@ -1,0 +1,189 @@
+{
+  "provider": "APIZN",
+  "model": "deepseek-v4.1-flash",
+  "method": "function_calling",
+  "timestamp": "2026-12-29T16:36:07.745152+00:00",
+  "rules": [
+    {
+      "text": "一级标题三号黑体加粗居中，二级标题四号黑体加粗左对齐，三级标题小四黑体加粗左对齐，正文小四宋体 1.5 倍行距",
+      "target": {
+        "1": {
+          "font": "黑体",
+          "size": 16.0,
+          "bold": true,
+          "align": "center"
+        },
+        "2": {
+          "font": "黑体",
+          "size": 14.0,
+          "bold": true,
+          "align": "left"
+        },
+        "3": {
+          "font": "黑体",
+          "size": 12.0,
+          "bold": true,
+          "align": "left"
+        },
+        "0": {
+          "font": "宋体",
+          "size": 12.0,
+          "line": 1.5
+        }
+      },
+      "raw": {
+        "0": {
+          "font": "宋体",
+          "size": 12.0,
+          "line": 1.5
+        },
+        "1": {
+          "font": "黑体",
+          "size": 16.0,
+          "bold": true,
+          "align": "center"
+        },
+        "2": {
+          "font": "黑体",
+          "size": 14.0,
+          "bold": true,
+          "align": "left"
+        },
+        "3": {
+          "font": "黑体",
+          "size": 12.0,
+          "bold": true,
+          "align": "left"
+        }
+      },
+      "applied": {
+        "1": {
+          "font": "黑体",
+          "size": 16.0,
+          "bold": true,
+          "align": "center"
+        },
+        "2": {
+          "font": "黑体",
+          "size": 14.0,
+          "bold": true,
+          "align": "left"
+        },
+        "3": {
+          "font": "黑体",
+          "size": 12.0,
+          "bold": true,
+          "align": "left"
+        },
+        "0": {
+          "font": "宋体",
+          "size": 12.0,
+          "line": 1.5
+        }
+      },
+      "raw_exact": true,
+      "applied_exact": true
+    },
+    {
+      "text": "把正文设成宋体十二磅，一级标题用黑体、十六磅，居中。",
+      "target": {
+        "0": {
+          "font": "宋体",
+          "size": 12
+        },
+        "1": {
+          "font": "黑体",
+          "size": 16,
+          "align": "center"
+        }
+      },
+      "raw": {
+        "0": {
+          "font": "宋体",
+          "size": 12.0
+        },
+        "1": {
+          "font": "黑体",
+          "size": 16.0,
+          "align": "center"
+        }
+      },
+      "applied": {
+        "0": {
+          "font": "宋体",
+          "size": 12.0
+        },
+        "1": {
+          "font": "黑体",
+          "size": 16.0,
+          "align": "center"
+        }
+      },
+      "raw_exact": true,
+      "applied_exact": true
+    },
+    {
+      "text": "二级标题用14磅黑体，段前6磅，段后3磅",
+      "target": {
+        "2": {
+          "font": "黑体",
+          "size": 14,
+          "before": 6,
+          "after": 3
+        }
+      },
+      "raw": {
+        "2": {
+          "font": "黑体",
+          "size": 14.0,
+          "before": 6.0,
+          "after": 3.0
+        }
+      },
+      "applied": {
+        "2": {
+          "font": "黑体",
+          "size": 14.0,
+          "before": 6.0,
+          "after": 3.0
+        }
+      },
+      "raw_exact": true,
+      "applied_exact": true
+    },
+    {
+      "text": "正文小四宋体，首行缩进2字符，行距1.5倍",
+      "target": {
+        "0": {
+          "font": "宋体",
+          "size": 12,
+          "indent": 24,
+          "line": 1.5
+        }
+      },
+      "raw": {
+        "0": {
+          "font": "宋体",
+          "size": 12.0,
+          "line": 1.5,
+          "indent": 24.0
+        }
+      },
+      "applied": {
+        "0": {
+          "font": "宋体",
+          "size": 12.0,
+          "line": 1.5,
+          "indent": 24.0
+        }
+      },
+      "raw_exact": true,
+      "applied_exact": true
+    }
+  ],
+  "roles": [],
+  "error": "模型请求或结构校验失败",
+  "tokens": 9826,
+  "calls": 5,
+  "elapsed_ms": 72599.14
+}

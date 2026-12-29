@@ -1,0 +1,11 @@
+{
+  "model": "deepseek-flash",
+  "method": "function_calling",
+  "timestamp": "2026-12-29T16:27:30.441861+00:00",
+  "rules": [],
+  "roles": [],
+  "error": "HTTP 402",
+  "tokens": null,
+  "calls": 1,
+  "elapsed_ms": 1238.84
+}

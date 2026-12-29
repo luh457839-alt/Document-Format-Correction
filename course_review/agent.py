@@ -78,6 +78,31 @@ def parse_local(text):
     return result
 
 
+def configure_provider(parser):
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument('--deepseek-key-file', type=Path, help='DeepSeek 官方接口密钥文件')
+    group.add_argument('--apizn-key-file', type=Path, help='APIZN 站点密钥文件')
+    parser.add_argument('--model', help='模型名称')
+    args = parser.parse_args()
+    path = args.apizn_key_file or args.deepseek_key_file
+    if path:
+        if not path.is_file():
+            parser.error('请检查密钥文件路径')
+        if args.apizn_key_file:
+            os.environ.pop('COURSE_DEEPSEEK_KEY_FILE', None)
+            os.environ['COURSE_APIZN_KEY_FILE'] = str(path)
+            default = 'deepseek-v4.1-flash'
+        else:
+            os.environ.pop('COURSE_APIZN_KEY_FILE', None)
+            os.environ['COURSE_DEEPSEEK_KEY_FILE'] = str(path)
+            default = 'deepseek-flash'
+        os.environ.update(COURSE_MODEL=args.model or default, COURSE_METHOD='function_calling',
+                          COURSE_PREFER_ONLINE='1')
+    elif args.model:
+        os.environ['COURSE_MODEL'] = args.model
+    return args
+
+
 class Adviser:
     def __init__(self):
         self.model = os.environ.get('COURSE_MODEL', '').strip()
@@ -86,13 +111,20 @@ class Adviser:
         endpoint = os.getenv('COURSE_BASE_URL') or os.getenv('OPENAI_BASE_URL')
         key = os.getenv('COURSE_API_KEY') or os.getenv('OPENAI_API_KEY')
         options = {}
-        if keyfile := os.getenv('COURSE_DEEPSEEK_KEY_FILE'):
-            endpoint = 'https://api.deepseek.com'
+        official = os.getenv('COURSE_DEEPSEEK_KEY_FILE')
+        apizn = os.getenv('COURSE_APIZN_KEY_FILE')
+        if official and apizn:
+            raise ValueError('请只配置一个站点的密钥文件')
+        self.provider = 'OpenAI 兼容接口'
+        if keyfile := official or apizn:
+            self.provider = 'DeepSeek' if official else 'APIZN'
+            endpoint = 'https://api.deepseek.com' if official else 'https://ai.apizn.com/v1'
             keys = re.findall(r'sk-[a-zA-Z0-9_-]+', Path(keyfile).read_text(encoding='utf-8-sig'))
             if len(keys) != 1:
-                raise ValueError('请检查 DeepSeek 密钥文件格式')
+                raise ValueError('请检查密钥文件格式')
             key = keys[0]
-            options['thinking'] = {'type': 'disabled'}
+            if self.model.lower().startswith('deepseek'):
+                options['thinking'] = {'type': 'disabled'}
         self.proposed_rules = {}
         self.client = ChatOpenAI(model=self.model, temperature=0, timeout=120, max_retries=0,
                                  api_key=key or 'local', base_url=endpoint, extra_body=options)
@@ -101,7 +133,7 @@ class Adviser:
 
     def ask(self, schema, prompt, data):
         method = os.getenv('COURSE_METHOD', 'function_calling')
-        limit = 512 if schema == Rules else 128 + 12 * len(data)
+        limit = 1024 if schema == Rules else 256 + 32 * len(data)
         chain = self.client.model_copy(update={'max_tokens': limit}).with_structured_output(
             schema, method=method, include_raw=True)
         self.calls += 1

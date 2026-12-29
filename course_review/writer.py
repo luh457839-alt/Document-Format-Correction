@@ -10,11 +10,11 @@ from docx import Document
 from docx.enum.style import WD_STYLE_TYPE
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.opc.constants import RELATIONSHIP_TYPE as RT
-from docx.oxml.ns import nsmap, qn
+from docx.oxml.ns import qn
 from docx.shared import Pt
 from lxml import etree
 
-from .perception import PARA_ID, scan
+from .perception import PARA_ID, prefix_level, scan
 
 
 ALIGN = dict(left=WD_ALIGN_PARAGRAPH.LEFT, center=WD_ALIGN_PARAGRAPH.CENTER,
@@ -57,6 +57,12 @@ def _assign_styles(doc, rows, roles, styles):
         key = row['id']
         if roles.get(key, -1) < 0:
             continue
+        if row['numbered'] and not rows[key]['numbered']:
+            # A newly assigned Heading may bring its own list. Preserve the
+            # original absence of numbering without touching the author's text.
+            props = row['paragraph']._p.get_or_add_pPr()
+            props.get_or_add_numPr().get_or_add_numId().val = 0
+            row.update(numbered=False, num_id=0)
         for old, item in zip(rows[key]['runs'], row['runs'], strict=True):
             if old['italic'] != item['italic']:
                 item['run'].italic = old['italic']
@@ -103,19 +109,29 @@ def _run(item, rule, force):
 
 
 def _decimal_lists(doc):
-    """Only unmodified single-level decimal definitions have predictable labels here."""
+    """Accept only explicit decimal levels with default restart behavior."""
     if not any(rel.reltype == RT.NUMBERING for rel in doc.part.rels.values()):
         return {}
     root = doc.part.numbering_part.element
     definitions = {}
-    for abstract in root.xpath('./w:abstractNum[w:multiLevelType/@w:val="singleLevel"]'):
-        levels = abstract.xpath('./w:lvl[@w:ilvl="0" and w:numFmt/@w:val="decimal"]', namespaces=nsmap)
-        if len(levels) != 1:
-            continue
-        start = levels[0].xpath('./w:start/@w:val', namespaces=nsmap)
-        template = levels[0].xpath('./w:lvlText/@w:val', namespaces=nsmap)
-        if start and template and template[0].count('%') == 1 and '%1' in template[0]:
-            definitions[abstract.get(qn('w:abstractNumId'))] = int(start[0]), template[0]
+    for abstract in root.xpath('./w:abstractNum[not(w:numStyleLink or w:styleLink)]'):
+        levels = {}
+        for node in abstract.findall(qn('w:lvl')):
+            depth = int(node.get(qn('w:ilvl')))
+            fmt = node.find(qn('w:numFmt'))
+            start = node.find(qn('w:start'))
+            label = node.find(qn('w:lvlText'))
+            if (depth in levels or fmt is None or fmt.get(qn('w:val')) != 'decimal'
+                    or start is None or label is None or node.find(qn('w:lvlRestart')) is not None):
+                break
+            template = label.get(qn('w:val'), '')
+            if (not re.fullmatch(r'%[1-9](?:[.．]%[1-9])*[、.．)]?', template)
+                    or f'%{depth + 1}' not in template):
+                break
+            levels[depth] = int(start.get(qn('w:val'))), template
+        else:
+            if levels:
+                definitions[abstract.get(qn('w:abstractNumId'))] = levels
     result = {}
     for num in root.xpath('./w:num[not(w:lvlOverride)]'):
         ref = num.xpath('./w:abstractNumId/@w:val')
@@ -125,31 +141,44 @@ def _decimal_lists(doc):
 
 
 def _prefixes(doc, rows, roles):
-    """Inspect final numbering. Stop trusting counts after content outside scan's scope."""
+    """Stop trusting the sequence at an unobserved, revised or ambiguous counter."""
     lists = _decimal_lists(doc)
-    counts = Counter()
+    if not lists or doc.element.xpath('//w:ins | //w:del | //w:moveFrom | //w:moveTo'):
+        return
+    counters = {num: {} for num in lists}
     indexed = {row['paragraph']._p: row for row in rows}
     for node in doc.element.body.iter(qn('w:p')):
         row = indexed.get(node)
         if row is None:
-            if node.xpath('./w:pPr/w:numPr | ./w:pPr/w:pStyle'):
-                break
-            continue
+            break
         num = row['num_id']
         if num not in lists:
             continue
-        start, template = lists[num]
-        label = template.replace('%1', str(start + counts[num]))
-        counts[num] += 1
-        if roles.get(row['id'], -1) <= 0 or row['ilvl'] != 0:
+        depth = row['ilvl']
+        counts = counters[num]
+        # Style-linked multilevel numbering can get its level via w:lvl/w:pStyle,
+        # independently of the paragraph's apparent ilvl. Require direct evidence.
+        if (depth not in lists[num] or (depth and depth - 1 not in counts)
+                or (len(lists[num]) > 1 and not node.xpath('./w:pPr/w:numPr/w:ilvl'))):
+            del lists[num]
             continue
-        if not row['runs'] or row['runs'][0]['protected']:
+        start, template = lists[num][depth]
+        for child in list(counts):
+            if child > depth:
+                del counts[child]
+        counts[depth] = counts.get(depth, start - 1) + 1
+        if roles.get(row['id'], -1) <= 0 or row['runs'][0]['protected']:
+            continue
+        label = template
+        for index, value in counts.items():
+            label = label.replace(f'%{index + 1}', str(value))
+        if '%' in label:
             continue
         texts = node.xpath('./*[not(self::w:pPr)][1][self::w:r]/*[not(self::w:rPr)][1][self::w:t]')
         if not texts:
             continue
         match = re.match(re.escape(label) + r'[ 　]+(?=\S)', texts[0].text or '')
-        if match:
+        if match and not prefix_level(row['text'][match.end():]):
             yield row['id'], texts[0], match[0]
 
 

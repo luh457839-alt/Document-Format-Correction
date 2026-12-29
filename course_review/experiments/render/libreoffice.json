@@ -1,0 +1,558 @@
+{
+  "engine": "libreoffice",
+  "version": "LibreOffice 26.8.1.1 bf6ef2662401c7d6dce671ab4deb26ee0af3a7c1",
+  "files": [
+    {
+      "file": "before_001_normal",
+      "sha256": "cbce1a1c403fb7bb9b27e9f74c500c2b6960e5e47db75d5c9e88b2ad2526eef0",
+      "pages": 4,
+      "chars": [
+        43,
+        217,
+        145,
+        180
+      ],
+      "images": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "expected_images": 1,
+      "paragraphs": 31,
+      "headings": 11,
+      "missing": [],
+      "missing_headings": [],
+      "problems": []
+    },
+    {
+      "file": "after_001_normal",
+      "sha256": "45813ca42e6852e1dcb6015f37cd36004784e297752816177611d229bd7f82aa",
+      "pages": 4,
+      "chars": [
+        43,
+        217,
+        145,
+        180
+      ],
+      "images": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "expected_images": 1,
+      "paragraphs": 31,
+      "headings": 11,
+      "missing": [],
+      "missing_headings": [],
+      "problems": []
+    },
+    {
+      "file": "before_002_dirty",
+      "sha256": "86e8a7647d656183d566a69cf857c1e1972b9fd4b7f232d293f128a6021678cd",
+      "pages": 4,
+      "chars": [
+        41,
+        213,
+        143,
+        176
+      ],
+      "images": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "expected_images": 1,
+      "paragraphs": 31,
+      "headings": 11,
+      "missing": [],
+      "missing_headings": [],
+      "problems": []
+    },
+    {
+      "file": "after_002_dirty",
+      "sha256": "c6247d75fe2e91ea8e604fc84485dc894b446f8c01e39583b40638498653affe",
+      "pages": 4,
+      "chars": [
+        41,
+        213,
+        143,
+        176
+      ],
+      "images": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "expected_images": 1,
+      "paragraphs": 31,
+      "headings": 11,
+      "missing": [],
+      "missing_headings": [],
+      "problems": []
+    },
+    {
+      "file": "before_003_normal",
+      "sha256": "f7db7678606af31c9cc33dfa548edfbc929d940020ae9607d74ff392c0499e0b",
+      "pages": 4,
+      "chars": [
+        42,
+        218,
+        169,
+        144
+      ],
+      "images": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "expected_images": 1,
+      "paragraphs": 32,
+      "headings": 10,
+      "missing": [],
+      "missing_headings": [],
+      "problems": []
+    },
+    {
+      "file": "after_003_normal",
+      "sha256": "55334c357805c4719cc8efff7f840a600763af4bd52926da8bda3c89a5b71c2b",
+      "pages": 4,
+      "chars": [
+        42,
+        218,
+        169,
+        144
+      ],
+      "images": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "expected_images": 1,
+      "paragraphs": 32,
+      "headings": 10,
+      "missing": [],
+      "missing_headings": [],
+      "problems": []
+    },
+    {
+      "file": "before_004_dirty",
+      "sha256": "686387ad6b56decb7b363280e9650d795fabc4962f647a7c8a2e98e8d16d3636",
+      "pages": 4,
+      "chars": [
+        42,
+        217,
+        169,
+        146
+      ],
+      "images": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "expected_images": 1,
+      "paragraphs": 32,
+      "headings": 10,
+      "missing": [],
+      "missing_headings": [],
+      "problems": []
+    },
+    {
+      "file": "after_004_dirty",
+      "sha256": "582dd2ac13b6c9bcd870cc79e4761facb1d76ce28a58140e8d0c2c0d6968d92e",
+      "pages": 4,
+      "chars": [
+        42,
+        217,
+        169,
+        146
+      ],
+      "images": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "expected_images": 1,
+      "paragraphs": 32,
+      "headings": 10,
+      "missing": [],
+      "missing_headings": [],
+      "problems": []
+    },
+    {
+      "file": "before_005_normal",
+      "sha256": "af1bb269f909732533e0f5031aa7bad106baeb89b1688f7a2b815c78a470c8cb",
+      "pages": 4,
+      "chars": [
+        41,
+        204,
+        133,
+        135
+      ],
+      "images": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "expected_images": 1,
+      "paragraphs": 29,
+      "headings": 10,
+      "missing": [],
+      "missing_headings": [],
+      "problems": []
+    },
+    {
+      "file": "after_005_normal",
+      "sha256": "869973b2139e24615941dd42f0f56d72174ee9d7bc419956ad6829ca5140a722",
+      "pages": 4,
+      "chars": [
+        41,
+        204,
+        133,
+        135
+      ],
+      "images": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "expected_images": 1,
+      "paragraphs": 29,
+      "headings": 10,
+      "missing": [],
+      "missing_headings": [],
+      "problems": []
+    },
+    {
+      "file": "before_006_dirty",
+      "sha256": "d816c5d7248ee0c47a996bac2be67e5d286bdc77447e57bcd82aaf04b919b583",
+      "pages": 4,
+      "chars": [
+        43,
+        206,
+        134,
+        138
+      ],
+      "images": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "expected_images": 1,
+      "paragraphs": 29,
+      "headings": 10,
+      "missing": [],
+      "missing_headings": [],
+      "problems": []
+    },
+    {
+      "file": "after_006_dirty",
+      "sha256": "c3fc08a1a2eb677c03593e725d59512a605a82d743bf91dcb76ab033baac9557",
+      "pages": 4,
+      "chars": [
+        43,
+        206,
+        134,
+        138
+      ],
+      "images": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "expected_images": 1,
+      "paragraphs": 29,
+      "headings": 10,
+      "missing": [],
+      "missing_headings": [],
+      "problems": []
+    },
+    {
+      "file": "before_007_normal",
+      "sha256": "af47a3dbbb44571463788b800cca1d1cc97ef728253c61727296bdf90054f2b2",
+      "pages": 4,
+      "chars": [
+        44,
+        218,
+        169,
+        180
+      ],
+      "images": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "expected_images": 1,
+      "paragraphs": 34,
+      "headings": 11,
+      "missing": [],
+      "missing_headings": [],
+      "problems": []
+    },
+    {
+      "file": "after_007_normal",
+      "sha256": "e3ecf27c972e88880521301044e3eed446e402a7f179bd5370c02704d310d8f2",
+      "pages": 4,
+      "chars": [
+        44,
+        218,
+        169,
+        180
+      ],
+      "images": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "expected_images": 1,
+      "paragraphs": 34,
+      "headings": 11,
+      "missing": [],
+      "missing_headings": [],
+      "problems": []
+    },
+    {
+      "file": "before_008_dirty",
+      "sha256": "b320be0f3cc02e6aa5d0272bba59ea1e45021fdf9ab84c8462f2f5f83c5e55dd",
+      "pages": 4,
+      "chars": [
+        41,
+        213,
+        167,
+        176
+      ],
+      "images": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "expected_images": 1,
+      "paragraphs": 34,
+      "headings": 11,
+      "missing": [],
+      "missing_headings": [],
+      "problems": []
+    },
+    {
+      "file": "after_008_dirty",
+      "sha256": "ef25bd2787a61f69399843d00e613878366cb5dca5b4ffbdbcd5ded59bbeab8b",
+      "pages": 4,
+      "chars": [
+        41,
+        213,
+        167,
+        176
+      ],
+      "images": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "expected_images": 1,
+      "paragraphs": 34,
+      "headings": 11,
+      "missing": [],
+      "missing_headings": [],
+      "problems": []
+    },
+    {
+      "file": "before_009_normal",
+      "sha256": "25d6f55b7dfa9c53ada8c30d6a0d630e133540f97dd916b0d68a4002ad0baf2e",
+      "pages": 4,
+      "chars": [
+        44,
+        220,
+        147,
+        147
+      ],
+      "images": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "expected_images": 1,
+      "paragraphs": 29,
+      "headings": 10,
+      "missing": [],
+      "missing_headings": [],
+      "problems": []
+    },
+    {
+      "file": "after_009_normal",
+      "sha256": "e427e316208e8b7702bef0f663add405f240124568d111e2f55238aa4c4a8ffe",
+      "pages": 4,
+      "chars": [
+        44,
+        220,
+        147,
+        147
+      ],
+      "images": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "expected_images": 1,
+      "paragraphs": 29,
+      "headings": 10,
+      "missing": [],
+      "missing_headings": [],
+      "problems": []
+    },
+    {
+      "file": "before_010_dirty",
+      "sha256": "3b76e06d2e16129e12386d4a59bdf6469dfa8c5535d8fbad207fad428740be90",
+      "pages": 4,
+      "chars": [
+        44,
+        220,
+        147,
+        148
+      ],
+      "images": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "expected_images": 1,
+      "paragraphs": 29,
+      "headings": 10,
+      "missing": [],
+      "missing_headings": [],
+      "problems": []
+    },
+    {
+      "file": "after_010_dirty",
+      "sha256": "992a4c0c2ed06268d132c0c38c8c3f529f439c09e7017d1f3e276cd67571e5d3",
+      "pages": 4,
+      "chars": [
+        44,
+        220,
+        147,
+        148
+      ],
+      "images": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "expected_images": 1,
+      "paragraphs": 29,
+      "headings": 10,
+      "missing": [],
+      "missing_headings": [],
+      "problems": []
+    },
+    {
+      "file": "before_011_normal",
+      "sha256": "8aa7cf0cfa8218f82cc06dc9a70208d5e266018ddbf4e062ec7e4836dce25e35",
+      "pages": 4,
+      "chars": [
+        42,
+        206,
+        159,
+        136
+      ],
+      "images": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "expected_images": 1,
+      "paragraphs": 32,
+      "headings": 10,
+      "missing": [],
+      "missing_headings": [],
+      "problems": []
+    },
+    {
+      "file": "after_011_normal",
+      "sha256": "1e182dc1b482c50a13143885e40d63174437f1d9e1bc0717b2a6dc549541169f",
+      "pages": 4,
+      "chars": [
+        42,
+        206,
+        159,
+        136
+      ],
+      "images": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "expected_images": 1,
+      "paragraphs": 32,
+      "headings": 10,
+      "missing": [],
+      "missing_headings": [],
+      "problems": []
+    },
+    {
+      "file": "before_012_dirty",
+      "sha256": "b5175860d6870dce41910c925ff4626a476c7b391cf294b655162a3c243f3f2a",
+      "pages": 4,
+      "chars": [
+        41,
+        204,
+        158,
+        134
+      ],
+      "images": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "expected_images": 1,
+      "paragraphs": 32,
+      "headings": 10,
+      "missing": [],
+      "missing_headings": [],
+      "problems": []
+    },
+    {
+      "file": "after_012_dirty",
+      "sha256": "4f98ca094db45cedf94d596e6da69aa4d94e2a2e66239dc7a3e8c1aff2442375",
+      "pages": 4,
+      "chars": [
+        41,
+        204,
+        158,
+        134
+      ],
+      "images": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "expected_images": 1,
+      "paragraphs": 32,
+      "headings": 10,
+      "missing": [],
+      "missing_headings": [],
+      "problems": []
+    }
+  ]
+}

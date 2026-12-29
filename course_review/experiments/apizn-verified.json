@@ -1,0 +1,308 @@
+{
+  "provider": "APIZN",
+  "model": "deepseek-v4.1-flash",
+  "method": "function_calling",
+  "timestamp": "2026-12-29T16:38:47.141006+00:00",
+  "rules": [
+    {
+      "text": "一级标题三号黑体加粗居中，二级标题四号黑体加粗左对齐，三级标题小四黑体加粗左对齐，正文小四宋体 1.5 倍行距",
+      "target": {
+        "1": {
+          "font": "黑体",
+          "size": 16.0,
+          "bold": true,
+          "align": "center"
+        },
+        "2": {
+          "font": "黑体",
+          "size": 14.0,
+          "bold": true,
+          "align": "left"
+        },
+        "3": {
+          "font": "黑体",
+          "size": 12.0,
+          "bold": true,
+          "align": "left"
+        },
+        "0": {
+          "font": "宋体",
+          "size": 12.0,
+          "line": 1.5
+        }
+      },
+      "raw": {
+        "0": {
+          "font": "宋体",
+          "size": 12.0,
+          "line": 1.5
+        },
+        "1": {
+          "font": "黑体",
+          "size": 16.0,
+          "bold": true,
+          "align": "center"
+        },
+        "2": {
+          "font": "黑体",
+          "size": 14.0,
+          "bold": true,
+          "align": "left"
+        },
+        "3": {
+          "font": "黑体",
+          "size": 12.0,
+          "bold": true,
+          "align": "left"
+        }
+      },
+      "applied": {
+        "1": {
+          "font": "黑体",
+          "size": 16.0,
+          "bold": true,
+          "align": "center"
+        },
+        "2": {
+          "font": "黑体",
+          "size": 14.0,
+          "bold": true,
+          "align": "left"
+        },
+        "3": {
+          "font": "黑体",
+          "size": 12.0,
+          "bold": true,
+          "align": "left"
+        },
+        "0": {
+          "font": "宋体",
+          "size": 12.0,
+          "line": 1.5
+        }
+      },
+      "raw_exact": true,
+      "applied_exact": true
+    },
+    {
+      "text": "把正文设成宋体十二磅，一级标题用黑体、十六磅，居中。",
+      "target": {
+        "0": {
+          "font": "宋体",
+          "size": 12
+        },
+        "1": {
+          "font": "黑体",
+          "size": 16,
+          "align": "center"
+        }
+      },
+      "raw": {
+        "0": {
+          "font": "宋体",
+          "size": 12.0
+        },
+        "1": {
+          "font": "黑体",
+          "size": 16.0,
+          "align": "center"
+        }
+      },
+      "applied": {
+        "0": {
+          "font": "宋体",
+          "size": 12.0
+        },
+        "1": {
+          "font": "黑体",
+          "size": 16.0,
+          "align": "center"
+        }
+      },
+      "raw_exact": true,
+      "applied_exact": true
+    },
+    {
+      "text": "二级标题用14磅黑体，段前6磅，段后3磅",
+      "target": {
+        "2": {
+          "font": "黑体",
+          "size": 14,
+          "before": 6,
+          "after": 3
+        }
+      },
+      "raw": {
+        "2": {
+          "font": "黑体",
+          "size": 14.0,
+          "before": 6.0,
+          "after": 3.0
+        }
+      },
+      "applied": {
+        "2": {
+          "font": "黑体",
+          "size": 14.0,
+          "before": 6.0,
+          "after": 3.0
+        }
+      },
+      "raw_exact": true,
+      "applied_exact": true
+    },
+    {
+      "text": "正文小四宋体，首行缩进2字符，行距1.5倍",
+      "target": {
+        "0": {
+          "font": "宋体",
+          "size": 12,
+          "indent": 24,
+          "line": 1.5
+        }
+      },
+      "raw": {
+        "0": {
+          "font": "宋体",
+          "size": 12.0,
+          "line": 1.5,
+          "indent": 24.0
+        }
+      },
+      "applied": {
+        "0": {
+          "font": "宋体",
+          "size": 12.0,
+          "line": 1.5,
+          "indent": 24.0
+        }
+      },
+      "raw_exact": true,
+      "applied_exact": true
+    }
+  ],
+  "roles": [
+    {
+      "id": "0",
+      "text": "第一章 研究背景",
+      "prev": [
+        "目录结束"
+      ],
+      "following": [
+        "本章阐述设计依据。"
+      ],
+      "target": 1,
+      "prediction": 1,
+      "correct": true
+    },
+    {
+      "id": "1",
+      "text": "故障恢复",
+      "prev": [
+        "2 系统实现"
+      ],
+      "following": [
+        "本节介绍系统在掉电后的恢复策略。"
+      ],
+      "target": 2,
+      "prediction": 2,
+      "correct": true
+    },
+    {
+      "id": "2",
+      "text": "2.1.1 性能指标",
+      "prev": [
+        "2.1 性能测试"
+      ],
+      "following": [
+        "我们记录请求的响应时间。"
+      ],
+      "target": 3,
+      "prediction": 3,
+      "correct": true
+    },
+    {
+      "id": "3",
+      "text": "2. 选择本地文件",
+      "prev": [
+        "1. 单击导入按钮"
+      ],
+      "following": [
+        "3. 提交文件"
+      ],
+      "target": -1,
+      "prediction": -1,
+      "correct": true
+    },
+    {
+      "id": "4",
+      "text": "注意：必须保存数据。",
+      "prev": [
+        "按以下步骤操作。"
+      ],
+      "following": [
+        "保存后可以继续。"
+      ],
+      "target": -1,
+      "prediction": -1,
+      "correct": true
+    },
+    {
+      "id": "5",
+      "text": "图 3-2 运行状态",
+      "prev": [
+        "系统界面见图。"
+      ],
+      "following": [
+        "界面包含三个区域。"
+      ],
+      "target": -1,
+      "prediction": -1,
+      "correct": true
+    },
+    {
+      "id": "6",
+      "text": "实验结果与预期相符。",
+      "prev": [
+        "3.2 数据分析"
+      ],
+      "following": [
+        "但是测试次数有限。"
+      ],
+      "target": 0,
+      "prediction": 0,
+      "correct": true
+    },
+    {
+      "id": "7",
+      "text": "该方法具有较好的鲁棒性。",
+      "prev": [
+        "系统在干扰下仍然工作。"
+      ],
+      "following": [
+        "下节介绍具体参数。"
+      ],
+      "target": 0,
+      "prediction": 0,
+      "correct": true
+    }
+  ],
+  "tokens": 12086,
+  "calls": 7,
+  "workflow": {
+    "ok": true,
+    "model": "deepseek-v4.1-flash",
+    "calls": 2,
+    "tokens": 2880,
+    "gates": {
+      "schema": true,
+      "fingerprint": true,
+      "effective": true
+    },
+    "input_sha256": "fbaf34f15dabb9f7bf0936d59b6a0315d230d191d65b6c60d0b2eb526067b001",
+    "errors": [],
+    "attempts": 1,
+    "output_sha256": "89b8b5872d8323d135da8c572f6f6ad8d8c368c43e43cf436c1cb3edbf2b8198"
+  },
+  "elapsed_ms": 169195.17
+}

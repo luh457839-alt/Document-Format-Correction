@@ -20,7 +20,9 @@
         <div class="line"><h2><label for="rules">格式规范</label></h2><button type="button" id="reset">恢复默认</button></div>
         <textarea id="rules" rows="7" required placeholder="输入标题与正文的排版要求"></textarea>
         <label class="line mode">启用模型辅助<input type="checkbox" id="model" disabled autocomplete="off"></label>
+        <small id="provider"></small>
         <small id="hint"></small>
+        <div id="selection" hidden><small id="selectedCount"></small><button type="button" id="clearChoices">清除人工选择</button></div>
         <button class="primary" id="run" disabled>审查并修复</button>
       </fieldset>
       <p role="alert" id="error" hidden></p>
@@ -35,14 +37,23 @@
         <p id="stats"></p>
         <div id="gates"></div>
         <p id="errors" role="alert" hidden></p>
+        <p id="billing" hidden>请前往 <a href="https://platform.deepseek.com/" target="_blank" rel="noopener noreferrer">DeepSeek 开放平台</a> 核对账户余额，充值后点击“重新审查”。</p>
+        <button id="editRules" hidden>修改格式规范</button>
+        <button id="retry" hidden>重新审查</button>
+        <p id="previous" hidden>本次未生成段落结果。下方沿用上次审查的段落，可调整选择后重试。</p>
         <details id="manual"><summary id="manualCount"></summary><div id="pending"></div></details>
+        <details id="allRows"><summary id="count"></summary><div id="issues"></div></details>
+        <div id="changes" hidden>
+          <small>当前结果为上次审查记录。重新审查后可下载新报告。</small>
+          <button class="primary" id="rerun">按人工选择重新审查原件</button>
+        </div>
         <details id="spec"><summary id="specTitle"></summary><table id="parsed"></table></details>
         <div class="outline"><table>
           <thead><tr><th id="beforeTitle"></th><th id="afterTitle"></th></tr></thead>
           <tbody id="comparison"></tbody>
         </table></div>
-        <details><summary id="count"></summary><div id="issues"></div></details>
         <a class="primary" id="download" hidden>下载合规报告 .docx</a>
+        <button id="recheck" hidden>将修复稿作为新文件复查</button>
       </div>
     </section>
   </main>

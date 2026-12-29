@@ -179,6 +179,7 @@ def _measure(data, labels, audit, output, rules):
     predictions = {row['id']: row['role'] for row in audit.get('rows', [])}
     record = dict(labels=labels, predictions=predictions, ok=audit['ok'],
                   mode=audit.get('mode'), errors=audit.get('errors', []), model=audit.get('model'),
+                  provider=audit.get('provider'),
                   calls=audit.get('calls'), proposed_rules=audit.get('proposed_rules'),
                   rules=audit.get('rules', {}), target_rules=rules,
                   attempts=audit.get('attempts'), tokens=audit.get('tokens'),
@@ -264,11 +265,13 @@ def evaluate(source, destination, use_model=False):
     paths = sorted(source.glob('*.docx'))
     if not paths:
         raise ValueError('未找到待评测的 DOCX')
+    if any((destination / name).exists() for name in ('summary.json', 'metrics.png', 'evidence.jsonl')):
+        raise FileExistsError('已有评测结果，请指定新的输出目录')
     rules = parse_local(DEFAULT_INSTRUCTION)
     workflow_train()
     destination.mkdir(parents=True, exist_ok=True)
     groups = {name: [] for name in VARIANTS}
-    with (destination / 'evidence.jsonl').open('w', encoding='utf-8') as evidence:
+    with (destination / 'evidence.jsonl').open('x', encoding='utf-8') as evidence:
         for path in paths:
             data, labels = _read_pair(path)
             for variant in VARIANTS:
@@ -284,6 +287,8 @@ def evaluate(source, destination, use_model=False):
                 record.update(file=path.name, variant=variant, input_sha256=sha256(data).hexdigest())
                 evidence.write(_json(record) + '\n')
                 evidence.flush()
+                if use_model and not output and not audit.get('rows'):
+                    raise RuntimeError('模型评测中止，已保留诊断。' + ' '.join(record['errors']))
                 groups[variant].append(record)
     summary = {name: _summary(records) if records else {'unavailable': 'Requires --model'}
                for name, records in groups.items()}
@@ -314,7 +319,10 @@ def main():
         for index, (data, labels) in enumerate(samples(args.seed, args.count), 1):
             _write_pair(args.folder / f'course_{args.seed}_{index:03d}.docx', data, labels)
     elif args.command == 'evaluate':
-        print(_json(evaluate(args.source, args.destination, args.model)))
+        try:
+            print(_json(evaluate(args.source, args.destination, args.model)))
+        except (ValueError, OSError, RuntimeError) as exc:
+            parser.error(str(exc))
     elif args.command == 'inject':
         _write_pair(args.destination, *inject(args.source.read_bytes(), args.seed))
     else:

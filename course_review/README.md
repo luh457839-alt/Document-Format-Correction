@@ -3,10 +3,10 @@
 在仓库根目录运行。当前开发机已创建 .venv，Windows PowerShell 直接执行下面的命令。
 
 ~~~powershell
-.\.venv\Scripts\python.exe -m course_review
+.\.venv\Scripts\python.exe -m course_review --apizn-key-file "$env:USERPROFILE\Desktop\key.txt"
 ~~~
 
-浏览器打开 http://127.0.0.1:8765 ，点击“使用示例报告”，检查规范后点“审查并修复”。左右大纲按原段落对齐，展开格式差异和待复核项，可下载 JSON 审计单。仅三项校验通过才会提供 DOCX。Ctrl+C 停止服务。旧版 launch_gui.bat 仍指向历史 Gradio 项目。
+浏览器打开 http://127.0.0.1:8765 ，点击“使用示例报告”，检查规范后点“审查并修复”。左右大纲按原段落对齐。用户可对照原文逐段更正角色，从同一份原件重新修复，导出 JSON 审计单并下载三项校验通过的 DOCX，再以修复稿复查。人工指定层级冲突时请根据提示同时确认父标题与编号。Ctrl+C 停止服务。旧版 launch_gui.bat 仍指向历史 Gradio 项目。
 
 ## 新环境安装
 
@@ -17,7 +17,7 @@ uv venv .venv --python 3.13
 uv pip install -r course_review/requirements.lock
 .\.venv\Scripts\Activate.ps1
 python -m pytest course_review -q
-python -m course_review --port 8765
+python -m course_review --port 8765 --apizn-key-file "$env:USERPROFILE\Desktop\key.txt"
 ~~~
 
 ## 输入与规范
@@ -30,13 +30,17 @@ python -m course_review --port 8765
 
 ## 模型接入
 
-默认离线。DeepSeek 使用下列入口，密钥文件应包含一个密钥。启动时仅传路径，浏览器勾选“启用模型辅助”后在进程内加载，目标固定为官方接口。开发时官方推理返回 HTTP 402。
+当前验收使用 APIZN 提供的 deepseek-v4.1-flash，接口固定为 https://ai.apizn.com/v1 。使用密钥文件启动时页面预选线上模型，指定文件只应包含对应站点的一把有效密钥，提交时程序从文件载入。若改用 DeepSeek 官方接口，请将参数替换为 --deepseek-key-file 并传入独立的官方密钥文件，默认模型 deepseek-flash。两个参数互斥。HTTP 402 时需在对应服务商处核对余额后重新提交。取消模型勾选可单独测试规则流程。
 
 ~~~powershell
-python -m course_review --deepseek-key-file "$env:USERPROFILE\Desktop\key.txt" --model deepseek-flash
+python -m course_review.model_check output/apizn-run1.json --apizn-key-file "$env:USERPROFILE\Desktop\key.txt"
 ~~~
 
-其他 OpenAI 兼容服务读取 COURSE_MODEL、COURSE_BASE_URL、COURSE_API_KEY，默认采用 function_calling。支持结构化 JSON 的本机服务可设置 COURSE_METHOD=json_schema。以下命令复现本机实验，需已下载模型并启动服务。运行时文件位于本机忽略目录 .tmp；模型来源和散列见开发实录。
+能力探针分别记录 4 条规范的模型原始结果与最终采用值、8 个段落角色、合成报告的线上全流程与用量。退出码 0 表示完成调用和工作流，判断模型准确性还需核对 raw_exact 和 correct。每次运行使用新的结果文件名。接口失败时保留错误分类。完成后按 [人工复核与裁决](notes/人工复核.md) 处理独立测试集，再运行正式对照。
+
+## 历史开发集复现实验
+
+以下是上一阶段本机实验环境，模型来源和散列见开发实录。运行时文件位于本机忽略目录 .tmp。
 
 ~~~powershell
 .\.tmp\model-host\node_modules\@cherrystudio\llama-server-win32-x64\llama-server.exe -m .tmp/qwen.gguf --host 127.0.0.1 --port 18276 -c 65536 --parallel 2 -ctk q8_0 -ctv q8_0 -ngl 99 --reasoning off --jinja --no-webui --log-disable
