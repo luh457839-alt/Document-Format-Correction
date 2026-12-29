@@ -112,7 +112,8 @@ class ReviewPageTests(unittest.TestCase):
         files = {'file': ('a.docx', b'original'), 'template': ('模板.DOCX', b'styles')}
         for status, content in [('partial', b'repaired'), ('waiting', b'original')]:
             audit = {'ok': True, 'status': status, 'pending': [{'id': 'p1', 'field': 'role'}]}
-            with self.subTest(status=status), patch.object(self.web, 'review', return_value=(audit, content)) as run:
+            with self.subTest(status=status), patch.object(self.web, 'review', return_value=(audit, content)) as run, \
+                    patch.object(self.web.versions, 'save', return_value=audit):
                 response = self.client.post('/api/review', files=files)
                 self.assertEqual(response.status_code, 200)
                 run.assert_called_once_with(b'original', '', use_model=False, interactive=True, template=b'styles')

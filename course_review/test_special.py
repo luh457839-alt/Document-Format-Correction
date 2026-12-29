@@ -190,6 +190,235 @@ def test_skip_only_keeps_original_archive():
     assert out == original
 
 
+def test_selected_attribute_only_never_rebinds():
+    doc = Document()
+    p = doc.add_paragraph('正文', 'Quote')
+    p.runs[0].bold = True
+    p.runs[0].italic = False
+    original = pack(doc)
+    key = scan(doc)[0]['id']
+    plan = {key: dict(task('heading', size=14), bind=False, dedupe=False)}
+    out = repair(original, {key: 1}, {}, plan=plan)
+    changed = Document(BytesIO(out))
+    assert changed.paragraphs[0]._p.pPr.xml == p._p.pPr.xml
+    assert changed.paragraphs[0].runs[0].bold
+    assert changed.paragraphs[0].runs[0].font.size.pt == 14
+    assert verify(original, out, {key: 1}, {}, plan=plan)['effective']
+    changed.paragraphs[0].style = 'Heading 1'
+    assert not verify(original, pack(changed), {key: 1}, {}, plan=plan)['fingerprint']
+    plan[key]['rule'] = {}
+    assert repair(original, {key: 1}, {}, plan=plan) == original
+
+
+def test_prefix_can_be_approved_without_style():
+    doc = Document()
+    doc.add_paragraph('研究背景')
+    out, result = run(doc, [dict(task('heading', '1. '), bind=False)])
+    assert result['added_prefixes'] == {'00000001': '1. '}
+    assert out.paragraphs[0].text == '1. 研究背景'
+    assert out.paragraphs[0]._p.pPr is None
+
+
+def test_dedupe_is_independent_per_paragraph():
+    from .writer import duplicate_prefixes
+
+    doc = Document()
+    for i in range(1, 3):
+        p = doc.add_paragraph(f'{i}. 名称')
+        p._p.get_or_add_pPr().get_or_add_numPr().get_or_add_numId().val = 5
+    roles = {'00000001': 1, '00000002': 1}
+    xml = doc.element.xml
+    assert duplicate_prefixes(doc, roles) == {'00000001': '1. ', '00000002': '2. '}
+    assert doc.element.xml == xml
+    out, result = run(doc, [dict(task('heading'), bind=True, dedupe=False),
+                            dict(task('heading'), bind=False, dedupe=True)])
+    assert result['removed_prefixes'] == {'00000002': '2. '}
+    assert [p.text for p in out.paragraphs] == ['1. 名称', '名称']
+    assert out.paragraphs[1].style.name == 'Normal'
+
+
+def test_approved_dedupe_may_remove_only_latin_text_in_mixed_title():
+    doc = Document()
+    p = doc.add_paragraph('1. 需求分析')
+    p._p.get_or_add_pPr().get_or_add_numPr().get_or_add_numId().val = 5
+    out, result = run(doc, [dict(task('heading'), bind=True, dedupe=True, preserve=[])])
+    assert out.paragraphs[0].text == '需求分析'
+    assert result['removed_prefixes'] == {'00000001': '1. '}
+
+
+def test_bound_heading_does_not_force_list_formatting():
+    doc = Document()
+    p = doc.add_paragraph('保留列表', 'List Number')
+    p.runs[0].font.size = Pt(9)
+    p.paragraph_format.first_line_indent = Pt(-8)
+    doc.add_paragraph('改为标题')
+    original = pack(doc)
+    keys = [r['id'] for r in scan(doc)]
+    plan = {keys[0]: dict(task('list', size=14), bind=False, preserve=['size']),
+            keys[1]: dict(task('heading'), bind=True, preserve=[])}
+    roles = {keys[0]: 0, keys[1]: 1}
+    out = repair(original, roles, {'0': {'bold': True}}, plan=plan)
+    changed = Document(BytesIO(out))
+    assert changed.paragraphs[0]._p.xml == p._p.xml
+    assert verify(original, out, roles, {}, plan=plan)['effective']
+
+
+def test_direct_metadata_is_not_pruned_for_only_alignment():
+    doc = Document()
+    p = doc.add_paragraph('文本')
+    p.runs[0]._r.get_or_add_rPr()
+    out, result = run(doc, [dict(task('body', align='center'), bind=False, preserve=[])])
+    assert out.paragraphs[0].runs[0]._r.rPr is not None
+    assert result['effective']
+
+
+def test_audited_binding_preserves_original_inherited_and_mixed_values():
+    doc = Document()
+    style = doc.styles.add_style('ReportBody', WD_STYLE_TYPE.PARAGRAPH)
+    style.font.name = 'Arial'
+    style.element.rPr.rFonts.set(qn('w:eastAsia'), '仿宋')
+    style.font.size = Pt(12)
+    style.paragraph_format.space_after = Pt(5)
+    style.paragraph_format.space_before = Pt(3)
+    style.paragraph_format.line_spacing = 1.5
+    style.paragraph_format.first_line_indent = Pt(24)
+    p = doc.add_paragraph('中英 A', style)
+    p.add_run('小字').font.size = Pt(9)
+    p.add_run('重点').bold = True
+    p.add_run('术语').italic = True
+    original = pack(doc)
+    before, = scan(doc)
+    key = before['id']
+    roles = {key: 1}
+    plan = {key: dict(task('heading', align='right'), bind=True, preserve=['bold', 'font', 'size'])}
+    out = repair(original, roles, {}, plan=plan)
+    check_package(out)
+    changed = Document(BytesIO(out))
+    after, = scan(changed)
+    assert after['level'] == 1 and after['align'] == 'right'
+    for field in ('line', 'before', 'after', 'indent'):
+        assert after[field] == before[field]
+    for old, new in zip(before['runs'], after['runs'], strict=True):
+        for field in ('bold', 'fonts', 'size', 'italic'):
+            assert old[field] == new[field]
+    assert changed.paragraphs[0].runs[1].font.size.pt == 9
+    assert changed.paragraphs[0].runs[2].bold is True
+    assert verify(original, out, roles, {}, plan=plan)['effective']
+    assert repair(out, roles, {}, plan=plan) == out
+    changed.paragraphs[0].runs[0].font.size = Pt(14)
+    result = verify(original, pack(changed), roles, {}, plan=plan)
+    assert not result['effective'] and key in result['failed_ids']
+
+
+def test_alignment_alone_does_not_split_table_math():
+    doc = Document()
+    doc.add_table(1, 1).cell(0, 0).text = '结果 $n$'
+    out, _ = run(doc, [], {'table': {'align': 'center'}})
+    assert out.tables[0].cell(0, 0)._tc.xml == doc.tables[0].cell(0, 0)._tc.xml
+
+
+def test_width_limit_approval_does_not_imply_page_fit():
+    doc = Document()
+    doc.add_picture(BytesIO(PNG), width=Cm(30))
+    out, _ = run(doc, [], {'image': {'max_width_cm': 24}})
+    assert out.inline_shapes[0].width == Cm(24)
+    assert out.paragraphs[0].alignment is None
+
+
+@pytest.mark.parametrize('latex', [True, False])
+def test_number_only_preserves_left_equation_alignment(latex):
+    from .special import object_values
+
+    doc = Document()
+    p = doc.add_paragraph()
+    if latex:
+        p.add_run('$$x=2$$ (1)')
+    else:
+        p._p.append(OxmlElement('m:oMath'))
+        p.add_run('(1)')
+    out, result = run(doc, [task('formula', number_align='right')])
+    assert not result['special_pending']
+    assert out.paragraphs[0].text.count('\t') == 1
+    assert out.paragraphs[0].alignment is None
+    values = object_values(out)['formula']
+    assert values['align'] == ['left'] and values['number_align'] == ['right']
+
+
+def test_position_rejection_never_moves_caption():
+    doc = Document()
+    doc.add_paragraph('图1 原始说明')
+    doc.add_picture(BytesIO(PNG))
+    op = dict(task('caption', size=14, position='below'), bind=False, preserve=['position'])
+    out, _ = run(doc, [op])
+    assert out.paragraphs[0].text == '图1 原始说明'
+    assert out.paragraphs[0].runs[0].font.size.pt == 14
+    assert not out.paragraphs[1].paragraph_format.keep_with_next
+
+
+def test_rejected_individual_list_fields_remain_byte_exact():
+    doc = Document()
+    p = doc.add_paragraph('列表项', 'List Number')
+    p.paragraph_format.first_line_indent = Pt(-12)
+    p.runs[0].font.size = Pt(9)
+    p.runs[0].bold = True
+    op = dict(task('list', bold=False, size=14, align='right', indent=18), bind=True,
+              preserve=['bold', 'size'])
+    out, result = run(doc, [op])
+    changed = out.paragraphs[0]
+    assert result['effective'] and changed.style.name == 'List Number'
+    assert p.runs[0]._r.xml == changed.runs[0]._r.xml
+    assert changed.paragraph_format.first_line_indent.pt == -12
+    assert changed.alignment == WD_ALIGN_PARAGRAPH.RIGHT
+
+
+def test_fixed_line_spacing_survives_inherited_font_change():
+    doc = Document()
+    style = doc.styles.add_style('ReportText', WD_STYLE_TYPE.PARAGRAPH)
+    style.paragraph_format.line_spacing = Pt(18)
+    p = doc.add_paragraph('原文', style)
+    p.runs[0].font.name = 'Tahoma'
+    out, result = run(doc, [dict(task('heading', size=14), bind=True, preserve=[])])
+    assert result['effective']
+    assert out.paragraphs[0].paragraph_format.line_spacing.pt == 18
+    assert out.paragraphs[0].runs[0].font.name == 'Tahoma'
+
+
+def test_object_values_pure_and_field_specific():
+    import json
+    from .special import caption_position, object_values
+
+    doc = Document()
+    doc.add_paragraph('表1 结果')
+    table = doc.add_table(2, 1)
+    table.cell(0, 0).text = '列'
+    table.cell(1, 0).text = '值'
+    doc.add_picture(BytesIO(PNG), width=Cm(20))
+    doc.add_paragraph('图1 示例')
+    doc.add_paragraph()._p.append(OxmlElement('m:oMath'))
+    doc.styles.add_style('Code Block', WD_STYLE_TYPE.PARAGRAPH)
+    doc.add_paragraph('x = 1', 'Code Block')
+    xml = doc.element.xml
+    first = object_values(doc)
+    assert doc.element.xml == xml
+    assert first['image']['max_width_cm'] == [20]
+    assert first['image']['fit_page'] == [False]
+    assert caption_position(doc.paragraphs[0], 'table_caption') == 'above'
+    assert caption_position(doc.paragraphs[2], 'caption') == 'below'
+    rules = dict(table=dict(header_bold=True), image=dict(max_width_cm=8),
+                 formula=dict(align='center'), code=dict(font='Consolas'))
+    out, _ = run(doc, [task('skip'), task('skip')], rules)
+    final = object_values(out)
+    json.dumps(final, allow_nan=False)
+    assert all(obj['count'] == 1 for obj in final.values())
+    assert final['image']['max_width_cm'] == [8]
+    assert final['image']['fit_page'] == [True]
+    assert final['table']['header_bold'] == [True]
+    assert final['table']['align'] == first['table']['align']
+    assert final['table']['font'] == first['table']['font']
+    assert final['formula']['align'] == ['center']
+    assert final['code']['font'] == ['Consolas']
+
+
 def test_nested_numbering_unchanged():
     from copy import deepcopy
 

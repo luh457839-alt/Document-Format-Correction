@@ -35,7 +35,7 @@ def _sources(snapshot):
 
 def _run(name, data, labels, variant):
     start = datetime.now(timezone.utc).isoformat()
-    audit, output = review(data, DEFAULT_INSTRUCTION, variant=variant, use_model=True)
+    audit, output = review(data, DEFAULT_INSTRUCTION, variant=variant, use_model=True, mode='benchmark')
     record = _measure(data, labels, audit, output, parse_local(DEFAULT_INSTRUCTION), semantics='v1')
     record.update(file=name, input_sha256=sha256(data).hexdigest(), variant=variant,
                   reference='assistant-provisional', started_at=start)

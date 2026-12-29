@@ -130,9 +130,9 @@ def _sibling(rows, index, step):
         if candidate.get('manual_review') or 0 < candidate['role'] < level:
             break
         if candidate['role'] == level:
-            return _number(candidate['text'])
+            return _number(candidate['text']), candidate['id']
         j += step
-    return []
+    return [], None
 
 
 def _match_style(row, style):
@@ -169,8 +169,8 @@ def number_headings(rows, numbering, manual):
             continue
         if original and _match_style(row, style) and not row.get('number_conflict') and style != 'none':
             continue
-        left = _sibling(rows, index, -1)
-        right = _sibling(rows, index, 1)
+        left, left_id = _sibling(rows, index, -1)
+        right, right_id = _sibling(rows, index, 1)
         depth = level if style == 'decimal' else 1
         certain = (len(left) == depth == len(right) and left[:-1] == right[:-1]
                    and right[-1] == left[-1] + 2 and left[-1] < 999)
@@ -201,6 +201,7 @@ def number_headings(rows, numbering, manual):
             continue
         elif certain and (style not in ('chinese','chapter') or left[-1] < 99):
             additions[key] = _format(left[:-1]+[left[-1]+1], style)
+            row['number_evidence'] = [left_id, right_id]
             row['issues'].append('模板或用户要求编号，前后同级标题间仅缺一个序号')
             continue
         else:

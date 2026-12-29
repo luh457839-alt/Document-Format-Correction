@@ -365,7 +365,7 @@ def evaluate(source, destination, use_model=False, *, semantics='v2'):
                     continue
                 start = perf_counter()
                 try:
-                    audit, output = review(data, DEFAULT_INSTRUCTION, use_model=use_model, variant=variant)
+                    audit, output = review(data, DEFAULT_INSTRUCTION, use_model=use_model, variant=variant, mode='benchmark')
                 except Exception as exc:
                     audit = dict(ok=False, errors=[str(exc)], elapsed_ms=(perf_counter() - start) * 1000)
                     output = None

@@ -5,10 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>基于智能体的课程设计报告格式审查与修复系统</title>
   <link href="/static/style.css" rel="stylesheet">
-  <script src="/static/app.js" defer></script>
+  <script type="module" src="/static/app.js"></script>
 </head>
 <body>
-  <header><div class="line wrap"><strong>课程设计报告</strong><span>格式审查与修复系统</span></div></header>
+  <header><div class="line wrap"><strong>课程设计报告</strong><span>格式审查与修复系统</span>
+    <button id="history" disabled>版本历史</button><a href="/" id="home" hidden>返回工作台</a>
+  </div></header>
+  <dialog id="versions" aria-labelledby="historyTitle">
+    <div class="line"><h2 id="historyTitle">版本历史</h2><button id="closeHistory">关闭</button></div>
+    <p id="historyMessage" role="status"></p><div id="versionList"></div>
+  </dialog>
   <main class="wrap">
     <form>
       <fieldset disabled>
@@ -26,6 +32,14 @@
         <small id="ruleHint">可上传模板替代默认要求。</small>
         <button type="button" id="onlyTemplate" hidden>清空要求，仅用模板</button>
         <textarea id="rules" rows="5" placeholder="例如，一级标题黑体三号居中，正文宋体小四"></textarea>
+        <fieldset class="policies">
+          <legend>审查模式</legend>
+          <label><input type="radio" name="mode" value="hybrid" checked>风险分级</label>
+          <label><input type="radio" name="mode" value="preapprove">事前审批</label>
+          <label><input type="radio" name="mode" value="auto">事后审计</label>
+          <label><input type="radio" name="mode" value="inspect">仅审查</label>
+        </fieldset>
+        <small id="modeHint">自动应用低风险修改，中、高风险修改等你审批。</small>
         <label class="line mode">启用模型辅助<input type="checkbox" id="model" disabled autocomplete="off"></label>
         <small id="provider"></small>
         <small id="hint"></small>
@@ -35,10 +49,14 @@
       <p role="alert" id="error" hidden></p>
     </form>
     <section aria-labelledby="status">
+      <div id="versionBar" hidden>
+        <b id="version"></b><span id="versionName"></span>
+        <a id="readOnlyLink" target="_blank" rel="noopener">只读审计</a>
+      </div>
       <div class="line"><h1 id="status" role="status">审查结果</h1><a id="audit" hidden>导出审计 JSON</a></div>
       <div id="empty">
         <div class="paper" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-        <h2>等待审查</h2><p>选择报告并确认规范，即可对比修复前后的大纲。</p>
+        <h2>等待审查</h2><p>选择报告和格式要求，或使用示例查看逐项修改建议。</p>
       </div>
       <div id="result" hidden>
         <div class="outcomes">
@@ -57,6 +75,35 @@
         <div class="output">
           <a class="primary" id="download" hidden></a>
           <button id="recheck" hidden>将下载稿作为新文件复查</button>
+          <button id="restoreOriginal" hidden>恢复原件</button>
+        </div>
+        <div id="restoreNote" hidden>恢复会另存为新版本，已有版本仍可在历史中查看。</div>
+        <details id="failures" hidden><summary>失败记录</summary><div id="failureList"></div></details>
+        <nav id="jump" hidden>
+          <button data-panel="auditPanel">修改审计</button>
+          <button data-panel="manual" id="manualJump">人工复核</button>
+          <button data-panel="allRows">纠正漏判</button>
+          <button data-panel="spec">格式依据</button>
+          <button data-panel="outline">大纲对比</button>
+        </nav>
+        <div id="auditPanel" hidden>
+          <div class="line"><h2>修改审计</h2><span id="operationStats"></span></div>
+          <p id="approvalHint">批量操作覆盖筛选结果的所有页。依赖项须先获批准，可同批提交。</p>
+          <div class="filters">
+            <select id="risk" aria-label="风险等级">
+              <option value="">全部风险</option><option value="high">高风险</option>
+              <option value="medium">中风险</option><option value="low">低风险</option>
+            </select>
+            <select id="state" aria-label="操作状态"></select>
+            <select id="field" aria-label="修改属性"></select>
+            <input type="search" id="search" placeholder="搜索段落或编号" aria-label="搜索段落或编号">
+          </div>
+          <div class="line" id="batch">
+            <span id="matches"></span>
+            <button id="approveGroup">批准筛选项</button><button id="rejectGroup">拒绝筛选项</button>
+          </div>
+          <div id="operations"></div>
+          <div class="line" id="pages"><button id="prev">上一页</button><small id="page"></small><button id="next">下一页</button></div>
         </div>
         <p id="previous" hidden>本次未生成段落结果。下方沿用上次审查的段落，可调整选择后重试。</p>
         <details id="manual"><summary id="manualCount"></summary><div id="pending"></div></details>
@@ -67,11 +114,11 @@
         </details>
         <details id="allRows"><summary id="count"></summary><div id="issues"></div></details>
         <div id="changes" hidden>
-          <small>当前结果为上次审查记录。重新审查后可下载新报告。</small>
-          <button class="primary" id="rerun">应用选择并继续审查</button>
+          <small id="summaryChanges"></small>
+          <div class="line"><button id="discard">放弃本次选择</button><button class="primary" id="rerun">应用选择并生成新版本</button></div>
         </div>
         <details id="spec"><summary id="specTitle"></summary><table id="parsed"></table></details>
-        <div class="outline"><table>
+        <div class="outline" id="outline"><table>
           <thead><tr><th id="beforeTitle"></th><th id="afterTitle"></th></tr></thead>
           <tbody id="comparison"></tbody>
         </table></div>

@@ -13,6 +13,8 @@ from .web import app
 
 @pytest.fixture
 def official(tmp_path, monkeypatch):
+    monkeypatch.setenv('COURSE_CHECKPOINT_DB', str(tmp_path/'mock.sqlite3'))
+    monkeypatch.delenv('COURSE_APIZN_KEY_FILE', raising=False)
     file = tmp_path / 'key.txt'
     file.write_text('sk-' + 'placeholder', encoding='utf-8-sig')
     monkeypatch.setenv('COURSE_DEEPSEEK_KEY_FILE', str(file))
@@ -95,3 +97,34 @@ def test_apizn_uses_separate_provider(official, monkeypatch):
     adviser = agent.Adviser()
     assert adviser.client.openai_api_base == 'https://ai.apizn.com/v1'
     assert adviser.client.extra_body == {'thinking': {'type': 'disabled'}}
+
+
+def test_saved_online_decisions_resume_without_key_or_connection(official, monkeypatch):
+    def response(request):
+        call = dict(id='reply', type='function', function=dict(
+            name='Rules', arguments=json.dumps({'body': {'size': 12}})))
+        return httpx.Response(200,json=dict(id='answer',object='chat.completion',created=1,
+            model='deepseek-flash',choices=[dict(index=0,finish_reason='tool_calls',
+            message=dict(role='assistant',content='',tool_calls=[call]))],
+            usage=dict(prompt_tokens=20,completion_tokens=10,total_tokens=30)))
+    use_transport(monkeypatch, response)
+    from io import BytesIO
+    from docx import Document
+    from docx.shared import Pt
+    doc = Document()
+    doc.add_paragraph('确定为普通正文的句子。').runs[0].font.size=Pt(9)
+    data=BytesIO()
+    doc.save(data)
+    r=official.post('/api/review',files={'file':('a.docx',data.getvalue())},
+                    data={'use_model':True,'instruction':'正文小四','mode':'preapprove'}).json()
+    a=r['audit']
+    assert a['ok'] and a['calls']==1 and a['approval_count']==1
+    monkeypatch.delenv('COURSE_DEEPSEEK_KEY_FILE')
+    monkeypatch.delenv('COURSE_MODEL')
+    monkeypatch.setattr(agent,'ChatOpenAI',lambda **kw: pytest.fail('续审不得初始化模型客户端'))
+    res=official.post('/api/review',data={'parent_id':a['version_id'],
+                    'decisions':json.dumps({a['operations'][0]['id']:'approve'})})
+    assert res.status_code==200
+    result=res.json()['audit']
+    assert result['ok'] and result['calls']==0 and result['reused']
+    assert result['model']==a['model'] and result['provider']==a['provider']

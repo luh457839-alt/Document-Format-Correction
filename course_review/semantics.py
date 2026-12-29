@@ -141,7 +141,20 @@ def diagnose(rows, spec, adviser, variant):
         results.append(_facts(row, kind, role, reason))
     decisions = {}
     for start in range(0, len(windows), 12):
-        decisions.update(adviser.classify(windows[start:start+12]))
+        batch = windows[start:start+12]
+        expected = {w['id'] for w in batch}
+        try:
+            answer = adviser.classify(batch)
+            valid = (isinstance(answer, dict) and answer.keys() == expected
+                     and all(type(role) is int and -2 <= role <= 3 for role in answer.values()))
+        except ValueError as exc:
+            if '结构化校验' not in str(exc):
+                raise
+            valid = False
+        if not valid:
+            spec['warnings'].append('模型返回的段落编号或角色无效，相关段落保留原样并等待人工确认。')
+            answer = dict.fromkeys(expected, -2)
+        decisions.update(answer)
     for result in results:
         if result['id'] in decisions:
             decision = decisions[result['id']]
@@ -149,6 +162,7 @@ def diagnose(rows, spec, adviser, variant):
                 decision = -2
             result['role'] = decision if decision >= 0 else -2
             result['reason'] = '局部窗口语义判定'
+            result['model_role'] = decision
     return results
 
 

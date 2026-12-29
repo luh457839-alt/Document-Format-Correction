@@ -30,7 +30,7 @@ def test_safe_number_recovery_and_resume(monkeypatch, tmp_path):
     monkeypatch.setenv('COURSE_CHECKPOINT_DB', str(tmp_path/'review.db'))
     data = numbered()
     instruction = '正文小四宋体，三级标题小四黑体，三级标题使用连续编号'
-    first, repaired = wf.review(data, instruction, interactive=True)
+    first, repaired = wf.review(data, instruction, interactive=True, mode='auto')
     assert first['status'] == 'partial', first
     assert first['gates'] == dict(schema=True, fingerprint=True, effective=True)
     assert Document(BytesIO(repaired)).paragraphs[3].text == '1.1.2 校验'
@@ -39,7 +39,7 @@ def test_safe_number_recovery_and_resume(monkeypatch, tmp_path):
     assert any(p['id'] == key and p['field']=='numbering' for p in first['pending'])
     resume_id = first['resume_id']
     monkeypatch.setattr(wf, '_diagnose', lambda *args: pytest.fail('应复用诊断'))
-    audit, final = wf.review(data, instruction, resume_id=resume_id, numbers={key:'1.1.4'})
+    audit, final = wf.review(data, instruction, mode='auto', resume_id=resume_id, numbers={key:'1.1.4'})
     assert audit['status'] == 'completed', audit
     assert audit['reused'] and audit['calls'] == 0
     assert Document(BytesIO(final)).paragraphs[-1].text == '1.1.4 扩展'
@@ -141,7 +141,7 @@ def test_explicit_clear_bold_applies_to_body_emphasis():
     p.runs[0].bold = True
     p.add_run('保留场景。')
     raw = save(doc)
-    audit, out = wf.review(raw, '正文五号宋体取消加粗')
+    audit, out = wf.review(raw, '正文五号宋体取消加粗', mode='auto')
     assert audit['ok'] and not wf.scan(Document(BytesIO(out)))[0]['bold']
 
 
@@ -170,7 +170,7 @@ def test_three_heading_excerpt_and_competing_sentence():
         doc = Document()
         for title in ('1.1.1 有效记录判定', content, '1.1.3 数据完整性检查'):
             doc.add_paragraph(title)
-        audit, output = wf.review(save(doc),'三级标题连续编号，三级标题黑体，正文宋体')
+        audit, output = wf.review(save(doc),'三级标题连续编号，三级标题黑体，正文宋体',mode='auto')
         assert audit['ok'] and Document(BytesIO(output)).paragraphs[1].text == expected
         if content == '异常样本处置':
             assert [r['role'] for r in audit['rows']] == [3,3,3]

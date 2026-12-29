@@ -1,0 +1,1034 @@
+{
+  "timestamp": "2026-12-29T20:25:33.383522+00:00",
+  "provider": "APIZN",
+  "model": "deepseek-v4.1-flash",
+  "source": "course_42_002.docx",
+  "original_sha256": "7be3f7f75b6e3febe9bd28c1132778ba6ca3f06a76eb76c63ed19efecc119da4",
+  "suggestions": [
+    {
+      "id": "00000003",
+      "model": 2,
+      "expected": 2,
+      "applied": 0
+    },
+    {
+      "id": "0000000A",
+      "model": 2,
+      "expected": 2,
+      "applied": 0
+    },
+    {
+      "id": "00000010",
+      "model": 2,
+      "expected": 2,
+      "applied": 0
+    }
+  ],
+  "rules_exact": true,
+  "warnings": [],
+  "hybrid_operations": [
+    {
+      "id": "op-2723e139477b4c10a154",
+      "target": "00000001",
+      "field": "role",
+      "text": "1 需求分析",
+      "before": 0,
+      "after": 1,
+      "actual": 0,
+      "source": "结构与上下文判断",
+      "evidence": "结构与上下文判断。原样式 Normal。字号 20 磅，加粗覆盖 100%。同步段落样式与大纲级别",
+      "risk": "medium",
+      "depends_on": [],
+      "verified": false,
+      "before_style": "Normal",
+      "after_style": "Heading 1",
+      "decision": "auto",
+      "status": "pending"
+    },
+    {
+      "id": "op-427e579a62a7d79ede97",
+      "target": "00000001",
+      "field": "font",
+      "text": "1 需求分析",
+      "before": [
+        "宋体",
+        "Arial"
+      ],
+      "after": "黑体",
+      "actual": [
+        "宋体",
+        "Arial"
+      ],
+      "source": "用户指令",
+      "evidence": "结构与上下文判断。原样式 Normal。字号 20 磅，加粗覆盖 100%",
+      "risk": "low",
+      "depends_on": [
+        "op-2723e139477b4c10a154"
+      ],
+      "verified": false,
+      "decision": "auto",
+      "status": "blocked"
+    },
+    {
+      "id": "op-90e3dc5ae39aec74d09f",
+      "target": "00000001",
+      "field": "size",
+      "text": "1 需求分析",
+      "before": 20.0,
+      "after": 16.0,
+      "actual": 20.0,
+      "source": "用户指令",
+      "evidence": "结构与上下文判断。原样式 Normal。字号 20 磅，加粗覆盖 100%",
+      "risk": "low",
+      "depends_on": [
+        "op-2723e139477b4c10a154"
+      ],
+      "verified": false,
+      "decision": "auto",
+      "status": "blocked"
+    },
+    {
+      "id": "op-9676868fd0c1182f6b13",
+      "target": "00000002",
+      "field": "size",
+      "text": "机房预约系统需要记录操作时间和用户身份，管理员可以按日期查询历史记录。",
+      "before": 11.0,
+      "after": 12.0,
+      "actual": 12.0,
+      "source": "用户指令",
+      "evidence": "结构与上下文判断。原样式 Normal。字号 11 磅，加粗覆盖 0%",
+      "risk": "low",
+      "depends_on": [],
+      "verified": true,
+      "decision": "auto",
+      "status": "applied"
+    },
+    {
+      "id": "op-389ca7bb3b0494e0ade5",
+      "target": "00000002",
+      "field": "line",
+      "text": "机房预约系统需要记录操作时间和用户身份，管理员可以按日期查询历史记录。",
+      "before": 1.15,
+      "after": 1.5,
+      "actual": 1.5,
+      "source": "用户指令",
+      "evidence": "结构与上下文判断。原样式 Normal。字号 11 磅，加粗覆盖 0%",
+      "risk": "low",
+      "depends_on": [],
+      "verified": true,
+      "decision": "auto",
+      "status": "applied"
+    },
+    {
+      "id": "op-5df6e598ec20cad6a1ce",
+      "target": "00000003",
+      "field": "role",
+      "text": "用户角色",
+      "before": 0,
+      "after": 2,
+      "actual": 0,
+      "source": "局部窗口语义判定",
+      "evidence": "局部窗口语义判定。原样式 Normal。字号 14 磅，加粗覆盖 0%。模型参与判断，需核对前后文。同步段落样式与大纲级别",
+      "risk": "high",
+      "depends_on": [
+        "op-2723e139477b4c10a154"
+      ],
+      "verified": false,
+      "before_style": "Normal",
+      "after_style": "Heading 2",
+      "decision": "auto",
+      "status": "blocked"
+    },
+    {
+      "id": "op-5c093ee42033af4874da",
+      "target": "00000003",
+      "field": "font",
+      "text": "用户角色",
+      "before": "宋体",
+      "after": "黑体",
+      "actual": "宋体",
+      "source": "用户指令",
+      "evidence": "局部窗口语义判定。原样式 Normal。字号 14 磅，加粗覆盖 0%。模型参与判断，需核对前后文",
+      "risk": "medium",
+      "depends_on": [
+        "op-5df6e598ec20cad6a1ce"
+      ],
+      "verified": false,
+      "decision": "auto",
+      "status": "blocked"
+    },
+    {
+      "id": "op-4b8b53a9659cc844573d",
+      "target": "00000003",
+      "field": "bold",
+      "text": "用户角色",
+      "before": false,
+      "after": true,
+      "actual": false,
+      "source": "用户指令",
+      "evidence": "局部窗口语义判定。原样式 Normal。字号 14 磅，加粗覆盖 0%。模型参与判断，需核对前后文",
+      "risk": "medium",
+      "depends_on": [
+        "op-5df6e598ec20cad6a1ce"
+      ],
+      "verified": false,
+      "decision": "auto",
+      "status": "blocked"
+    },
+    {
+      "id": "op-c4021775c03d670909b5",
+      "target": "00000004",
+      "field": "size",
+      "text": "客户端提交请求后，服务端先检查操作权限，再将结果写入数据库。",
+      "before": 11.0,
+      "after": 12.0,
+      "actual": 12.0,
+      "source": "用户指令",
+      "evidence": "结构与上下文判断。原样式 Normal。字号 11 磅，加粗覆盖 0%",
+      "risk": "low",
+      "depends_on": [],
+      "verified": true,
+      "decision": "auto",
+      "status": "applied"
+    },
+    {
+      "id": "op-9047fb4cee308d9d3537",
+      "target": "00000004",
+      "field": "line",
+      "text": "客户端提交请求后，服务端先检查操作权限，再将结果写入数据库。",
+      "before": 1.15,
+      "after": 1.5,
+      "actual": 1.5,
+      "source": "用户指令",
+      "evidence": "结构与上下文判断。原样式 Normal。字号 11 磅，加粗覆盖 0%",
+      "risk": "low",
+      "depends_on": [],
+      "verified": true,
+      "decision": "auto",
+      "status": "applied"
+    },
+    {
+      "id": "op-e930629c4ce11b1c05c5",
+      "target": "00000005",
+      "field": "font",
+      "text": "1. 输入学号和密码",
+      "before": [
+        "宋体",
+        "Cambria"
+      ],
+      "after": "宋体",
+      "actual": "宋体",
+      "source": "用户指令",
+      "evidence": "结构与上下文判断。原样式 Normal。字号 11 磅，加粗覆盖 0%",
+      "risk": "low",
+      "depends_on": [],
+      "verified": true,
+      "decision": "auto",
+      "status": "applied"
+    },
+    {
+      "id": "op-ae073cc671bb7d3845f8",
+      "target": "00000005",
+      "field": "size",
+      "text": "1. 输入学号和密码",
+      "before": 11.0,
+      "after": 12.0,
+      "actual": 12.0,
+      "source": "用户指令",
+      "evidence": "结构与上下文判断。原样式 Normal。字号 11 磅，加粗覆盖 0%",
+      "risk": "low",
+      "depends_on": [],
+      "verified": true,
+      "decision": "auto",
+      "status": "applied"
+    },
+    {
+      "id": "op-ab5b1c9aeb580080a659",
+      "target": "00000005",
+      "field": "line",
+      "text": "1. 输入学号和密码",
+      "before": 1.15,
+      "after": 1.5,
+      "actual": 1.5,
+      "source": "用户指令",
+      "evidence": "结构与上下文判断。原样式 Normal。字号 11 磅，加粗覆盖 0%",
+      "risk": "low",
+      "depends_on": [],
+      "verified": true,
+      "decision": "auto",
+      "status": "applied"
+    },
+    {
+      "id": "op-1533371272f41ac9178c",
+      "target": "00000006",
+      "field": "font",
+      "text": "2. 选择需要办理的业务",
+      "before": [
+        "宋体",
+        "Cambria"
+      ],
+      "after": "宋体",
+      "actual": "宋体",
+      "source": "用户指令",
+      "evidence": "结构与上下文判断。原样式 Normal。字号 11 磅，加粗覆盖 0%",
+      "risk": "low",
+      "depends_on": [],
+      "verified": true,
+      "decision": "auto",
+      "status": "applied"
+    },
+    {
+      "id": "op-d8a312eb74bcf77444dd",
+      "target": "00000006",
+      "field": "size",
+      "text": "2. 选择需要办理的业务",
+      "before": 11.0,
+      "after": 12.0,
+      "actual": 12.0,
+      "source": "用户指令",
+      "evidence": "结构与上下文判断。原样式 Normal。字号 11 磅，加粗覆盖 0%",
+      "risk": "low",
+      "depends_on": [],
+      "verified": true,
+      "decision": "auto",
+      "status": "applied"
+    },
+    {
+      "id": "op-09302ee62999ea8a98f3",
+      "target": "00000006",
+      "field": "line",
+      "text": "2. 选择需要办理的业务",
+      "before": 1.15,
+      "after": 1.5,
+      "actual": 1.5,
+      "source": "用户指令",
+      "evidence": "结构与上下文判断。原样式 Normal。字号 11 磅，加粗覆盖 0%",
+      "risk": "low",
+      "depends_on": [],
+      "verified": true,
+      "decision": "auto",
+      "status": "applied"
+    },
+    {
+      "id": "op-de5429153359427f2741",
+      "target": "00000007",
+      "field": "size",
+      "text": "核对提交记录",
+      "before": 11.0,
+      "after": 12.0,
+      "actual": 12.0,
+      "source": "用户指令",
+      "evidence": "结构与上下文判断。原样式 List Number。字号 11 磅，加粗覆盖 0%。Word 自动列表，保留编号与层级",
+      "risk": "low",
+      "depends_on": [],
+      "verified": true,
+      "decision": "auto",
+      "status": "applied"
+    },
+    {
+      "id": "op-cfbf6c0ba8b9d99adc22",
+      "target": "00000007",
+      "field": "line",
+      "text": "核对提交记录",
+      "before": 1.15,
+      "after": 1.5,
+      "actual": 1.5,
+      "source": "用户指令",
+      "evidence": "结构与上下文判断。原样式 List Number。字号 11 磅，加粗覆盖 0%。Word 自动列表，保留编号与层级",
+      "risk": "low",
+      "depends_on": [],
+      "verified": true,
+      "decision": "auto",
+      "status": "applied"
+    },
+    {
+      "id": "op-2f4185c2db0a1f2e8ce9",
+      "target": "00000008",
+      "field": "role",
+      "text": "2 系统设计",
+      "before": 0,
+      "after": 1,
+      "actual": 0,
+      "source": "结构与上下文判断",
+      "evidence": "结构与上下文判断。原样式 Normal。字号 14 磅，加粗覆盖 100%。同步段落样式与大纲级别",
+      "risk": "medium",
+      "depends_on": [],
+      "verified": false,
+      "before_style": "Normal",
+      "after_style": "Heading 1",
+      "decision": "auto",
+      "status": "pending"
+    },
+    {
+      "id": "op-c8cd8e493daf0c13d615",
+      "target": "00000008",
+      "field": "font",
+      "text": "2 系统设计",
+      "before": [
+        "宋体",
+        "Arial"
+      ],
+      "after": "黑体",
+      "actual": [
+        "宋体",
+        "Arial"
+      ],
+      "source": "用户指令",
+      "evidence": "结构与上下文判断。原样式 Normal。字号 14 磅，加粗覆盖 100%",
+      "risk": "low",
+      "depends_on": [
+        "op-2f4185c2db0a1f2e8ce9"
+      ],
+      "verified": false,
+      "decision": "auto",
+      "status": "blocked"
+    },
+    {
+      "id": "op-6434f2bbea43d788d3be",
+      "target": "00000008",
+      "field": "size",
+      "text": "2 系统设计",
+      "before": 14.0,
+      "after": 16.0,
+      "actual": 14.0,
+      "source": "用户指令",
+      "evidence": "结构与上下文判断。原样式 Normal。字号 14 磅，加粗覆盖 100%",
+      "risk": "low",
+      "depends_on": [
+        "op-2f4185c2db0a1f2e8ce9"
+      ],
+      "verified": false,
+      "decision": "auto",
+      "status": "blocked"
+    },
+    {
+      "id": "op-e072cf9662826fa31601",
+      "target": "00000009",
+      "field": "size",
+      "text": "操作记录与用户表通过唯一标识关联，每次提交写入独立事务。",
+      "before": 11.0,
+      "after": 12.0,
+      "actual": 12.0,
+      "source": "用户指令",
+      "evidence": "结构与上下文判断。原样式 Normal。字号 11 磅，加粗覆盖 0%",
+      "risk": "low",
+      "depends_on": [],
+      "verified": true,
+      "decision": "auto",
+      "status": "applied"
+    },
+    {
+      "id": "op-b3525117d56bca8cd134",
+      "target": "00000009",
+      "field": "line",
+      "text": "操作记录与用户表通过唯一标识关联，每次提交写入独立事务。",
+      "before": 1.15,
+      "after": 1.5,
+      "actual": 1.5,
+      "source": "用户指令",
+      "evidence": "结构与上下文判断。原样式 Normal。字号 11 磅，加粗覆盖 0%",
+      "risk": "low",
+      "depends_on": [],
+      "verified": true,
+      "decision": "auto",
+      "status": "applied"
+    },
+    {
+      "id": "op-332103c5979c090219af",
+      "target": "0000000A",
+      "field": "role",
+      "text": "数据结构",
+      "before": 0,
+      "after": 2,
+      "actual": 0,
+      "source": "局部窗口语义判定",
+      "evidence": "局部窗口语义判定。原样式 Normal。字号 12 磅，加粗覆盖 100%。模型参与判断，需核对前后文。同步段落样式与大纲级别",
+      "risk": "high",
+      "depends_on": [
+        "op-2f4185c2db0a1f2e8ce9"
+      ],
+      "verified": false,
+      "before_style": "Normal",
+      "after_style": "Heading 2",
+      "decision": "auto",
+      "status": "blocked"
+    },
+    {
+      "id": "op-e28b21ee5f82ccf1503b",
+      "target": "0000000A",
+      "field": "font",
+      "text": "数据结构",
+      "before": "宋体",
+      "after": "黑体",
+      "actual": "宋体",
+      "source": "用户指令",
+      "evidence": "局部窗口语义判定。原样式 Normal。字号 12 磅，加粗覆盖 100%。模型参与判断，需核对前后文",
+      "risk": "medium",
+      "depends_on": [
+        "op-332103c5979c090219af"
+      ],
+      "verified": false,
+      "decision": "auto",
+      "status": "blocked"
+    },
+    {
+      "id": "op-9549f548d6146b5fd986",
+      "target": "0000000A",
+      "field": "size",
+      "text": "数据结构",
+      "before": 12.0,
+      "after": 14.0,
+      "actual": 12.0,
+      "source": "用户指令",
+      "evidence": "局部窗口语义判定。原样式 Normal。字号 12 磅，加粗覆盖 100%。模型参与判断，需核对前后文",
+      "risk": "medium",
+      "depends_on": [
+        "op-332103c5979c090219af"
+      ],
+      "verified": false,
+      "decision": "auto",
+      "status": "blocked"
+    },
+    {
+      "id": "op-82c049e2239e1fde4bcf",
+      "target": "0000000B",
+      "field": "size",
+      "text": "数据库按用户标识和提交时间建立联合索引，以支持用户历史查询。",
+      "before": 11.0,
+      "after": 12.0,
+      "actual": 12.0,
+      "source": "用户指令",
+      "evidence": "结构与上下文判断。原样式 Normal。字号 11 磅，加粗覆盖 0%",
+      "risk": "low",
+      "depends_on": [],
+      "verified": true,
+      "decision": "auto",
+      "status": "applied"
+    },
+    {
+      "id": "op-bb68f1ffa8268276e010",
+      "target": "0000000B",
+      "field": "line",
+      "text": "数据库按用户标识和提交时间建立联合索引，以支持用户历史查询。",
+      "before": 1.15,
+      "after": 1.5,
+      "actual": 1.5,
+      "source": "用户指令",
+      "evidence": "结构与上下文判断。原样式 Normal。字号 11 磅，加粗覆盖 0%",
+      "risk": "low",
+      "depends_on": [],
+      "verified": true,
+      "decision": "auto",
+      "status": "applied"
+    },
+    {
+      "id": "op-f625827d31f5adcd1cdc",
+      "target": "0000000C",
+      "field": "role",
+      "text": "2.1.1 检索复杂度",
+      "before": 0,
+      "after": 3,
+      "actual": 0,
+      "source": "结构与上下文判断",
+      "evidence": "结构与上下文判断。原样式 Normal。字号 14 磅，加粗覆盖 100%。同步段落样式与大纲级别",
+      "risk": "medium",
+      "depends_on": [
+        "op-2f4185c2db0a1f2e8ce9",
+        "op-332103c5979c090219af"
+      ],
+      "verified": false,
+      "before_style": "Normal",
+      "after_style": "Heading 3",
+      "decision": "auto",
+      "status": "blocked"
+    },
+    {
+      "id": "op-f00acf75c15cf0c825da",
+      "target": "0000000C",
+      "field": "font",
+      "text": "2.1.1 检索复杂度",
+      "before": [
+        "宋体",
+        "Times New Roman"
+      ],
+      "after": "黑体",
+      "actual": [
+        "宋体",
+        "Times New Roman"
+      ],
+      "source": "用户指令",
+      "evidence": "结构与上下文判断。原样式 Normal。字号 14 磅，加粗覆盖 100%",
+      "risk": "low",
+      "depends_on": [
+        "op-f625827d31f5adcd1cdc"
+      ],
+      "verified": false,
+      "decision": "auto",
+      "status": "blocked"
+    },
+    {
+      "id": "op-5ead689f09080e74008c",
+      "target": "0000000C",
+      "field": "size",
+      "text": "2.1.1 检索复杂度",
+      "before": 14.0,
+      "after": 12.0,
+      "actual": 14.0,
+      "source": "用户指令",
+      "evidence": "结构与上下文判断。原样式 Normal。字号 14 磅，加粗覆盖 100%",
+      "risk": "low",
+      "depends_on": [
+        "op-f625827d31f5adcd1cdc"
+      ],
+      "verified": false,
+      "decision": "auto",
+      "status": "blocked"
+    },
+    {
+      "id": "op-d9d0c639f6ad882a26e0",
+      "target": "0000000D",
+      "field": "font",
+      "text": "顺序比较的最坏时间复杂度为 O(n2)，引入索引后可减少重复访问。",
+      "before": [
+        "宋体",
+        "Cambria"
+      ],
+      "after": "宋体",
+      "actual": "宋体",
+      "source": "用户指令",
+      "evidence": "结构与上下文判断。原样式 Normal。字号 11 磅，加粗覆盖 0%",
+      "risk": "low",
+      "depends_on": [],
+      "verified": true,
+      "decision": "auto",
+      "status": "applied"
+    },
+    {
+      "id": "op-096fae226ed0a7f7196e",
+      "target": "0000000D",
+      "field": "size",
+      "text": "顺序比较的最坏时间复杂度为 O(n2)，引入索引后可减少重复访问。",
+      "before": 11.0,
+      "after": 12.0,
+      "actual": 12.0,
+      "source": "用户指令",
+      "evidence": "结构与上下文判断。原样式 Normal。字号 11 磅，加粗覆盖 0%",
+      "risk": "low",
+      "depends_on": [],
+      "verified": true,
+      "decision": "auto",
+      "status": "applied"
+    },
+    {
+      "id": "op-1cf67a3a7e24c8dca761",
+      "target": "0000000D",
+      "field": "line",
+      "text": "顺序比较的最坏时间复杂度为 O(n2)，引入索引后可减少重复访问。",
+      "before": 1.15,
+      "after": 1.5,
+      "actual": 1.5,
+      "source": "用户指令",
+      "evidence": "结构与上下文判断。原样式 Normal。字号 11 磅，加粗覆盖 0%",
+      "risk": "low",
+      "depends_on": [],
+      "verified": true,
+      "decision": "auto",
+      "status": "applied"
+    },
+    {
+      "id": "op-b5af4e9335f0a33cd948",
+      "target": "0000000E",
+      "field": "role",
+      "text": "3 功能测试",
+      "before": 0,
+      "after": 1,
+      "actual": 0,
+      "source": "结构与上下文判断",
+      "evidence": "结构与上下文判断。原样式 Normal。字号 20 磅，加粗覆盖 100%。同步段落样式与大纲级别",
+      "risk": "medium",
+      "depends_on": [],
+      "verified": false,
+      "before_style": "Normal",
+      "after_style": "Heading 1",
+      "decision": "auto",
+      "status": "pending"
+    },
+    {
+      "id": "op-2d2a0a5a36c9e099e238",
+      "target": "0000000E",
+      "field": "font",
+      "text": "3 功能测试",
+      "before": [
+        "宋体",
+        "Times New Roman"
+      ],
+      "after": "黑体",
+      "actual": [
+        "宋体",
+        "Times New Roman"
+      ],
+      "source": "用户指令",
+      "evidence": "结构与上下文判断。原样式 Normal。字号 20 磅，加粗覆盖 100%",
+      "risk": "low",
+      "depends_on": [
+        "op-b5af4e9335f0a33cd948"
+      ],
+      "verified": false,
+      "decision": "auto",
+      "status": "blocked"
+    },
+    {
+      "id": "op-56ec15075f8fe7a78615",
+      "target": "0000000E",
+      "field": "size",
+      "text": "3 功能测试",
+      "before": 20.0,
+      "after": 16.0,
+      "actual": 20.0,
+      "source": "用户指令",
+      "evidence": "结构与上下文判断。原样式 Normal。字号 20 磅，加粗覆盖 100%",
+      "risk": "low",
+      "depends_on": [
+        "op-b5af4e9335f0a33cd948"
+      ],
+      "verified": false,
+      "decision": "auto",
+      "status": "blocked"
+    },
+    {
+      "id": "op-547f41d0fafea0045776",
+      "target": "0000000F",
+      "field": "size",
+      "text": "测试环境部署在校内局域网，测试客户端同时模拟多名学生提交请求。",
+      "before": 11.0,
+      "after": 12.0,
+      "actual": 12.0,
+      "source": "用户指令",
+      "evidence": "结构与上下文判断。原样式 Normal。字号 11 磅，加粗覆盖 0%",
+      "risk": "low",
+      "depends_on": [],
+      "verified": true,
+      "decision": "auto",
+      "status": "applied"
+    },
+    {
+      "id": "op-a7553b516ed18cd178c4",
+      "target": "0000000F",
+      "field": "line",
+      "text": "测试环境部署在校内局域网，测试客户端同时模拟多名学生提交请求。",
+      "before": 1.15,
+      "after": 1.5,
+      "actual": 1.5,
+      "source": "用户指令",
+      "evidence": "结构与上下文判断。原样式 Normal。字号 11 磅，加粗覆盖 0%",
+      "risk": "low",
+      "depends_on": [],
+      "verified": true,
+      "decision": "auto",
+      "status": "applied"
+    },
+    {
+      "id": "op-1da60ea8613c336c3d8a",
+      "target": "00000010",
+      "field": "role",
+      "text": "并发场景",
+      "before": 0,
+      "after": 2,
+      "actual": 0,
+      "source": "局部窗口语义判定",
+      "evidence": "局部窗口语义判定。原样式 Normal。字号 16 磅，加粗覆盖 100%。模型参与判断，需核对前后文。同步段落样式与大纲级别",
+      "risk": "high",
+      "depends_on": [
+        "op-b5af4e9335f0a33cd948"
+      ],
+      "verified": false,
+      "before_style": "Normal",
+      "after_style": "Heading 2",
+      "decision": "auto",
+      "status": "blocked"
+    },
+    {
+      "id": "op-9c091d139b1b060430c0",
+      "target": "00000010",
+      "field": "font",
+      "text": "并发场景",
+      "before": "宋体",
+      "after": "黑体",
+      "actual": "宋体",
+      "source": "用户指令",
+      "evidence": "局部窗口语义判定。原样式 Normal。字号 16 磅，加粗覆盖 100%。模型参与判断，需核对前后文",
+      "risk": "medium",
+      "depends_on": [
+        "op-1da60ea8613c336c3d8a"
+      ],
+      "verified": false,
+      "decision": "auto",
+      "status": "blocked"
+    },
+    {
+      "id": "op-3d47a5ac30d9dab7cef5",
+      "target": "00000010",
+      "field": "size",
+      "text": "并发场景",
+      "before": 16.0,
+      "after": 14.0,
+      "actual": 16.0,
+      "source": "用户指令",
+      "evidence": "局部窗口语义判定。原样式 Normal。字号 16 磅，加粗覆盖 100%。模型参与判断，需核对前后文",
+      "risk": "medium",
+      "depends_on": [
+        "op-1da60ea8613c336c3d8a"
+      ],
+      "verified": false,
+      "decision": "auto",
+      "status": "blocked"
+    },
+    {
+      "id": "op-c898ef7e84ca1479d2b4",
+      "target": "00000011",
+      "field": "size",
+      "text": "并发数从十逐步增加到五十，每组连续运行三次，记录平均响应时间。",
+      "before": 11.0,
+      "after": 12.0,
+      "actual": 12.0,
+      "source": "用户指令",
+      "evidence": "结构与上下文判断。原样式 Normal。字号 11 磅，加粗覆盖 0%",
+      "risk": "low",
+      "depends_on": [],
+      "verified": true,
+      "decision": "auto",
+      "status": "applied"
+    },
+    {
+      "id": "op-6eb27770714dc9910894",
+      "target": "00000011",
+      "field": "line",
+      "text": "并发数从十逐步增加到五十，每组连续运行三次，记录平均响应时间。",
+      "before": 1.15,
+      "after": 1.5,
+      "actual": 1.5,
+      "source": "用户指令",
+      "evidence": "结构与上下文判断。原样式 Normal。字号 11 磅，加粗覆盖 0%",
+      "risk": "low",
+      "depends_on": [],
+      "verified": true,
+      "decision": "auto",
+      "status": "applied"
+    },
+    {
+      "id": "op-9f86851a5c05a2adfe43",
+      "target": "00000012",
+      "field": "size",
+      "text": "测试结论：重复提交时，系统只保留首次操作生成的记录。",
+      "before": 11.0,
+      "after": 12.0,
+      "actual": 12.0,
+      "source": "用户指令",
+      "evidence": "结构与上下文判断。原样式 Normal。字号 11 磅，加粗覆盖 19%。含局部强调",
+      "risk": "low",
+      "depends_on": [],
+      "verified": true,
+      "decision": "auto",
+      "status": "applied"
+    },
+    {
+      "id": "op-bf0b6be303f30b1ef304",
+      "target": "00000012",
+      "field": "line",
+      "text": "测试结论：重复提交时，系统只保留首次操作生成的记录。",
+      "before": 1.15,
+      "after": 1.5,
+      "actual": 1.5,
+      "source": "用户指令",
+      "evidence": "结构与上下文判断。原样式 Normal。字号 11 磅，加粗覆盖 19%。含局部强调",
+      "risk": "low",
+      "depends_on": [],
+      "verified": true,
+      "decision": "auto",
+      "status": "applied"
+    },
+    {
+      "id": "op-d59be36ed3801d834e8d",
+      "target": "00000013",
+      "field": "size",
+      "text": "测试端采用 Python 脚本记录每个请求的完成时间。",
+      "before": 11.0,
+      "after": 12.0,
+      "actual": 12.0,
+      "source": "用户指令",
+      "evidence": "结构与上下文判断。原样式 Normal。字号 11 磅，加粗覆盖 0%",
+      "risk": "low",
+      "depends_on": [],
+      "verified": true,
+      "decision": "auto",
+      "status": "applied"
+    },
+    {
+      "id": "op-0ae00d8fe9f55bde26f8",
+      "target": "00000013",
+      "field": "line",
+      "text": "测试端采用 Python 脚本记录每个请求的完成时间。",
+      "before": 1.15,
+      "after": 1.5,
+      "actual": 1.5,
+      "source": "用户指令",
+      "evidence": "结构与上下文判断。原样式 Normal。字号 11 磅，加粗覆盖 0%",
+      "risk": "low",
+      "depends_on": [],
+      "verified": true,
+      "decision": "auto",
+      "status": "applied"
+    }
+  ],
+  "corrected_for_test": {
+    "00000003": 2,
+    "0000000A": 2,
+    "00000010": 2
+  },
+  "stages": [
+    {
+      "stage": "hybrid",
+      "version": 1,
+      "status": "partial",
+      "sha256": "fb874752f922d219973f1dac2425221f93f7fd76f7f15c419ce4ebd938244be1",
+      "calls": 2,
+      "tokens": 2951,
+      "counts": {
+        "pending": 3,
+        "blocked": 18,
+        "applied": 27
+      },
+      "measured_changes": 24,
+      "covered": 24,
+      "gates": {
+        "schema": true,
+        "fingerprint": true,
+        "effective": true
+      }
+    },
+    {
+      "stage": "inspect",
+      "version": 2,
+      "status": "inspected",
+      "sha256": "7be3f7f75b6e3febe9bd28c1132778ba6ca3f06a76eb76c63ed19efecc119da4",
+      "calls": 0,
+      "tokens": 0,
+      "counts": {
+        "proposed": 48
+      },
+      "measured_changes": 0,
+      "covered": 0,
+      "gates": {
+        "schema": true,
+        "fingerprint": true,
+        "effective": true
+      }
+    },
+    {
+      "stage": "approve",
+      "version": 3,
+      "status": "completed",
+      "sha256": "9dc35a0b78ab4666a368494498c870b81d22bcd2a98c2ce70f5253ceb891b457",
+      "calls": 0,
+      "tokens": 0,
+      "counts": {
+        "applied": 48
+      },
+      "measured_changes": 45,
+      "covered": 45,
+      "gates": {
+        "schema": true,
+        "fingerprint": true,
+        "effective": true
+      }
+    },
+    {
+      "stage": "undo_size",
+      "version": 4,
+      "status": "completed",
+      "sha256": "fef695147ee5079a6e4d55f182de4643a3d6f86c9640b701a2f7f7fad16c3e50",
+      "calls": 0,
+      "tokens": 0,
+      "counts": {
+        "applied": 47,
+        "rejected": 1
+      },
+      "measured_changes": 44,
+      "covered": 44,
+      "gates": {
+        "schema": true,
+        "fingerprint": true,
+        "effective": true
+      }
+    },
+    {
+      "stage": "undo_paragraph",
+      "version": 5,
+      "status": "completed",
+      "sha256": "8c0744fbf2591f2a0b95e86a2cc418b59a35027dbe7a6acf882396cc0cd5c000",
+      "calls": 0,
+      "tokens": 0,
+      "counts": {
+        "applied": 46,
+        "rejected": 2
+      },
+      "measured_changes": 43,
+      "covered": 43,
+      "gates": {
+        "schema": true,
+        "fingerprint": true,
+        "effective": true
+      }
+    },
+    {
+      "stage": "reject_all",
+      "version": 6,
+      "status": "unchanged",
+      "sha256": "7be3f7f75b6e3febe9bd28c1132778ba6ca3f06a76eb76c63ed19efecc119da4",
+      "calls": 0,
+      "tokens": 0,
+      "counts": {
+        "rejected": 48
+      },
+      "measured_changes": 0,
+      "covered": 0,
+      "gates": {
+        "schema": true,
+        "fingerprint": true,
+        "effective": true
+      }
+    },
+    {
+      "stage": "restore_v0",
+      "version": 7,
+      "status": "restored",
+      "sha256": "7be3f7f75b6e3febe9bd28c1132778ba6ca3f06a76eb76c63ed19efecc119da4",
+      "calls": 0,
+      "tokens": 0,
+      "counts": {
+        "rejected": 48
+      },
+      "measured_changes": 0,
+      "covered": 0,
+      "gates": {}
+    },
+    {
+      "stage": "redo",
+      "version": 8,
+      "status": "restored",
+      "sha256": "9dc35a0b78ab4666a368494498c870b81d22bcd2a98c2ce70f5253ceb891b457",
+      "calls": 0,
+      "tokens": 0,
+      "counts": {
+        "applied": 48
+      },
+      "measured_changes": 45,
+      "covered": 45,
+      "gates": {
+        "effective": true,
+        "fingerprint": true,
+        "schema": true
+      }
+    }
+  ]
+}

@@ -15,11 +15,13 @@ from docx.oxml.ns import nsmap, qn
 from docx.shared import Pt
 from lxml import etree
 
-from .perception import PARA_ID, prefix_level, scan
-from .special import ALIGN, TEX, add_prefix, apply_special, enabled, protect_inline
+from .perception import PARA_ID, _theme_fonts, prefix_level, scan
+from .special import (ALIGN, TEX, add_prefix, apply_special, copy_story, effective_properties, enabled,
+                      object_values, protect_inline)
 
 
 RUN_KEYS = ('font', 'size', 'bold')
+PARAGRAPH_KEYS = ('align', 'line', 'before', 'after', 'indent')
 
 
 def _styles(doc, roles):
@@ -37,7 +39,99 @@ def _styles(doc, roles):
     return result
 
 
-def _assign_styles(doc, rows, roles, styles, targets):
+def _preservation(doc, rows, bindings, targets, plan):
+    """Capture omitted effective values before a reviewed style assignment."""
+    if not plan:
+        return {}
+    keys = [key for key in bindings if key in rows and key in targets and 'preserve' in plan[key]]
+    if not keys:
+        return {}
+    themes = _theme_fonts(doc)
+    return {key: effective_properties(doc, rows[key]['paragraph'], themes) for key in keys}
+
+
+def _paragraph_value(props, key):
+    if key == 'align':
+        return props.get('jc', 'left')
+    if key == 'line':
+        return (props.get('line', '240'), props.get('lineRule', 'auto'))
+    if key == 'indent':
+        for name in ('hangingChars', 'hanging', 'firstLineChars', 'firstLine'):
+            if name in props:
+                return name, props[name]
+        return 'firstLine', '0'
+    return (props.get(key, '0'), props.get(key + 'Lines'), props.get(key + 'Autospacing', '0'))
+
+
+def _restore_paragraph(p, key, value):
+    props = p._p.get_or_add_pPr()
+    if key == 'align':
+        props.get_or_add_jc().set(qn('w:val'), value)
+    elif key == 'indent':
+        name, amount = value
+        props.get_or_add_ind().set(qn('w:' + name), amount)
+    else:
+        spacing = props.get_or_add_spacing()
+        names = ('line', 'lineRule') if key == 'line' else (key, key + 'Lines', key + 'Autospacing')
+        for name, raw in zip(names, value, strict=True):
+            if raw is not None:
+                spacing.set(qn('w:' + name), raw)
+
+
+def _restore_inheritance(doc, rows, preserved, targets):
+    themes = _theme_fonts(doc)
+    for key, (old_props, old_runs) in preserved.items():
+        row = rows[key]
+        p = row['paragraph']
+        rule = targets[key]
+        props, runs = effective_properties(doc, p, themes)
+        for name in PARAGRAPH_KEYS:
+            old = _paragraph_value(old_props, name)
+            if name not in rule and old != _paragraph_value(props, name):
+                _restore_paragraph(p, name, old)
+        for item, old, new in zip(row['runs'], old_runs, runs, strict=True):
+            if not item['text'].strip():
+                continue
+            run = item['run']
+            selected = {} if item['protected'] else rule
+            if 'size' not in selected and old['size'] != new['size']:
+                run.font.size = Pt(old['size'])
+            if 'bold' not in selected and old['bold'] != new['bold']:
+                run.bold = old['bold']
+            if 'font' not in selected:
+                for slot, font in old['font'].items():
+                    if font and new['font'].get(slot) != font:
+                        fonts = run._r.get_or_add_rPr().get_or_add_rFonts()
+                        fonts.set(qn('w:' + slot), font)
+
+
+def _preservation_errors(old, new, row, rule):
+    old_props, old_runs = old
+    props, runs = new
+    for name in PARAGRAPH_KEYS:
+        if name not in rule and _paragraph_value(old_props, name) != _paragraph_value(props, name):
+            yield f'未授权的属性变化 {name}'
+    if len(old_runs) != len(runs):
+        yield '原始文本片段数变化'
+        return
+    for index, (item, before, after) in enumerate(zip(row['runs'], old_runs, runs), 1):
+        if not item['text'].strip():
+            continue
+        for name in RUN_KEYS:
+            if not item['protected'] and name in rule:
+                continue
+            if name == 'font':
+                # Removing an approved manual number may also remove the last
+                # Latin glyph. Compare all script slots still in use afterwards.
+                changed = any(before[name].get(slot) != value for slot, value in after[name].items())
+            else:
+                changed = before[name] != after[name]
+            if changed:
+                yield f'第{index}个文本片段未授权的属性变化 {name}'
+
+
+def _assign_styles(doc, rows, roles, styles, targets, plan=None):
+    preserved = _preservation(doc, rows, roles, targets, plan)
     for key, row in rows.items():
         level = roles.get(key, -1)
         if level < 0:
@@ -73,6 +167,8 @@ def _assign_styles(doc, rows, roles, styles, targets):
                 props = item['run']._r.get_or_add_rPr()
                 props.get_or_add_vertAlign().set(qn('w:val'), old['vert_align'])
             item['protected'] = old['protected']
+    if preserved:
+        _restore_inheritance(doc, rows, preserved, targets)
     return current
 
 
@@ -146,7 +242,13 @@ def _decimal_lists(doc):
     return result
 
 
-def _prefixes(doc, rows, roles):
+def duplicate_prefixes(doc, roles):
+    """Find supported manual duplicates without assigning IDs on the caller's document."""
+    snapshot = copy_story(doc)
+    return {key: prefix for key, _, prefix in _prefixes(snapshot, scan(snapshot), roles)}
+
+
+def _prefixes(doc, rows, roles, plan=None):
     """Stop trusting the sequence at an unobserved, revised or ambiguous counter."""
     lists = _decimal_lists(doc)
     if not lists or doc.element.xpath('//w:ins | //w:del | //w:moveFrom | //w:moveTo'):
@@ -173,7 +275,11 @@ def _prefixes(doc, rows, roles):
             if child > depth:
                 del counts[child]
         counts[depth] = counts.get(depth, start - 1) + 1
-        if roles.get(row['id'], -1) <= 0 or row['runs'][0]['protected']:
+        key = row['id']
+        if roles.get(key, -1) <= 0 or row['runs'][0]['protected']:
+            continue
+        if plan is not None and (not enabled(plan.get(key)) or plan[key]['kind'] != 'heading'
+                                 or not plan[key].get('dedupe', plan[key].get('bind', True))):
             continue
         label = template
         for index, value in counts.items():
@@ -202,6 +308,14 @@ def _serialize(original, doc, styles_changed):
     return stream.getvalue()
 
 
+def _approved(plan):
+    if plan is None:
+        return None
+    return {key: dict(item, rule={name: value for name, value in item['rule'].items()
+                                 if name not in item.get('preserve', ())})
+            for key, item in plan.items()}
+
+
 def _prepare(doc, rows, roles, rules, plan, style_only=False):
     if plan is None:
         targets = {key: rules.get(str(level), {}) for key, level in roles.items() if level >= 0}
@@ -219,9 +333,10 @@ def _prepare(doc, rows, roles, rules, plan, style_only=False):
         if kind in ('list', 'reference'):
             rule.pop('indent', None)
         row = rows.get(key)
-        if kind == 'heading' or (kind in ('body', 'emphasis') and (rule or (row and row['level']))):
+        default_bind = kind == 'heading' or (kind in ('body', 'emphasis') and (rule or (row and row['level'])))
+        if kind in ('heading', 'body', 'emphasis') and item.get('bind', default_bind):
             bindings[key] = roles[key]
-        if style_only or (not rule and key not in bindings):
+        if style_only or (not rule and key not in bindings and not item.get('prefix')):
             continue
         targets[key] = rule
         if row is None:
@@ -298,6 +413,7 @@ def _plan_marker(item, role):
 def freeze_edits(output: bytes, plan: dict, roles: dict) -> dict[str, bytes]:
     """Collect independent paragraphs from a previously verified output only."""
     doc = Document(BytesIO(output))
+    plan = _approved(plan)
     blocked = _field_paragraphs(doc)
     fragments = {}
     for row in scan(doc):
@@ -344,6 +460,7 @@ def _splice(doc, rows, bindings, targets, roles, plan, reuse, retry_ids):
 def repair(original: bytes, roles: dict[str, int], rules: dict[str, dict], *,
            style_only=False, retry_ids=(), plan=None, reuse: dict[str, bytes] | None = None) -> bytes:
     doc = Document(BytesIO(original))
+    plan = _approved(plan)
     rows = {row['id']: row for row in scan(doc)}
     anchored = doc.part.blob if plan is not None else None
     rows, bindings, targets, _, _ = _prepare(doc, rows, roles, rules, plan, style_only)
@@ -357,7 +474,7 @@ def repair(original: bytes, roles: dict[str, int], rules: dict[str, dict], *,
         for key, row in rows.items():
             if key in targets:
                 _strip_run_properties(row, row, targets[key])
-    current = _assign_styles(doc, rows, bindings, styles, targets)
+    current = _assign_styles(doc, rows, bindings, styles, targets, plan)
     if not style_only:
         for row in current:
             key = row['id']
@@ -367,7 +484,7 @@ def repair(original: bytes, roles: dict[str, int], rules: dict[str, dict], *,
             _paragraph(row['paragraph'], rule, bindings.get(key))
             for item in row['runs']:
                 _run(item, rule, key in retry_ids)
-        for _, text, prefix in _prefixes(doc, current, bindings):
+        for _, text, prefix in _prefixes(doc, current, roles, plan):
             text.text = text.text[len(prefix):]
         apply_special(doc, rules, plan or {}, _paragraph)
     if anchored is not None and len(doc.styles) == count and anchored == doc.part.blob:
@@ -418,6 +535,8 @@ def _mask_formatting(row, original, rule, bound):
 
 
 def _strip_run_properties(row, original, rule):
+    if rule.keys().isdisjoint(RUN_KEYS):
+        return
     for old, item in zip(original['runs'], row['runs']):
         props = item['run']._r.rPr
         if props is None or old['protected'] or not old['text'].strip():
@@ -488,6 +607,7 @@ def _content_snapshot(doc):
 def verify(original: bytes, output: bytes, roles, rules, *, plan=None) -> dict:
     """Re-open both packages. Derive every permitted content delta from the source."""
     source = Document(BytesIO(original))
+    plan = _approved(plan)
     target = Document(BytesIO(output))
     rows = {row['id']: row for row in scan(source)}
     source_text, source_objects = _content_snapshot(source)
@@ -495,6 +615,8 @@ def verify(original: bytes, output: bytes, roles, rules, *, plan=None) -> dict:
     before, bindings, targets, added, pending = _prepare(source, rows, roles, rules, plan)
     persisted = {p._p: p._p.get(PARA_ID) for p in target.paragraphs}
     after = {row['id']: row for row in scan(target)}
+    original_values = _preservation(source, before, bindings, targets, plan)
+    output_values = _preservation(target, after, bindings, targets, plan)
     styles = _styles(source, bindings)
     failures = {}
     changes = [f'{key} 补入编号 {prefix.strip()}' for key, prefix in added.items()]
@@ -505,14 +627,16 @@ def verify(original: bytes, output: bytes, roles, rules, *, plan=None) -> dict:
             continue
         level = bindings.get(key)
         errors = list(_errors(after[key], level, styles.get(level), rule, before[key]))
+        if key in original_values:
+            errors.extend(_preservation_errors(original_values[key], output_values[key], before[key], rule))
         if errors:
             failures[key] = errors
         elif (level is None and rule and before[key]['paragraph']._p.xml != after[key]['paragraph']._p.xml):
             changes.append(f'{key} 调整专用段落格式')
 
     removed = {}
-    current = _assign_styles(source, before, bindings, styles, targets)
-    for key, node, prefix in _prefixes(source, current, bindings):
+    current = _assign_styles(source, before, bindings, styles, targets, plan)
+    for key, node, prefix in _prefixes(source, current, roles, plan):
         if key in after and after[key]['text'] == before[key]['text'][len(prefix):]:
             node.text = node.text[len(prefix):]
             removed[key] = prefix

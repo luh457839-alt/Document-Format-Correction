@@ -3,6 +3,8 @@
 import re
 from copy import deepcopy
 
+from docx.document import Document
+from docx.enum.style import WD_STYLE_TYPE
 from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_TAB_ALIGNMENT
 from docx.oxml import OxmlElement
@@ -11,7 +13,8 @@ from docx.shared import Cm, Pt, Twips
 from docx.shape import InlineShape
 from docx.text.paragraph import Paragraph
 
-from .perception import CODE_STYLE, PARA_ID, _style_chain, prefix_level
+from .perception import (CODE_STYLE, EAST_ASIA, PARA_ID, _overlay, _style_chain,
+                         _theme_fonts, prefix_level, scan)
 
 
 ALIGN = dict(left=WD_ALIGN_PARAGRAPH.LEFT, center=WD_ALIGN_PARAGRAPH.CENTER,
@@ -97,7 +100,7 @@ def _simple_run(run):
 
 def _text(p, rule, *, code=False):
     """Write explicit properties in isolated table or code text only."""
-    if p._p.xpath('.//w:fldChar | .//w:instrText'):
+    if rule.keys().isdisjoint(('font', 'size', 'bold')) or p._p.xpath('.//w:fldChar | .//w:instrText'):
         return
     items = [dict(run=run, protected=not _simple_run(run)) for run in p.runs]
     if not code and TEX.search(p.text):
@@ -171,7 +174,7 @@ def _pictures(p, section, rule, label, pending):
             pending.append(label + ' 与正文混排，保留段落对齐')
     if not rule.get('fit_page') and 'max_width_cm' not in rule:
         return
-    width = _width(section, p)
+    width = _width(section, p) if rule.get('fit_page') else None
     if 'max_width_cm' in rule:
         cap = Cm(rule['max_width_cm'])
         width = min(width, cap) if width else cap
@@ -185,13 +188,31 @@ def _pictures(p, section, rule, label, pending):
             shape.height = height
 
 
-def _equation_stops(p, section):
+def _equation_alignment(p, rule):
+    if 'align' in rule:
+        return rule['align']
+    if p._p.xpath('./w:pPr/w:tabs/w:tab[@w:val="center"]') and len(p._p.xpath('./w:r/w:tab')) == 2:
+        return 'center'
+    values = p._p.xpath('./m:oMathPara/m:oMathParaPr/m:jc/@m:val')
+    if values:
+        return values[0]
+    align = p.alignment
+    if align is None:
+        for style in reversed(_style_chain(p.style)):
+            align = style.paragraph_format.alignment
+            if align is not None:
+                break
+    return next((name for name, value in ALIGN.items() if align == value), 'left')
+
+
+def _equation_stops(p, section, alignment):
     width = _width(section, p)
     if not width:
         return False
     stops = p.paragraph_format.tab_stops
-    target = [(Twips(round(width / 1270)), WD_TAB_ALIGNMENT.CENTER),
-              (Twips(round(width / 635)), WD_TAB_ALIGNMENT.RIGHT)]
+    target = [(Twips(round(width / 635)), WD_TAB_ALIGNMENT.RIGHT)]
+    if alignment == 'center':
+        target.insert(0, (Twips(round(width / 1270)), WD_TAB_ALIGNMENT.CENTER))
     if len(stops):
         return [(s.position, s.alignment) for s in stops] == target
     for position, alignment in target:
@@ -207,7 +228,8 @@ def _latex_formula(p, section, rule, label, pending):
         if 'align' in rule:
             p.alignment = ALIGN[rule['align']]
         return
-    if (len(p.runs) != 1 or p._p.xpath(COMPLEX) or rule.get('align') not in (None, 'center')
+    alignment = _equation_alignment(p, rule)
+    if (len(p.runs) != 1 or p._p.xpath(COMPLEX) or alignment not in ('left', 'center')
             or not TEX.fullmatch(p.text[:number.start()].strip())):
         pending.append(label + ' 文本公式含复杂编号，保留布局')
         return
@@ -215,8 +237,10 @@ def _latex_formula(p, section, rule, label, pending):
     leaves = run.xpath('./*[not(self::w:rPr)]')
     tags = [node.tag for node in leaves]
     old = [qn('w:t')]
-    aligned = [qn('w:tab'), qn('w:t'), qn('w:tab'), qn('w:t')]
-    if tags not in (old, aligned) or not _equation_stops(p, section):
+    aligned = [qn('w:t'), qn('w:tab'), qn('w:t')]
+    if alignment == 'center':
+        aligned.insert(0, qn('w:tab'))
+    if tags not in (old, aligned) or not _equation_stops(p, section, alignment):
         pending.append(label + ' 文本公式已有自定义布局')
         return
     if tags == old:
@@ -225,10 +249,12 @@ def _latex_formula(p, section, rule, label, pending):
         suffix.text = number[0]
         leaf.text = leaf.text[:number.start()]
         leaf.set('{http://www.w3.org/XML/1998/namespace}space', 'preserve')
-        leaf.addprevious(OxmlElement('w:tab'))
+        if alignment == 'center':
+            leaf.addprevious(OxmlElement('w:tab'))
         run.append(OxmlElement('w:tab'))
         run.append(suffix)
-    p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+    if alignment == 'center' or 'align' in rule:
+        p.alignment = WD_ALIGN_PARAGRAPH.LEFT
 
 
 def _formula(p, section, rule, label, pending):
@@ -242,22 +268,27 @@ def _formula(p, section, rule, label, pending):
         return
     align = rule.get('align')
     if number and rule.get('number_align') == 'right':
+        alignment = _equation_alignment(p, rule)
         runs = [r for r in p.runs if r.text.strip()]
         tabs = p._p.xpath('./w:r/w:tab')
         math_index = p._p.index(math[0])
         positioned = (len(tabs) == 2 and p._p.index(tabs[0].getparent()) < math_index
                       and p._p.index(tabs[1].getparent()) > math_index)
-        if (not runs or math[0].getnext() is None or align not in (None, 'center')
+        if alignment == 'left':
+            positioned = len(tabs) == 1 and p._p.index(tabs[0].getparent()) > math_index
+        if (not runs or math[0].getnext() is None or alignment not in ('left', 'center')
                 or p._p.index(runs[0]._r) < math_index or (tabs and not positioned)
-                or not _equation_stops(p, section)):
+                or not _equation_stops(p, section, alignment)):
             pending.append(label + ' 无法安全设置公式编号制表位')
             return
         if not tabs:
-            for element in (math[0], runs[0]._r):
+            anchors = (math[0], runs[0]._r) if alignment == 'center' else (runs[0]._r,)
+            for element in anchors:
                 tab = OxmlElement('w:r')
                 tab.append(OxmlElement('w:tab'))
                 element.addprevious(tab)
-        p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+        if alignment == 'center' or 'align' in rule:
+            p.alignment = WD_ALIGN_PARAGRAPH.LEFT
     elif align:
         p.alignment = ALIGN[align]
     if align and math[0].tag == qn('m:oMathPara'):
@@ -272,24 +303,35 @@ def _formula(p, section, rule, label, pending):
         jc.set(qn('m:val'), align)
 
 
+def _matches_caption(other, table):
+    if other is None:
+        return False
+    if table:
+        return other.tag == qn('w:tbl')
+    return (other.tag == qn('w:p') and not other.xpath('.//w:t')
+            and len(other.xpath('./w:r/w:drawing/wp:inline')) == 1)
+
+
+def caption_position(p, kind):
+    """Return position only when exactly one adjacent object matches the caption."""
+    table = kind == 'table_caption'
+    previous = _matches_caption(p._p.getprevious(), table)
+    following = _matches_caption(p._p.getnext(), table)
+    if previous != following:
+        return 'below' if previous else 'above'
+    return None
+
+
 def _caption(p, item, label, changes, pending):
     position = item['rule']['position']
     node = p._p
     table = item['kind'] == 'table_caption'
 
-    def matches(other):
-        if other is None:
-            return False
-        if table:
-            return other.tag == qn('w:tbl')
-        return (other.tag == qn('w:p') and not other.xpath('.//w:t')
-                and len(other.xpath('./w:r/w:drawing/wp:inline')) == 1)
-
+    original_position = caption_position(p, item['kind'])
     previous, following = node.getprevious(), node.getnext()
-    correct, candidate = (following, previous) if position == 'above' else (previous, following)
-    moving = not matches(correct)
-    adjacent = candidate if moving else correct
-    if (not matches(adjacent) or node.xpath(COMPLEX) or adjacent.xpath(COMPLEX)
+    moving = original_position != position
+    adjacent = following if original_position == 'above' else previous
+    if (not original_position or node.xpath(COMPLEX) or adjacent.xpath(COMPLEX)
             or adjacent.xpath('./w:tblPr/w:tblpPr') or node.xpath('.//w:drawing | .//m:oMath')):
         pending.append(label + ' 题注关联或布局不明确，保留位置')
         return
@@ -305,6 +347,135 @@ def _caption(p, item, label, changes, pending):
         if not upper.paragraph_format.keep_with_next:
             upper.paragraph_format.keep_with_next = True
             changes.append(label + ' 题注与对象同页')
+
+
+def effective_properties(doc, p, themes):
+    """Reuse the scanner cascade, retaining raw spacing units and script-specific fonts."""
+    props = {}
+    for path in ('./w:docDefaults/w:pPrDefault/w:pPr', './w:docDefaults/w:rPrDefault/w:rPr'):
+        for node in doc.styles.element.xpath(path):
+            _overlay(props, node, themes)
+    for style in _style_chain(p.style):
+        _overlay(props, style.element.pPr, themes, style=True)
+        _overlay(props, style.element.rPr, themes, style=True)
+    _overlay(props, p._p.pPr, themes)
+    runs = []
+    for run in p._p.xpath('./w:r | ./w:hyperlink/w:r'):
+        values = props.copy()
+        char_style = doc.styles.get_by_id(run.style, WD_STYLE_TYPE.CHARACTER)
+        for style in _style_chain(char_style):
+            _overlay(values, style.element.rPr, themes, style=True)
+        _overlay(values, run.rPr, themes)
+        latin = values.get('ascii') or values.get('hAnsi') or values.get('eastAsia')
+        east = values.get('eastAsia') or latin
+        text = run.text.strip()
+        fonts = {}
+        if EAST_ASIA.search(text):
+            fonts['eastAsia'] = east
+        if EAST_ASIA.sub('', text):
+            fonts['ascii'] = latin
+            fonts['hAnsi'] = values.get('hAnsi') or latin
+        runs.append(dict(font=fonts, size=float(values.get('sz', 22)) / 2,
+                         bold=values.get('b', False)))
+    return props, runs
+
+
+def _run_snapshot(result, values, *, header=False):
+    for run in values:
+        fonts = list(dict.fromkeys(run['font'].values()))
+        if not fonts:
+            continue
+        result['size'].append(run['size'])
+        result['font'].append(fonts[0] if len(fonts) == 1 else fonts)
+        if header:
+            result['header_bold'].append(run['bold'])
+        if 'bold' in result:
+            result['bold'].append(run['bold'])
+
+
+def _equation_values(p, formula, props):
+    math = p._p.xpath('./m:oMath | ./m:oMathPara')
+    text = p.text.strip()
+    number = re.search(r'[（(]\s*\d+(?:[-.．–]\d+)*\s*[）)]$', text)
+    expression = text[:number.start()].strip() if number else text
+    if not ((math and not expression) or TEX.fullmatch(expression)):
+        return
+    formula['count'] += 1
+    align = props.get('jc', 'left')
+    jc = p._p.xpath('./m:oMathPara/m:oMathParaPr/m:jc/@m:val')
+    if jc:
+        align = jc[0]
+    # Inspect raw nodes: accessing python-docx tab_stops creates a pPr on read.
+    stops = p._p.xpath('./w:pPr/w:tabs/w:tab/@w:val')
+    tabs = len(p._p.xpath('./w:r/w:tab'))
+    if number and tabs >= 2 and 'center' in stops:
+        align = 'center'
+    formula['align'].append(align)
+    if number:
+        formula['number_align'].append('right' if tabs and 'right' in stops else None)
+
+
+def copy_story(doc):
+    # scan assigns paragraph IDs. Copy the XML once and rebuild the wrapper,
+    # avoiding stale references to cached body objects in a deep-copied wrapper.
+    return Document(deepcopy(doc.element), doc.part)
+
+
+def object_values(doc):
+    """Snapshot main-story object values in document order without altering the input.
+
+    Table/image counts are objects. Code/formula counts are paragraphs. Arrays
+    capture individual editable-field values, including mixed-font text runs.
+    """
+    doc = copy_story(doc)
+    themes = _theme_fonts(doc)
+    rows = {row['paragraph']._p: row for row in scan(doc)}
+    table = dict(count=len(doc.tables), align=[], font=[], size=[], header_bold=[])
+    image = dict(count=0, align=[], max_width_cm=[], fit_page=[])
+    formula = dict(count=0, align=[], number_align=[])
+    code = dict(count=0, align=[], font=[], size=[], bold=[], before=[], after=[], line=[], indent=[])
+    for obj in doc.tables:
+        table['align'].append(next((k for k, v in TABLE_ALIGN.items() if v == obj.alignment), None))
+        for index, row in enumerate(obj.rows):
+            header = not index or row._tr.xpath('./w:trPr/w:tblHeader[not(@w:val="0" or @w:val="false")]')
+            for node in row._tr.xpath('./w:tc/w:p'):
+                _, values = effective_properties(doc, Paragraph(node, obj), themes)
+                _run_snapshot(table, values, header=header)
+    sections = list(doc.sections) or [None]
+    section_index = 0
+    fenced = False
+    for p in doc.paragraphs:
+        section = sections[section_index]
+        if p._p.xpath('./w:pPr/w:sectPr') and section_index + 1 < len(sections):
+            section_index += 1
+        if p.text.strip().startswith(('~~~', chr(96) * 3)):
+            fenced = not fenced
+            continue
+        is_code = fenced or rows.get(p._p, {}).get('code') or any(
+            CODE_STYLE.search(style.name or '') for style in _style_chain(p.style))
+        pictures = p._p.xpath('./w:r/w:drawing/wp:inline[a:graphic/a:graphicData/pic:pic]')
+        if not is_code and not pictures and not p._p.xpath('./m:oMath | ./m:oMathPara') and not TEX.search(p.text):
+            continue
+        props, values = effective_properties(doc, p, themes)
+        for node in pictures:
+            width = InlineShape(node).width
+            available = _width(section, p)
+            image['count'] += 1
+            image['align'].append(props.get('jc', 'left'))
+            image['max_width_cm'].append(width.cm)
+            image['fit_page'].append(width <= available if available else None)
+        if is_code:
+            code['count'] += 1
+            _run_snapshot(code, values)
+            code['align'].append(props.get('jc', 'left'))
+            for key in ('before', 'after'):
+                code[key].append(float(props.get(key, 0)) / 20)
+            code['indent'].append(float(props.get('firstLine', 0)) / 20)
+            code['line'].append(float(props.get('line', 240)) / 240
+                                if props.get('lineRule', 'auto') == 'auto' else None)
+        else:
+            _equation_values(p, formula, props)
+    return dict(table=table, image=image, formula=formula, code=code)
 
 
 def apply_special(doc, rules, plan, paragraph_format):
