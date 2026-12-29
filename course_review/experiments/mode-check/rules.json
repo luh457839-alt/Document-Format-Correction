@@ -1,0 +1,1346 @@
+{
+  "started_at": "2026-12-29T23:10:44.948Z",
+  "offline": true,
+  "original_sha256": "359e4914d1480e4332ced7cc55c823e11d87d929c2fed52fb9d44e20a10877a6",
+  "template_sha256": "75a26b3e8b4aa2d465aaf93c69bbe08d25e227cfa690be83062508eeab88b5d4",
+  "instruction_sha256": "1587cc98735d49551b7cec82d0c2f7ac080d746fe4459f1dbd23c65725986d8f",
+  "modes": {
+    "hybrid": {
+      "passed": true,
+      "steps": [
+        {
+          "stage": "initial",
+          "mode": "hybrid",
+          "version": 1,
+          "status": "partial",
+          "counts": {
+            "applied": 57,
+            "pending": 14,
+            "blocked": 34
+          },
+          "risks": {
+            "low": {
+              "applied": 57,
+              "blocked": 31
+            },
+            "medium": {
+              "pending": 11,
+              "blocked": 3
+            },
+            "high": {
+              "pending": 3
+            }
+          },
+          "gates": {
+            "schema": true,
+            "fingerprint": true,
+            "effective": true
+          },
+          "approval_count": 14,
+          "pending": 2,
+          "input_sha256": "359e4914d1480e4332ced7cc55c823e11d87d929c2fed52fb9d44e20a10877a6",
+          "special_pending": 0,
+          "template_conflicts": 5,
+          "calls": 0,
+          "tokens": 0,
+          "reused": false,
+          "execution": "部分通过",
+          "template": "存在偏离",
+          "output_sha256": "ef63e7e8abb64eccd1f5c155e66818cba3b908ff3aa0d84218ba7671741efe99",
+          "audit_sha256": "5baee73aa18f34faf8e6c29f784cc5cd709421ae0d8d345a9c825c8f2502fa35",
+          "byte_identical_to_original": false,
+          "history_verified": true,
+          "same_as_input": false,
+          "numbering": []
+        },
+        {
+          "stage": "approved",
+          "mode": "hybrid",
+          "version": 2,
+          "status": "partial",
+          "counts": {
+            "applied": 105
+          },
+          "risks": {
+            "low": {
+              "applied": 88
+            },
+            "medium": {
+              "applied": 14
+            },
+            "high": {
+              "applied": 3
+            }
+          },
+          "gates": {
+            "schema": true,
+            "fingerprint": true,
+            "effective": true
+          },
+          "approval_count": 0,
+          "pending": 2,
+          "input_sha256": "359e4914d1480e4332ced7cc55c823e11d87d929c2fed52fb9d44e20a10877a6",
+          "special_pending": 0,
+          "template_conflicts": 5,
+          "calls": 0,
+          "tokens": 0,
+          "reused": true,
+          "execution": "部分通过",
+          "template": "存在偏离",
+          "output_sha256": "d62808b2b3593c8cb69c091a532fe192456fbc24b62fdc62af005b694af20ccb",
+          "audit_sha256": "0c8db0018c38016c3b4fc7f89457de6adadcc410368481b04283ecd99713ca9c",
+          "byte_identical_to_original": false,
+          "history_verified": true,
+          "same_as_input": false,
+          "numbering": [
+            "1.1.2"
+          ]
+        },
+        {
+          "stage": "original",
+          "mode": "hybrid",
+          "version": 3,
+          "status": "restored",
+          "counts": {
+            "rejected": 105
+          },
+          "risks": {
+            "low": {
+              "rejected": 88
+            },
+            "medium": {
+              "rejected": 14
+            },
+            "high": {
+              "rejected": 3
+            }
+          },
+          "gates": {},
+          "approval_count": 0,
+          "pending": 0,
+          "input_sha256": "359e4914d1480e4332ced7cc55c823e11d87d929c2fed52fb9d44e20a10877a6",
+          "special_pending": 0,
+          "template_conflicts": 5,
+          "calls": 0,
+          "tokens": 0,
+          "reused": true,
+          "execution": "原件",
+          "template": "未执行",
+          "output_sha256": "359e4914d1480e4332ced7cc55c823e11d87d929c2fed52fb9d44e20a10877a6",
+          "audit_sha256": "255d6908f1631b5d4a42eedb416f35710b625234c23806dbe8575c9ee86cc46d",
+          "byte_identical_to_original": true,
+          "history_verified": true,
+          "same_as_input": true,
+          "numbering": []
+        },
+        {
+          "stage": "restored",
+          "mode": "hybrid",
+          "version": 4,
+          "status": "restored",
+          "counts": {
+            "applied": 105
+          },
+          "risks": {
+            "low": {
+              "applied": 88
+            },
+            "medium": {
+              "applied": 14
+            },
+            "high": {
+              "applied": 3
+            }
+          },
+          "gates": {
+            "effective": true,
+            "fingerprint": true,
+            "schema": true
+          },
+          "approval_count": 0,
+          "pending": 2,
+          "input_sha256": "359e4914d1480e4332ced7cc55c823e11d87d929c2fed52fb9d44e20a10877a6",
+          "special_pending": 0,
+          "template_conflicts": 5,
+          "calls": 0,
+          "tokens": 0,
+          "reused": true,
+          "execution": "部分通过",
+          "template": "存在偏离",
+          "output_sha256": "d62808b2b3593c8cb69c091a532fe192456fbc24b62fdc62af005b694af20ccb",
+          "audit_sha256": "b7968d12e7fd914254a9e632cf6f055341018ce4edd6328efd0d631b2d5b852d",
+          "byte_identical_to_original": false,
+          "history_verified": true,
+          "same_as_input": false,
+          "numbering": [
+            "1.1.2"
+          ]
+        },
+        {
+          "stage": "assigned",
+          "mode": "hybrid",
+          "version": 5,
+          "status": "partial",
+          "counts": {
+            "applied": 113
+          },
+          "risks": {
+            "low": {
+              "applied": 94
+            },
+            "medium": {
+              "applied": 16
+            },
+            "high": {
+              "applied": 3
+            }
+          },
+          "gates": {
+            "schema": true,
+            "fingerprint": true,
+            "effective": true
+          },
+          "approval_count": 0,
+          "pending": 1,
+          "input_sha256": "359e4914d1480e4332ced7cc55c823e11d87d929c2fed52fb9d44e20a10877a6",
+          "special_pending": 0,
+          "template_conflicts": 5,
+          "calls": 0,
+          "tokens": 0,
+          "reused": true,
+          "execution": "部分通过",
+          "template": "存在偏离",
+          "output_sha256": "21d398fabc4388b9b9cbe2fef8dfc0e60abe9b705ead6a48a6b9fd18d225160d",
+          "audit_sha256": "7b11535108ccfc23004c9ad27371d2931d92c1bb3f7e78cffa19c0e4efb9d890",
+          "byte_identical_to_original": false,
+          "history_verified": true,
+          "same_as_input": false,
+          "numbering": [
+            "1.1.2",
+            "1.1.4"
+          ]
+        },
+        {
+          "stage": "numbered",
+          "mode": "hybrid",
+          "version": 6,
+          "status": "completed",
+          "counts": {
+            "applied": 114
+          },
+          "risks": {
+            "low": {
+              "applied": 94
+            },
+            "medium": {
+              "applied": 17
+            },
+            "high": {
+              "applied": 3
+            }
+          },
+          "gates": {
+            "schema": true,
+            "fingerprint": true,
+            "effective": true
+          },
+          "approval_count": 0,
+          "pending": 0,
+          "input_sha256": "359e4914d1480e4332ced7cc55c823e11d87d929c2fed52fb9d44e20a10877a6",
+          "special_pending": 0,
+          "template_conflicts": 5,
+          "calls": 0,
+          "tokens": 0,
+          "reused": true,
+          "execution": "通过",
+          "template": "存在偏离",
+          "output_sha256": "8109d94620580b5a7b9879b35a8b4df33d7026b046c210b09cf31b470151aacc",
+          "audit_sha256": "b5aa1466c9cd105ae11d1ecc887c21d3620d397debb9d22b9109f2b9e5846a49",
+          "byte_identical_to_original": false,
+          "history_verified": true,
+          "same_as_input": false,
+          "numbering": [
+            "1.1.2",
+            "1.1.4",
+            "3."
+          ]
+        },
+        {
+          "stage": "recheck",
+          "mode": "hybrid",
+          "version": 1,
+          "status": "unchanged",
+          "counts": {},
+          "risks": {},
+          "gates": {
+            "schema": true,
+            "fingerprint": true,
+            "effective": true
+          },
+          "approval_count": 0,
+          "pending": 0,
+          "input_sha256": "8109d94620580b5a7b9879b35a8b4df33d7026b046c210b09cf31b470151aacc",
+          "special_pending": 0,
+          "template_conflicts": 5,
+          "calls": 0,
+          "tokens": 0,
+          "reused": false,
+          "execution": "通过",
+          "template": "存在偏离",
+          "output_sha256": "8109d94620580b5a7b9879b35a8b4df33d7026b046c210b09cf31b470151aacc",
+          "audit_sha256": "9f37c5bdf55c764b1ef00b96da1b84929fdce0b356554c774ea8759e21df8fd3",
+          "byte_identical_to_original": false,
+          "history_verified": true,
+          "same_as_input": true,
+          "numbering": []
+        }
+      ],
+      "final": "numbered",
+      "initial_discussion": {
+        "id": "00000014",
+        "text": "讨论与限制",
+        "role": -1,
+        "model_role": null,
+        "reason": "结构与上下文判断"
+      }
+    },
+    "preapprove": {
+      "passed": true,
+      "steps": [
+        {
+          "stage": "initial",
+          "mode": "preapprove",
+          "version": 1,
+          "status": "waiting",
+          "counts": {
+            "pending": 71,
+            "blocked": 34
+          },
+          "risks": {
+            "low": {
+              "pending": 57,
+              "blocked": 31
+            },
+            "medium": {
+              "pending": 11,
+              "blocked": 3
+            },
+            "high": {
+              "pending": 3
+            }
+          },
+          "gates": {
+            "schema": true,
+            "fingerprint": true,
+            "effective": true
+          },
+          "approval_count": 71,
+          "pending": 2,
+          "input_sha256": "359e4914d1480e4332ced7cc55c823e11d87d929c2fed52fb9d44e20a10877a6",
+          "special_pending": 0,
+          "template_conflicts": 5,
+          "calls": 0,
+          "tokens": 0,
+          "reused": false,
+          "execution": "待确认",
+          "template": "存在偏离",
+          "output_sha256": "359e4914d1480e4332ced7cc55c823e11d87d929c2fed52fb9d44e20a10877a6",
+          "audit_sha256": "fc78d1676f8634e35d07d747bc71b7a5687904211d8e40225d1a96178bf38a10",
+          "byte_identical_to_original": true,
+          "history_verified": true,
+          "same_as_input": true,
+          "numbering": []
+        },
+        {
+          "stage": "approved",
+          "mode": "preapprove",
+          "version": 2,
+          "status": "partial",
+          "counts": {
+            "applied": 105
+          },
+          "risks": {
+            "low": {
+              "applied": 88
+            },
+            "medium": {
+              "applied": 14
+            },
+            "high": {
+              "applied": 3
+            }
+          },
+          "gates": {
+            "schema": true,
+            "fingerprint": true,
+            "effective": true
+          },
+          "approval_count": 0,
+          "pending": 2,
+          "input_sha256": "359e4914d1480e4332ced7cc55c823e11d87d929c2fed52fb9d44e20a10877a6",
+          "special_pending": 0,
+          "template_conflicts": 5,
+          "calls": 0,
+          "tokens": 0,
+          "reused": true,
+          "execution": "部分通过",
+          "template": "存在偏离",
+          "output_sha256": "d62808b2b3593c8cb69c091a532fe192456fbc24b62fdc62af005b694af20ccb",
+          "audit_sha256": "670399635e3c14f666b81508bf6291a0854b4e019a99822c9879f464a1f4b23c",
+          "byte_identical_to_original": false,
+          "history_verified": true,
+          "same_as_input": false,
+          "numbering": [
+            "1.1.2"
+          ]
+        },
+        {
+          "stage": "original",
+          "mode": "preapprove",
+          "version": 3,
+          "status": "restored",
+          "counts": {
+            "rejected": 105
+          },
+          "risks": {
+            "low": {
+              "rejected": 88
+            },
+            "medium": {
+              "rejected": 14
+            },
+            "high": {
+              "rejected": 3
+            }
+          },
+          "gates": {},
+          "approval_count": 0,
+          "pending": 0,
+          "input_sha256": "359e4914d1480e4332ced7cc55c823e11d87d929c2fed52fb9d44e20a10877a6",
+          "special_pending": 0,
+          "template_conflicts": 5,
+          "calls": 0,
+          "tokens": 0,
+          "reused": true,
+          "execution": "原件",
+          "template": "未执行",
+          "output_sha256": "359e4914d1480e4332ced7cc55c823e11d87d929c2fed52fb9d44e20a10877a6",
+          "audit_sha256": "b30b2eaf3da17d9f80051cb39b7df66baeed711f96290421a9fff415308f068b",
+          "byte_identical_to_original": true,
+          "history_verified": true,
+          "same_as_input": true,
+          "numbering": []
+        },
+        {
+          "stage": "restored",
+          "mode": "preapprove",
+          "version": 4,
+          "status": "restored",
+          "counts": {
+            "applied": 105
+          },
+          "risks": {
+            "low": {
+              "applied": 88
+            },
+            "medium": {
+              "applied": 14
+            },
+            "high": {
+              "applied": 3
+            }
+          },
+          "gates": {
+            "effective": true,
+            "fingerprint": true,
+            "schema": true
+          },
+          "approval_count": 0,
+          "pending": 2,
+          "input_sha256": "359e4914d1480e4332ced7cc55c823e11d87d929c2fed52fb9d44e20a10877a6",
+          "special_pending": 0,
+          "template_conflicts": 5,
+          "calls": 0,
+          "tokens": 0,
+          "reused": true,
+          "execution": "部分通过",
+          "template": "存在偏离",
+          "output_sha256": "d62808b2b3593c8cb69c091a532fe192456fbc24b62fdc62af005b694af20ccb",
+          "audit_sha256": "2e1fde06d1734019eb6b4333b564b9bbcacec67c53222c3c533d34b02ddf399c",
+          "byte_identical_to_original": false,
+          "history_verified": true,
+          "same_as_input": false,
+          "numbering": [
+            "1.1.2"
+          ]
+        },
+        {
+          "stage": "assigned",
+          "mode": "preapprove",
+          "version": 5,
+          "status": "partial",
+          "counts": {
+            "applied": 105,
+            "pending": 2,
+            "blocked": 6
+          },
+          "risks": {
+            "low": {
+              "applied": 88,
+              "blocked": 6
+            },
+            "medium": {
+              "applied": 14,
+              "pending": 2
+            },
+            "high": {
+              "applied": 3
+            }
+          },
+          "gates": {
+            "schema": true,
+            "fingerprint": true,
+            "effective": true
+          },
+          "approval_count": 2,
+          "pending": 1,
+          "input_sha256": "359e4914d1480e4332ced7cc55c823e11d87d929c2fed52fb9d44e20a10877a6",
+          "special_pending": 0,
+          "template_conflicts": 5,
+          "calls": 0,
+          "tokens": 0,
+          "reused": true,
+          "execution": "部分通过",
+          "template": "存在偏离",
+          "output_sha256": "d62808b2b3593c8cb69c091a532fe192456fbc24b62fdc62af005b694af20ccb",
+          "audit_sha256": "f468964cf88a44401c9c24a27d6cbdf245adcb801dbdd479a7c2ad956f1fc101",
+          "byte_identical_to_original": false,
+          "history_verified": true,
+          "same_as_input": false,
+          "numbering": [
+            "1.1.2"
+          ]
+        },
+        {
+          "stage": "numbered",
+          "mode": "preapprove",
+          "version": 6,
+          "status": "partial",
+          "counts": {
+            "applied": 113,
+            "pending": 1
+          },
+          "risks": {
+            "low": {
+              "applied": 94
+            },
+            "medium": {
+              "applied": 16,
+              "pending": 1
+            },
+            "high": {
+              "applied": 3
+            }
+          },
+          "gates": {
+            "schema": true,
+            "fingerprint": true,
+            "effective": true
+          },
+          "approval_count": 1,
+          "pending": 0,
+          "input_sha256": "359e4914d1480e4332ced7cc55c823e11d87d929c2fed52fb9d44e20a10877a6",
+          "special_pending": 0,
+          "template_conflicts": 5,
+          "calls": 0,
+          "tokens": 0,
+          "reused": true,
+          "execution": "部分通过",
+          "template": "存在偏离",
+          "output_sha256": "21d398fabc4388b9b9cbe2fef8dfc0e60abe9b705ead6a48a6b9fd18d225160d",
+          "audit_sha256": "a91b442ed65d8d7d900c12f05086c30a24a642afbf1d5f52c8f5ef8a2cfb00a9",
+          "byte_identical_to_original": false,
+          "history_verified": true,
+          "same_as_input": false,
+          "numbering": [
+            "1.1.2",
+            "1.1.4"
+          ]
+        },
+        {
+          "stage": "confirmed",
+          "mode": "preapprove",
+          "version": 7,
+          "status": "completed",
+          "counts": {
+            "applied": 114
+          },
+          "risks": {
+            "low": {
+              "applied": 94
+            },
+            "medium": {
+              "applied": 17
+            },
+            "high": {
+              "applied": 3
+            }
+          },
+          "gates": {
+            "schema": true,
+            "fingerprint": true,
+            "effective": true
+          },
+          "approval_count": 0,
+          "pending": 0,
+          "input_sha256": "359e4914d1480e4332ced7cc55c823e11d87d929c2fed52fb9d44e20a10877a6",
+          "special_pending": 0,
+          "template_conflicts": 5,
+          "calls": 0,
+          "tokens": 0,
+          "reused": true,
+          "execution": "通过",
+          "template": "存在偏离",
+          "output_sha256": "8109d94620580b5a7b9879b35a8b4df33d7026b046c210b09cf31b470151aacc",
+          "audit_sha256": "382924598f85a0f522fafbb9f31f928919efad2da808c6256bbb364be9e9a4be",
+          "byte_identical_to_original": false,
+          "history_verified": true,
+          "same_as_input": false,
+          "numbering": [
+            "1.1.2",
+            "1.1.4",
+            "3."
+          ]
+        },
+        {
+          "stage": "recheck",
+          "mode": "preapprove",
+          "version": 1,
+          "status": "unchanged",
+          "counts": {},
+          "risks": {},
+          "gates": {
+            "schema": true,
+            "fingerprint": true,
+            "effective": true
+          },
+          "approval_count": 0,
+          "pending": 0,
+          "input_sha256": "8109d94620580b5a7b9879b35a8b4df33d7026b046c210b09cf31b470151aacc",
+          "special_pending": 0,
+          "template_conflicts": 5,
+          "calls": 0,
+          "tokens": 0,
+          "reused": false,
+          "execution": "通过",
+          "template": "存在偏离",
+          "output_sha256": "8109d94620580b5a7b9879b35a8b4df33d7026b046c210b09cf31b470151aacc",
+          "audit_sha256": "84d460b76dc35967517431c2f38d955c67ecff92d677188435ce04a4534adecb",
+          "byte_identical_to_original": false,
+          "history_verified": true,
+          "same_as_input": true,
+          "numbering": []
+        }
+      ],
+      "final": "confirmed",
+      "initial_discussion": {
+        "id": "00000014",
+        "text": "讨论与限制",
+        "role": -1,
+        "model_role": null,
+        "reason": "结构与上下文判断"
+      }
+    },
+    "auto": {
+      "passed": true,
+      "steps": [
+        {
+          "stage": "initial",
+          "mode": "auto",
+          "version": 1,
+          "status": "partial",
+          "counts": {
+            "applied": 102,
+            "pending": 3
+          },
+          "risks": {
+            "low": {
+              "applied": 88
+            },
+            "medium": {
+              "applied": 14
+            },
+            "high": {
+              "pending": 3
+            }
+          },
+          "gates": {
+            "schema": true,
+            "fingerprint": true,
+            "effective": true
+          },
+          "approval_count": 3,
+          "pending": 2,
+          "input_sha256": "359e4914d1480e4332ced7cc55c823e11d87d929c2fed52fb9d44e20a10877a6",
+          "special_pending": 0,
+          "template_conflicts": 5,
+          "calls": 0,
+          "tokens": 0,
+          "reused": false,
+          "execution": "部分通过",
+          "template": "存在偏离",
+          "output_sha256": "96b327d560fe385a935d30a40e4a31dc275d71e844fa569428c0e52d7268de46",
+          "audit_sha256": "437d8caca27c002c36b8ba1333715f6f9e73a9a2661264755141f9752e99fde6",
+          "byte_identical_to_original": false,
+          "history_verified": true,
+          "same_as_input": false,
+          "numbering": [
+            "1.1.2"
+          ]
+        },
+        {
+          "stage": "approved",
+          "mode": "auto",
+          "version": 2,
+          "status": "partial",
+          "counts": {
+            "applied": 105
+          },
+          "risks": {
+            "low": {
+              "applied": 88
+            },
+            "medium": {
+              "applied": 14
+            },
+            "high": {
+              "applied": 3
+            }
+          },
+          "gates": {
+            "schema": true,
+            "fingerprint": true,
+            "effective": true
+          },
+          "approval_count": 0,
+          "pending": 2,
+          "input_sha256": "359e4914d1480e4332ced7cc55c823e11d87d929c2fed52fb9d44e20a10877a6",
+          "special_pending": 0,
+          "template_conflicts": 5,
+          "calls": 0,
+          "tokens": 0,
+          "reused": true,
+          "execution": "部分通过",
+          "template": "存在偏离",
+          "output_sha256": "d62808b2b3593c8cb69c091a532fe192456fbc24b62fdc62af005b694af20ccb",
+          "audit_sha256": "fed65189a61671873c489ec7cbf0c9334dd7729708e4adfc65ade7101fd981d8",
+          "byte_identical_to_original": false,
+          "history_verified": true,
+          "same_as_input": false,
+          "numbering": [
+            "1.1.2"
+          ]
+        },
+        {
+          "stage": "original",
+          "mode": "auto",
+          "version": 3,
+          "status": "restored",
+          "counts": {
+            "rejected": 105
+          },
+          "risks": {
+            "low": {
+              "rejected": 88
+            },
+            "medium": {
+              "rejected": 14
+            },
+            "high": {
+              "rejected": 3
+            }
+          },
+          "gates": {},
+          "approval_count": 0,
+          "pending": 0,
+          "input_sha256": "359e4914d1480e4332ced7cc55c823e11d87d929c2fed52fb9d44e20a10877a6",
+          "special_pending": 0,
+          "template_conflicts": 5,
+          "calls": 0,
+          "tokens": 0,
+          "reused": true,
+          "execution": "原件",
+          "template": "未执行",
+          "output_sha256": "359e4914d1480e4332ced7cc55c823e11d87d929c2fed52fb9d44e20a10877a6",
+          "audit_sha256": "37b0923634d2b5001a727510a44f263786f2af5a26ecad49c39bdd26149d9887",
+          "byte_identical_to_original": true,
+          "history_verified": true,
+          "same_as_input": true,
+          "numbering": []
+        },
+        {
+          "stage": "restored",
+          "mode": "auto",
+          "version": 4,
+          "status": "restored",
+          "counts": {
+            "applied": 105
+          },
+          "risks": {
+            "low": {
+              "applied": 88
+            },
+            "medium": {
+              "applied": 14
+            },
+            "high": {
+              "applied": 3
+            }
+          },
+          "gates": {
+            "effective": true,
+            "fingerprint": true,
+            "schema": true
+          },
+          "approval_count": 0,
+          "pending": 2,
+          "input_sha256": "359e4914d1480e4332ced7cc55c823e11d87d929c2fed52fb9d44e20a10877a6",
+          "special_pending": 0,
+          "template_conflicts": 5,
+          "calls": 0,
+          "tokens": 0,
+          "reused": true,
+          "execution": "部分通过",
+          "template": "存在偏离",
+          "output_sha256": "d62808b2b3593c8cb69c091a532fe192456fbc24b62fdc62af005b694af20ccb",
+          "audit_sha256": "99e3188a633655fdb0b6a87bd79a8398112e54f69e20777ed182bb91c3e5ad9c",
+          "byte_identical_to_original": false,
+          "history_verified": true,
+          "same_as_input": false,
+          "numbering": [
+            "1.1.2"
+          ]
+        },
+        {
+          "stage": "assigned",
+          "mode": "auto",
+          "version": 5,
+          "status": "partial",
+          "counts": {
+            "applied": 113
+          },
+          "risks": {
+            "low": {
+              "applied": 94
+            },
+            "medium": {
+              "applied": 16
+            },
+            "high": {
+              "applied": 3
+            }
+          },
+          "gates": {
+            "schema": true,
+            "fingerprint": true,
+            "effective": true
+          },
+          "approval_count": 0,
+          "pending": 1,
+          "input_sha256": "359e4914d1480e4332ced7cc55c823e11d87d929c2fed52fb9d44e20a10877a6",
+          "special_pending": 0,
+          "template_conflicts": 5,
+          "calls": 0,
+          "tokens": 0,
+          "reused": true,
+          "execution": "部分通过",
+          "template": "存在偏离",
+          "output_sha256": "21d398fabc4388b9b9cbe2fef8dfc0e60abe9b705ead6a48a6b9fd18d225160d",
+          "audit_sha256": "00badd3070baaefbcb2014a4be8087270905542a32ee0739beecf7a907d9233e",
+          "byte_identical_to_original": false,
+          "history_verified": true,
+          "same_as_input": false,
+          "numbering": [
+            "1.1.2",
+            "1.1.4"
+          ]
+        },
+        {
+          "stage": "numbered",
+          "mode": "auto",
+          "version": 6,
+          "status": "completed",
+          "counts": {
+            "applied": 114
+          },
+          "risks": {
+            "low": {
+              "applied": 94
+            },
+            "medium": {
+              "applied": 17
+            },
+            "high": {
+              "applied": 3
+            }
+          },
+          "gates": {
+            "schema": true,
+            "fingerprint": true,
+            "effective": true
+          },
+          "approval_count": 0,
+          "pending": 0,
+          "input_sha256": "359e4914d1480e4332ced7cc55c823e11d87d929c2fed52fb9d44e20a10877a6",
+          "special_pending": 0,
+          "template_conflicts": 5,
+          "calls": 0,
+          "tokens": 0,
+          "reused": true,
+          "execution": "通过",
+          "template": "存在偏离",
+          "output_sha256": "8109d94620580b5a7b9879b35a8b4df33d7026b046c210b09cf31b470151aacc",
+          "audit_sha256": "51d87480df65e208aefc1fbc825a46dd22c5d6b5f3e38afebeca14fa2c3941a1",
+          "byte_identical_to_original": false,
+          "history_verified": true,
+          "same_as_input": false,
+          "numbering": [
+            "1.1.2",
+            "1.1.4",
+            "3."
+          ]
+        },
+        {
+          "stage": "recheck",
+          "mode": "auto",
+          "version": 1,
+          "status": "unchanged",
+          "counts": {},
+          "risks": {},
+          "gates": {
+            "schema": true,
+            "fingerprint": true,
+            "effective": true
+          },
+          "approval_count": 0,
+          "pending": 0,
+          "input_sha256": "8109d94620580b5a7b9879b35a8b4df33d7026b046c210b09cf31b470151aacc",
+          "special_pending": 0,
+          "template_conflicts": 5,
+          "calls": 0,
+          "tokens": 0,
+          "reused": false,
+          "execution": "通过",
+          "template": "存在偏离",
+          "output_sha256": "8109d94620580b5a7b9879b35a8b4df33d7026b046c210b09cf31b470151aacc",
+          "audit_sha256": "bf1b31a682792e3eb9702c9a914d42418971f4f0afbce0d0ad8eb8ce48ec3a67",
+          "byte_identical_to_original": false,
+          "history_verified": true,
+          "same_as_input": true,
+          "numbering": []
+        }
+      ],
+      "final": "numbered",
+      "initial_discussion": {
+        "id": "00000014",
+        "text": "讨论与限制",
+        "role": -1,
+        "model_role": null,
+        "reason": "结构与上下文判断"
+      }
+    },
+    "inspect": {
+      "passed": true,
+      "steps": [
+        {
+          "stage": "initial",
+          "mode": "inspect",
+          "version": 1,
+          "status": "inspected",
+          "counts": {
+            "proposed": 105
+          },
+          "risks": {
+            "low": {
+              "proposed": 88
+            },
+            "medium": {
+              "proposed": 14
+            },
+            "high": {
+              "proposed": 3
+            }
+          },
+          "gates": {
+            "schema": true,
+            "fingerprint": true,
+            "effective": true
+          },
+          "approval_count": 0,
+          "pending": 2,
+          "input_sha256": "359e4914d1480e4332ced7cc55c823e11d87d929c2fed52fb9d44e20a10877a6",
+          "special_pending": 0,
+          "template_conflicts": 5,
+          "calls": 0,
+          "tokens": 0,
+          "reused": false,
+          "execution": "仅审查，未执行",
+          "template": "仅审查，未执行",
+          "output_sha256": "359e4914d1480e4332ced7cc55c823e11d87d929c2fed52fb9d44e20a10877a6",
+          "audit_sha256": "a2c08464227742ffe2a50a40f01b5c37630a433fe3b6b7766966b9b4300e858d",
+          "byte_identical_to_original": true,
+          "history_verified": true,
+          "same_as_input": true,
+          "numbering": []
+        },
+        {
+          "stage": "switched",
+          "mode": "preapprove",
+          "version": 2,
+          "status": "waiting",
+          "counts": {
+            "pending": 71,
+            "blocked": 34
+          },
+          "risks": {
+            "low": {
+              "pending": 57,
+              "blocked": 31
+            },
+            "medium": {
+              "pending": 11,
+              "blocked": 3
+            },
+            "high": {
+              "pending": 3
+            }
+          },
+          "gates": {
+            "schema": true,
+            "fingerprint": true,
+            "effective": true
+          },
+          "approval_count": 71,
+          "pending": 2,
+          "input_sha256": "359e4914d1480e4332ced7cc55c823e11d87d929c2fed52fb9d44e20a10877a6",
+          "special_pending": 0,
+          "template_conflicts": 5,
+          "calls": 0,
+          "tokens": 0,
+          "reused": true,
+          "execution": "待确认",
+          "template": "存在偏离",
+          "output_sha256": "359e4914d1480e4332ced7cc55c823e11d87d929c2fed52fb9d44e20a10877a6",
+          "audit_sha256": "6f497edaf4ad364eaa442189c471372abfcf8d5faa243df98e48b3cc8ced951a",
+          "byte_identical_to_original": true,
+          "history_verified": true,
+          "same_as_input": true,
+          "numbering": []
+        },
+        {
+          "stage": "approved",
+          "mode": "preapprove",
+          "version": 3,
+          "status": "partial",
+          "counts": {
+            "applied": 105
+          },
+          "risks": {
+            "low": {
+              "applied": 88
+            },
+            "medium": {
+              "applied": 14
+            },
+            "high": {
+              "applied": 3
+            }
+          },
+          "gates": {
+            "schema": true,
+            "fingerprint": true,
+            "effective": true
+          },
+          "approval_count": 0,
+          "pending": 2,
+          "input_sha256": "359e4914d1480e4332ced7cc55c823e11d87d929c2fed52fb9d44e20a10877a6",
+          "special_pending": 0,
+          "template_conflicts": 5,
+          "calls": 0,
+          "tokens": 0,
+          "reused": true,
+          "execution": "部分通过",
+          "template": "存在偏离",
+          "output_sha256": "d62808b2b3593c8cb69c091a532fe192456fbc24b62fdc62af005b694af20ccb",
+          "audit_sha256": "c9934c59a8d785b24f4c42136a9bc20b8d7da30213d8582810be97a2514bded1",
+          "byte_identical_to_original": false,
+          "history_verified": true,
+          "same_as_input": false,
+          "numbering": [
+            "1.1.2"
+          ]
+        },
+        {
+          "stage": "original",
+          "mode": "inspect",
+          "version": 4,
+          "status": "restored",
+          "counts": {
+            "rejected": 105
+          },
+          "risks": {
+            "low": {
+              "rejected": 88
+            },
+            "medium": {
+              "rejected": 14
+            },
+            "high": {
+              "rejected": 3
+            }
+          },
+          "gates": {},
+          "approval_count": 0,
+          "pending": 0,
+          "input_sha256": "359e4914d1480e4332ced7cc55c823e11d87d929c2fed52fb9d44e20a10877a6",
+          "special_pending": 0,
+          "template_conflicts": 5,
+          "calls": 0,
+          "tokens": 0,
+          "reused": true,
+          "execution": "原件",
+          "template": "未执行",
+          "output_sha256": "359e4914d1480e4332ced7cc55c823e11d87d929c2fed52fb9d44e20a10877a6",
+          "audit_sha256": "d02eb17d0678ec558e43d885b618d308b3acbaf98f1e756c584bae1640fb355a",
+          "byte_identical_to_original": true,
+          "history_verified": true,
+          "same_as_input": true,
+          "numbering": []
+        },
+        {
+          "stage": "restored",
+          "mode": "preapprove",
+          "version": 5,
+          "status": "restored",
+          "counts": {
+            "applied": 105
+          },
+          "risks": {
+            "low": {
+              "applied": 88
+            },
+            "medium": {
+              "applied": 14
+            },
+            "high": {
+              "applied": 3
+            }
+          },
+          "gates": {
+            "effective": true,
+            "fingerprint": true,
+            "schema": true
+          },
+          "approval_count": 0,
+          "pending": 2,
+          "input_sha256": "359e4914d1480e4332ced7cc55c823e11d87d929c2fed52fb9d44e20a10877a6",
+          "special_pending": 0,
+          "template_conflicts": 5,
+          "calls": 0,
+          "tokens": 0,
+          "reused": true,
+          "execution": "部分通过",
+          "template": "存在偏离",
+          "output_sha256": "d62808b2b3593c8cb69c091a532fe192456fbc24b62fdc62af005b694af20ccb",
+          "audit_sha256": "d45f2d494d72958545558186559a2d27bfd80d6d64bf5e944772a331e9ebae4f",
+          "byte_identical_to_original": false,
+          "history_verified": true,
+          "same_as_input": false,
+          "numbering": [
+            "1.1.2"
+          ]
+        },
+        {
+          "stage": "assigned",
+          "mode": "preapprove",
+          "version": 6,
+          "status": "partial",
+          "counts": {
+            "applied": 105,
+            "pending": 2,
+            "blocked": 6
+          },
+          "risks": {
+            "low": {
+              "applied": 88,
+              "blocked": 6
+            },
+            "medium": {
+              "applied": 14,
+              "pending": 2
+            },
+            "high": {
+              "applied": 3
+            }
+          },
+          "gates": {
+            "schema": true,
+            "fingerprint": true,
+            "effective": true
+          },
+          "approval_count": 2,
+          "pending": 1,
+          "input_sha256": "359e4914d1480e4332ced7cc55c823e11d87d929c2fed52fb9d44e20a10877a6",
+          "special_pending": 0,
+          "template_conflicts": 5,
+          "calls": 0,
+          "tokens": 0,
+          "reused": true,
+          "execution": "部分通过",
+          "template": "存在偏离",
+          "output_sha256": "d62808b2b3593c8cb69c091a532fe192456fbc24b62fdc62af005b694af20ccb",
+          "audit_sha256": "d556b1912e29aac4b090e417464f579d810b351fb5a210260163d9d27a9a6453",
+          "byte_identical_to_original": false,
+          "history_verified": true,
+          "same_as_input": false,
+          "numbering": [
+            "1.1.2"
+          ]
+        },
+        {
+          "stage": "numbered",
+          "mode": "preapprove",
+          "version": 7,
+          "status": "partial",
+          "counts": {
+            "applied": 113,
+            "pending": 1
+          },
+          "risks": {
+            "low": {
+              "applied": 94
+            },
+            "medium": {
+              "applied": 16,
+              "pending": 1
+            },
+            "high": {
+              "applied": 3
+            }
+          },
+          "gates": {
+            "schema": true,
+            "fingerprint": true,
+            "effective": true
+          },
+          "approval_count": 1,
+          "pending": 0,
+          "input_sha256": "359e4914d1480e4332ced7cc55c823e11d87d929c2fed52fb9d44e20a10877a6",
+          "special_pending": 0,
+          "template_conflicts": 5,
+          "calls": 0,
+          "tokens": 0,
+          "reused": true,
+          "execution": "部分通过",
+          "template": "存在偏离",
+          "output_sha256": "21d398fabc4388b9b9cbe2fef8dfc0e60abe9b705ead6a48a6b9fd18d225160d",
+          "audit_sha256": "ceedc97268b81220add19ff4fc635570c915f0ad9fbd76c7e3124824db382d94",
+          "byte_identical_to_original": false,
+          "history_verified": true,
+          "same_as_input": false,
+          "numbering": [
+            "1.1.2",
+            "1.1.4"
+          ]
+        },
+        {
+          "stage": "confirmed",
+          "mode": "preapprove",
+          "version": 8,
+          "status": "completed",
+          "counts": {
+            "applied": 114
+          },
+          "risks": {
+            "low": {
+              "applied": 94
+            },
+            "medium": {
+              "applied": 17
+            },
+            "high": {
+              "applied": 3
+            }
+          },
+          "gates": {
+            "schema": true,
+            "fingerprint": true,
+            "effective": true
+          },
+          "approval_count": 0,
+          "pending": 0,
+          "input_sha256": "359e4914d1480e4332ced7cc55c823e11d87d929c2fed52fb9d44e20a10877a6",
+          "special_pending": 0,
+          "template_conflicts": 5,
+          "calls": 0,
+          "tokens": 0,
+          "reused": true,
+          "execution": "通过",
+          "template": "存在偏离",
+          "output_sha256": "8109d94620580b5a7b9879b35a8b4df33d7026b046c210b09cf31b470151aacc",
+          "audit_sha256": "8f82661d06a01b564b6a529221b03e738d8035792eb6f503164843d0f706b25a",
+          "byte_identical_to_original": false,
+          "history_verified": true,
+          "same_as_input": false,
+          "numbering": [
+            "1.1.2",
+            "1.1.4",
+            "3."
+          ]
+        },
+        {
+          "stage": "recheck",
+          "mode": "preapprove",
+          "version": 1,
+          "status": "unchanged",
+          "counts": {},
+          "risks": {},
+          "gates": {
+            "schema": true,
+            "fingerprint": true,
+            "effective": true
+          },
+          "approval_count": 0,
+          "pending": 0,
+          "input_sha256": "8109d94620580b5a7b9879b35a8b4df33d7026b046c210b09cf31b470151aacc",
+          "special_pending": 0,
+          "template_conflicts": 5,
+          "calls": 0,
+          "tokens": 0,
+          "reused": false,
+          "execution": "通过",
+          "template": "存在偏离",
+          "output_sha256": "8109d94620580b5a7b9879b35a8b4df33d7026b046c210b09cf31b470151aacc",
+          "audit_sha256": "353cd5712366c456efc89a4e69f83a6fc3b5d45e5c054085a1cf630c3a822b01",
+          "byte_identical_to_original": false,
+          "history_verified": true,
+          "same_as_input": true,
+          "numbering": []
+        }
+      ],
+      "final": "confirmed",
+      "initial_discussion": {
+        "id": "00000014",
+        "text": "讨论与限制",
+        "role": -1,
+        "model_role": null,
+        "reason": "结构与上下文判断"
+      }
+    }
+  },
+  "completed_at": "2026-12-29T23:11:12.841Z",
+  "totals": {
+    "calls": 0,
+    "tokens": 0
+  }
+}

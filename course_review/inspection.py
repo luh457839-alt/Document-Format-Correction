@@ -475,7 +475,8 @@ def _classify(data, blocks, selected, spec, adviser):
         b['role_key'] = key
 
 
-def inspect_document(data: bytes, instruction: str, template: bytes | None, use_model: bool, scope: dict) -> dict:
+def inspect_document(data: bytes, instruction: str, template: bytes | None, use_model: bool, scope: dict,
+                     *, model_id=None) -> dict:
     """Audit only selected formatting and structural properties, without materializing a DOCX."""
     audit = dict(findings=[], checked=[], unsupported=[], summary='', rules={}, warnings=[], errors=[],
                  ok=False, tokens=0, calls=0, model=None, provider=None)
@@ -494,7 +495,7 @@ def inspect_document(data: bytes, instruction: str, template: bytes | None, use_
         kind = scope.get('type', 'all')
         checks, spec = _parse(text, template, kind, audit)
         if use_model and selected:
-            adviser = Adviser()
+            adviser = Adviser(model_id) if model_id else Adviser()
             intent = adviser.ask(InspectionIntent, '仅识别文档排版和结构检查类别，禁止内容评价。'
                                  'format 明确格式，outline 大纲层级，numbering 章号，toc 目录，'
                                  'captions 图表题注，references 图表引用，bibliography 参考文献，'

@@ -1,4 +1,5 @@
 """HTTP contract tests with synthetic data. No real key or external service."""
+import argparse
 import json
 from hashlib import sha256
 
@@ -29,6 +30,90 @@ def use_transport(monkeypatch, reply):
     constructor = agent.ChatOpenAI
     client = httpx.Client(transport=httpx.MockTransport(reply))
     monkeypatch.setattr(agent, 'ChatOpenAI', lambda **kwargs: constructor(http_client=client, **kwargs))
+
+
+def test_model_settings_probe_and_scoped_choice(official, monkeypatch):
+    models = []
+
+    def respond(req):
+        if req.method == 'GET':
+            return httpx.Response(200, json={'object': 'list', 'data': [
+                {'id': 'sample-2'}, {'id': 'sk-placeholder'}, {'id': 'sample-2'}]})
+        payload = json.loads(req.content)
+        models.append(payload['model'])
+        name = payload['tools'][0]['function']['name']
+        values = {'checks': ['format']} if name == 'InspectionIntent' else {'body': {'font': '宋体', 'size': 12}}
+        tool = dict(id='test', type='function', function=dict(name=name, arguments=json.dumps(values)))
+        return httpx.Response(200, json=dict(id='test', object='chat.completion', created=1,
+            model=payload['model'], choices=[dict(index=0, finish_reason='tool_calls',
+            message=dict(role='assistant', content='', tool_calls=[tool]))],
+            usage=dict(prompt_tokens=30, completion_tokens=10, total_tokens=40)))
+
+    use_transport(monkeypatch, respond)
+    assert official.get('/api/models').json()['models'] == ['sample-2']
+    settings = dict(model_id='sample-2', provider='DeepSeek')
+    result = official.post('/api/model-test', data=settings).json()
+    assert result['ok'] and result['tokens'] == 40 and result['calls'] == 1
+    assert official.get('/api/versions').json()['versions'] == []
+    assert official.get('/api/config').json()['model'] == 'deepseek-flash'
+    from .test_audit import fixture
+    files = {'file': ('test.docx', fixture())}
+    data = dict(settings, use_model=True, instruction='正文小四宋体')
+    inspected = official.post('/api/inspect', data=data, files=files).json()
+    assert inspected['ok'] and inspected['model'] == settings['model_id']
+    payload = dict(data, request_id='model-settings-1', mode='inspect')
+    reviewed = official.post('/api/review', data=payload, files=files).json()['audit']
+    assert reviewed['ok'] and reviewed['model'] == settings['model_id']
+    assert official.post('/api/review', data=dict(payload, model_id='other'), files=files).status_code == 409
+    assert official.post('/api/inspect', data=dict(data, provider='APIZN'), files=files).status_code == 409
+    assert official.post('/api/model-test', data={'model_id': 'sk-placeholder'}).status_code == 422
+    assert models == ['sample-2'] * 3
+
+
+def test_probe_checks_actual_prediction_and_file_failure(official, monkeypatch):
+    def wrong_answer(req):
+        tool = dict(id='test', type='function', function=dict(name='Rules', arguments='{"body":{"size":9}}'))
+        return httpx.Response(200, json=dict(id='test', object='chat.completion', created=1,
+            model='deepseek-flash', choices=[dict(index=0, finish_reason='tool_calls',
+            message=dict(role='assistant', content='', tool_calls=[tool]))]))
+    use_transport(monkeypatch, wrong_answer)
+    report = official.post('/api/model-test').json()
+    assert not report['ok'] and report['calls'] == 1
+    monkeypatch.setenv('COURSE_DEEPSEEK_KEY_FILE', 'private-nonexistent-key-path')
+    failed = official.post('/api/model-test').json()
+    assert not failed['ok'] and 'private-' not in json.dumps(failed)
+
+
+def test_remember_only_server_reference_and_offline_override(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    key = tmp_path / 'key.txt'
+    key.write_text('sk-placeholder', encoding='utf-8')
+    variables = ('COURSE_MODEL', 'COURSE_PREFER_ONLINE', 'COURSE_APIZN_KEY_FILE', 'COURSE_BASE_URL', 'OPENAI_BASE_URL',
+                 'COURSE_DEEPSEEK_KEY_FILE', 'COURSE_METHOD')
+    for name in variables:
+        monkeypatch.setenv(name, '')
+
+    def launch(*args):
+        monkeypatch.setattr('sys.argv', ['review', *args])
+        return agent.configure_provider(argparse.ArgumentParser(), web=True)
+
+    launch('--apizn-key-file', str(key), '--save-model-config', '--model', 'sample-2')
+    saved = tmp_path/'output/course_review.model.json'
+    assert 'sk-placeholder' not in saved.read_text('utf-8')
+    launch('--offline')
+    assert not agent.os.environ.get('COURSE_MODEL')
+    launch('--model', 'sample-3')
+    assert agent.Adviser().model == 'sample-3' and agent.Adviser().provider == 'APIZN'
+    launch('--offline')
+    launch()
+    assert agent.Adviser().model == 'sample-2'
+    assert agent.Adviser().provider == 'APIZN'
+    launch('--deepseek-key-file', str(key))
+    assert agent.Adviser().provider == 'DeepSeek'
+    launch('--offline')
+    key.unlink()
+    launch()
+    assert not agent.os.environ.get('COURSE_MODEL')
 
 
 def test_official_web_tool_calls(official, monkeypatch):

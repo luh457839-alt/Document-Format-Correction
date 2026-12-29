@@ -1,0 +1,626 @@
+{
+  "runs": {
+    "online": {
+      "ok": true,
+      "pairs": 31,
+      "packages_checked": 31,
+      "audit_gates_passed": 27,
+      "restored_originals": 4,
+      "final_sha256": {
+        "hybrid": "8109d94620580b5a7b9879b35a8b4df33d7026b046c210b09cf31b470151aacc",
+        "preapprove": "8109d94620580b5a7b9879b35a8b4df33d7026b046c210b09cf31b470151aacc",
+        "auto": "8109d94620580b5a7b9879b35a8b4df33d7026b046c210b09cf31b470151aacc",
+        "inspect": "8109d94620580b5a7b9879b35a8b4df33d7026b046c210b09cf31b470151aacc"
+      },
+      "errors": []
+    },
+    "rules": {
+      "ok": true,
+      "pairs": 31,
+      "packages_checked": 31,
+      "audit_gates_passed": 27,
+      "restored_originals": 4,
+      "final_sha256": {
+        "hybrid": "8109d94620580b5a7b9879b35a8b4df33d7026b046c210b09cf31b470151aacc",
+        "preapprove": "8109d94620580b5a7b9879b35a8b4df33d7026b046c210b09cf31b470151aacc",
+        "auto": "8109d94620580b5a7b9879b35a8b4df33d7026b046c210b09cf31b470151aacc",
+        "inspect": "8109d94620580b5a7b9879b35a8b4df33d7026b046c210b09cf31b470151aacc"
+      },
+      "errors": []
+    }
+  },
+  "verified_properties": {
+    "00000001": {
+      "align": "center",
+      "before": 6.0,
+      "after": 6.0,
+      "line": 1.25,
+      "indent": 0,
+      "num_id": 0,
+      "ilvl": 0,
+      "style": "Title",
+      "role": 0,
+      "font": [
+        "黑体",
+        "黑体",
+        "黑体"
+      ],
+      "size": [
+        18.0
+      ],
+      "bold": [
+        true
+      ]
+    },
+    "00000002": {
+      "align": "center",
+      "before": 0,
+      "after": 0.0,
+      "line": 1.15,
+      "indent": 0,
+      "num_id": 0,
+      "ilvl": 0,
+      "style": "Normal",
+      "role": 0,
+      "font": [
+        "仿宋",
+        "仿宋",
+        "仿宋"
+      ],
+      "size": [
+        12.0
+      ],
+      "bold": [
+        false
+      ]
+    },
+    "00000003": {
+      "align": "center",
+      "before": 0,
+      "after": 0.0,
+      "line": 1.15,
+      "indent": 0,
+      "num_id": 0,
+      "ilvl": 0,
+      "style": "Normal",
+      "role": 0,
+      "font": [
+        "仿宋",
+        "仿宋",
+        "仿宋"
+      ],
+      "size": [
+        12.0
+      ],
+      "bold": [
+        false
+      ]
+    },
+    "00000004": {
+      "align": "center",
+      "before": 6.0,
+      "after": 6.0,
+      "line": 1.0,
+      "indent": 0,
+      "num_id": 0,
+      "ilvl": 0,
+      "style": "Heading 1",
+      "role": 1,
+      "font": [
+        "黑体",
+        "黑体",
+        "黑体"
+      ],
+      "size": [
+        18.0
+      ],
+      "bold": [
+        true
+      ]
+    },
+    "00000005": {
+      "align": "both",
+      "before": 0.0,
+      "after": 0.0,
+      "line": 1.0,
+      "indent": 0,
+      "num_id": 0,
+      "ilvl": 0,
+      "style": "Heading 2",
+      "role": 2,
+      "font": [
+        "黑体",
+        "黑体",
+        "黑体"
+      ],
+      "size": [
+        16.0
+      ],
+      "bold": [
+        true
+      ]
+    },
+    "00000006": {
+      "align": "left",
+      "before": 10.0,
+      "after": 0.0,
+      "line": 1.15,
+      "indent": 0,
+      "num_id": 0,
+      "ilvl": 0,
+      "style": "Heading 3",
+      "role": 3,
+      "font": [
+        "黑体",
+        "黑体",
+        "黑体"
+      ],
+      "size": [
+        12.0
+      ],
+      "bold": [
+        true
+      ]
+    },
+    "00000007": {
+      "align": "left",
+      "before": 0,
+      "after": 0.0,
+      "line": 1.5,
+      "indent": 0,
+      "num_id": 0,
+      "ilvl": 0,
+      "style": "Normal",
+      "role": 0,
+      "font": [
+        "仿宋",
+        "仿宋",
+        "仿宋"
+      ],
+      "size": [
+        12.0
+      ],
+      "bold": [
+        false
+      ]
+    },
+    "00000008": {
+      "align": "left",
+      "before": 0,
+      "after": 0.0,
+      "line": 1.5,
+      "indent": 0,
+      "num_id": 5,
+      "ilvl": 0,
+      "style": "List Number",
+      "role": 0,
+      "font": [
+        "仿宋",
+        "仿宋",
+        "仿宋"
+      ],
+      "size": [
+        12.0
+      ],
+      "bold": [
+        false
+      ]
+    },
+    "00000009": {
+      "align": "left",
+      "before": 0,
+      "after": 0.0,
+      "line": 1.5,
+      "indent": 0,
+      "num_id": 5,
+      "ilvl": 0,
+      "style": "List Number",
+      "role": 0,
+      "font": [
+        "仿宋",
+        "仿宋",
+        "仿宋"
+      ],
+      "size": [
+        12.0
+      ],
+      "bold": [
+        false
+      ]
+    },
+    "0000000A": {
+      "align": "left",
+      "before": 10.0,
+      "after": 0.0,
+      "line": 1.15,
+      "indent": 0,
+      "num_id": 0,
+      "ilvl": 0,
+      "style": "Heading 3",
+      "role": 3,
+      "font": [
+        "黑体",
+        "黑体",
+        "黑体"
+      ],
+      "size": [
+        12.0
+      ],
+      "bold": [
+        true
+      ]
+    },
+    "0000000B": {
+      "align": "both",
+      "before": 0,
+      "after": 0.0,
+      "line": 1.5,
+      "indent": 24.0,
+      "num_id": 0,
+      "ilvl": 0,
+      "style": "Normal",
+      "role": 0,
+      "font": [
+        "仿宋",
+        "仿宋",
+        "仿宋",
+        "仿宋",
+        "仿宋",
+        "仿宋"
+      ],
+      "size": [
+        12.0,
+        12.0
+      ],
+      "bold": [
+        true,
+        false
+      ]
+    },
+    "0000000C": {
+      "align": "left",
+      "before": 10.0,
+      "after": 0.0,
+      "line": 1.15,
+      "indent": 0,
+      "num_id": 0,
+      "ilvl": 0,
+      "style": "Heading 3",
+      "role": 3,
+      "font": [
+        "黑体",
+        "黑体",
+        "黑体"
+      ],
+      "size": [
+        12.0
+      ],
+      "bold": [
+        true
+      ]
+    },
+    "0000000D": {
+      "align": "both",
+      "before": 0,
+      "after": 0.0,
+      "line": 1.5,
+      "indent": 24.0,
+      "num_id": 0,
+      "ilvl": 0,
+      "style": "Normal",
+      "role": 0,
+      "font": [
+        "仿宋",
+        "仿宋",
+        "仿宋",
+        "仿宋",
+        "仿宋",
+        "仿宋",
+        "仿宋",
+        "仿宋",
+        "仿宋"
+      ],
+      "size": [
+        12.0,
+        12.0,
+        12.0
+      ],
+      "bold": [
+        false,
+        false,
+        false
+      ]
+    },
+    "0000000E": {
+      "align": "left",
+      "before": 10.0,
+      "after": 0.0,
+      "line": 1.15,
+      "indent": 0,
+      "num_id": 0,
+      "ilvl": 0,
+      "style": "Heading 3",
+      "role": 3,
+      "font": [
+        "黑体",
+        "黑体",
+        "黑体"
+      ],
+      "size": [
+        12.0
+      ],
+      "bold": [
+        true
+      ]
+    },
+    "0000000F": {
+      "align": "both",
+      "before": 0,
+      "after": 0.0,
+      "line": 1.5,
+      "indent": 24.0,
+      "num_id": 0,
+      "ilvl": 0,
+      "style": "Normal",
+      "role": 0,
+      "font": [
+        "仿宋",
+        "仿宋",
+        "仿宋"
+      ],
+      "size": [
+        12.0
+      ],
+      "bold": [
+        false
+      ]
+    },
+    "00000010": {
+      "align": "both",
+      "before": 0.0,
+      "after": 0.0,
+      "line": 1.0,
+      "indent": 0,
+      "num_id": 0,
+      "ilvl": 0,
+      "style": "Heading 2",
+      "role": 2,
+      "font": [
+        "黑体",
+        "黑体",
+        "黑体"
+      ],
+      "size": [
+        16.0
+      ],
+      "bold": [
+        true
+      ]
+    },
+    "00000011": {
+      "align": "center",
+      "before": 0,
+      "after": 10.0,
+      "line": 1.15,
+      "indent": 0,
+      "num_id": 0,
+      "ilvl": 0,
+      "style": "Normal",
+      "role": 0,
+      "font": [
+        "宋体",
+        "宋体",
+        "宋体"
+      ],
+      "size": [
+        10.5
+      ],
+      "bold": [
+        false
+      ],
+      "position": "below"
+    },
+    "00000012": {
+      "align": "center",
+      "before": 0,
+      "after": 10.0,
+      "line": 1.15,
+      "indent": 0,
+      "num_id": 0,
+      "ilvl": 0,
+      "style": "Normal",
+      "role": 0,
+      "font": [
+        "黑体",
+        "黑体",
+        "黑体"
+      ],
+      "size": [
+        10.5
+      ],
+      "bold": [
+        false
+      ],
+      "position": "above"
+    },
+    "00000013": {
+      "align": "left",
+      "before": 0,
+      "after": 10.0,
+      "line": 1.15,
+      "indent": 0,
+      "num_id": 0,
+      "ilvl": 0,
+      "style": "Normal",
+      "role": 0,
+      "font": [
+        "minorHAnsi",
+        "minorHAnsi",
+        "minorEastAsia"
+      ],
+      "size": [
+        11.0
+      ],
+      "bold": [
+        false
+      ]
+    },
+    "00000014": {
+      "align": "both",
+      "before": 0.0,
+      "after": 0.0,
+      "line": 1.0,
+      "indent": 0,
+      "num_id": 0,
+      "ilvl": 0,
+      "style": "Heading 2",
+      "role": 2,
+      "font": [
+        "黑体",
+        "黑体",
+        "黑体"
+      ],
+      "size": [
+        16.0
+      ],
+      "bold": [
+        true
+      ]
+    },
+    "00000015": {
+      "align": "both",
+      "before": 0,
+      "after": 0.0,
+      "line": 1.5,
+      "indent": 24.0,
+      "num_id": 0,
+      "ilvl": 0,
+      "style": "Normal",
+      "role": 0,
+      "font": [
+        "仿宋",
+        "仿宋",
+        "仿宋"
+      ],
+      "size": [
+        12.0
+      ],
+      "bold": [
+        false
+      ]
+    },
+    "@code": {
+      "align": "left",
+      "before": 0,
+      "after": 10.0,
+      "line": 1.0,
+      "indent": 0,
+      "num_id": 0,
+      "ilvl": 0,
+      "style": "Code Block",
+      "role": 0,
+      "font": [
+        "Consolas",
+        "Consolas",
+        "Consolas"
+      ],
+      "size": [
+        10.5
+      ],
+      "bold": [
+        false
+      ]
+    },
+    "@image": {
+      "max_width_cm": 12.0,
+      "height_cm": 4.2,
+      "align": "center",
+      "inner_extent": [
+        4320000,
+        1512000
+      ],
+      "extent": [
+        4320000,
+        1512000
+      ]
+    },
+    "@table": {
+      "font": [
+        "宋体",
+        "宋体",
+        "宋体",
+        "宋体",
+        "宋体",
+        "宋体",
+        "宋体",
+        "宋体",
+        "宋体",
+        "宋体",
+        "宋体",
+        "宋体"
+      ],
+      "size": [
+        9.0,
+        9.0,
+        9.0,
+        9.0
+      ],
+      "header_bold": [
+        true,
+        true
+      ],
+      "body_bold": [
+        false,
+        false
+      ],
+      "align": "center"
+    },
+    "@formula": {
+      "align": "center",
+      "number_align": "right",
+      "stops": [
+        [
+          "center",
+          4320
+        ],
+        [
+          "right",
+          8640
+        ]
+      ],
+      "order": [
+        "tab",
+        "oMath",
+        "tab",
+        "t"
+      ]
+    }
+  },
+  "instruction": "正文改为小四仿宋，行距1.5倍，一级标题居中，三级标题使用连续编号，图题五号宋体居中置于图下，表题五号黑体居中置于表上，公式居中且编号右对齐，图片居中最大宽度12厘米，表格居中小五宋体表头加粗，代码Consolas五号单倍行距",
+  "settings_and_inspection": {
+    "model": "gpt-5.6-luna",
+    "provider": "APIZN",
+    "models_available": 10,
+    "probe": {
+      "ok": true,
+      "message": "结构化调用通过，正确识别宋体、12 磅。",
+      "calls": 1,
+      "tokens": 1241
+    },
+    "preferences": true,
+    "inspection": {
+      "calls": 2,
+      "tokens": 977,
+      "scope": "all",
+      "checked": [
+        "明确格式要求",
+        "标题层级与伪标题",
+        "章节编号连续性",
+        "图表题注与编号"
+      ],
+      "summary": "范围内 24 个内容块，发现 11 项明确差异、5 项需复核。",
+      "source_sha256": "359e4914d1480e4332ced7cc55c823e11d87d929c2fed52fb9d44e20a10877a6",
+      "versions_added": 0
+    }
+  }
+}

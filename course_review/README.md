@@ -3,7 +3,7 @@
 在仓库根目录运行。当前开发机已创建 .venv，Windows PowerShell 直接执行下面的命令。
 
 ~~~powershell
-.\.venv\Scripts\python.exe -m course_review --apizn-key-file "$env:USERPROFILE\Desktop\key.txt"
+.\.venv\Scripts\python.exe -m course_review
 ~~~
 
 浏览器打开 http://127.0.0.1:8765 。首页展示一份已保存的示例对照。打开右侧“审查设置”，上传 DOCX 或点击“使用此示例”载入原件，选择审查模式后点击“审查并修复”。服务默认采用风险分级。Ctrl+C 停止服务。旧版 launch_gui.bat 仍指向历史 Gradio 项目。
@@ -44,7 +44,7 @@ uv venv .venv --python 3.13
 uv pip install -r course_review/requirements.lock
 .\.venv\Scripts\Activate.ps1
 python -m pytest course_review -q
-python -m course_review --port 8765 --apizn-key-file "$env:USERPROFILE\Desktop\key.txt"
+python -m course_review --port 8765
 ~~~
 
 ## 输入与规范
@@ -65,10 +65,20 @@ python -m course_review --port 8765 --apizn-key-file "$env:USERPROFILE\Desktop\k
 
 ## 模型接入
 
-当前验收使用 APIZN 提供的 deepseek-v4.1-flash，接口固定为 https://ai.apizn.com/v1 。使用密钥文件启动时页面预选线上模型，指定文件只应包含对应站点的一把有效密钥，提交时程序从文件载入。若改用 DeepSeek 官方接口，请将参数替换为 --deepseek-key-file 并传入独立的官方密钥文件，默认模型 deepseek-flash。两个参数互斥。HTTP 402 时需在对应服务商处核对余额后重新提交。取消模型勾选可单独测试规则流程。
+本轮实测使用 APIZN 的 gpt-5.6-luna。服务按站点参数绑定对应的密钥文件。首次保存配置或更换站点时，在仓库根目录执行以下命令。
 
 ~~~powershell
-python -m course_review.model_check output/apizn-run1.json --apizn-key-file "$env:USERPROFILE\Desktop\key.txt"
+python -m course_review --apizn-key-file "$env:USERPROFILE\Desktop\key.txt" --model gpt-5.6-luna --save-model-config
+~~~
+
+服务将站点、模型名和密钥文件绝对路径保存在本机忽略目录 output/course_review.model.json，密钥内容始终由后端从指定文件载入。后续从同一目录运行 python -m course_review 可复用配置。添加 --offline 可单次使用本机规则。未配置时默认走本机规则。若使用 DeepSeek 官方密钥，改用 --deepseek-key-file 和该账户可用的模型名。站点参数互斥。
+
+在右侧“模型设置”中点击“获取模型列表”，选择账号有权使用的模型，再点“测试模型”。测试用固定的“正文小四宋体”进行一次真实结构化调用，核对模型原始返回值。浏览器保存当前站点的模型偏好、辅助开关和默认审查模式。切换模型后新任务使用新配置，已有检查点沿用原分析。HTTP 401、402、403、404、429 分别提示凭据、余额、权限或额度、模型或接口、频率问题。实测见[四模式端到端验收](notes/四模式端到端验收.md)。
+
+如需运行完整能力探针，另行执行以下命令。
+
+~~~powershell
+python -m course_review.model_check output/apizn-run1.json --apizn-key-file "$env:USERPROFILE\Desktop\key.txt" --model gpt-5.6-luna
 ~~~
 
 能力探针分别记录 4 条规范的模型原始结果与最终采用值、8 个段落角色、合成报告的线上全流程与用量。退出码 0 表示完成调用和工作流，判断模型准确性还需核对 raw_exact 和 correct。每次运行使用新的结果文件名。接口失败时保留错误分类。历史 [人工复核与裁决](notes/人工复核.md) 使用 v1 标签。新版评测按生成器 v2 角色重新核对锚点，见 [标签版本](notes/标签版本.md)。

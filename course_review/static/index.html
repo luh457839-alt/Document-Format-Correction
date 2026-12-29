@@ -25,6 +25,21 @@
     <div class="line"><h2 id="historyTitle">版本历史</h2><button id="closeHistory">关闭</button></div>
     <p id="historyMessage" role="status"></p><div id="versionList"></div>
   </dialog>
+  <dialog id="modelSettings" aria-labelledby="settingsTitle">
+    <div class="line"><h1 id="settingsTitle">模型与审查设置</h1><button id="closeSettings" aria-label="关闭设置">×</button></div>
+    <p id="modelSource"></p>
+    <fieldset id="modelFields">
+      <div class="line"><label for="modelId">模型名称</label><button id="listModels">获取模型列表</button></div>
+      <input id="modelId" maxlength="128" autocomplete="off" spellcheck="false" placeholder="模型 ID">
+      <select id="modelOptions" hidden aria-label="站点模型列表"></select>
+      <div class="line probe"><button id="testModel" class="quiet">测试模型</button><small>用“正文小四宋体”验证一次结构化调用。</small></div>
+      <p id="modelResult" role="status" hidden></p>
+      <label class="line"><span>新建审查时启用模型辅助</span><input type="checkbox" id="defaultModel"></label>
+    </fieldset>
+    <div class="line"><label for="defaultMode">默认审查模式</label><select id="defaultMode"></select></div>
+    <small>偏好保存在当前浏览器。更换站点或密钥文件请使用服务启动参数。</small>
+    <div class="line"><button id="resetSettings">恢复服务默认值</button><button class="primary" id="applySettings">保存设置</button></div>
+  </dialog>
 
   <div class="ribbon">
     <button id="toggleOutline" aria-pressed="true" title="显示或隐藏大纲"><span class="listIcon"></span>大纲</button>
@@ -119,7 +134,8 @@
             <label><input type="radio" name="mode" value="inspect">仅审查</label>
           </fieldset>
           <small id="modeHint">自动应用低风险修改，中、高风险修改等你审批。</small>
-          <label class="line mode">模型辅助<input type="checkbox" id="model" disabled autocomplete="off"></label>
+          <div class="line mode"><label for="model">模型辅助</label><button type="button" id="openSettings">模型设置</button>
+            <input type="checkbox" id="model" disabled autocomplete="off"></div>
           <small id="provider"></small>
           <small id="hint"></small>
           <div id="selection" hidden><small id="selectedCount"></small><button type="button" id="clearChoices">清除人工选择</button></div>

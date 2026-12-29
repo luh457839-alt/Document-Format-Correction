@@ -2,7 +2,9 @@
 import json
 import os
 import re
+import sys
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 from typing import Literal
 
 from langchain_openai import ChatOpenAI
@@ -78,12 +80,84 @@ def parse_local(text):
     return result
 
 
-def configure_provider(parser):
+WEB_PROFILE = Path('output/course_review.model.json')
+KEY_FILES = {'DeepSeek': 'COURSE_DEEPSEEK_KEY_FILE', 'APIZN': 'COURSE_APIZN_KEY_FILE'}
+
+
+def valid_model_id(value):
+    return (isinstance(value, str) and not value.lower().startswith('sk-')
+            and re.fullmatch(r'[a-zA-Z0-9][a-zA-Z0-9_.:/+-]{0,127}', value) is not None)
+
+
+def _load_key(path):
+    try:
+        keys = re.findall(r'sk-[a-zA-Z0-9_-]+', Path(path).read_text(encoding='utf-8-sig'))
+    except (OSError, UnicodeError, ValueError):
+        raise ValueError('无法读取密钥文件，请检查文件位置、权限及 UTF-8 编码。') from None
+    if len(keys) != 1:
+        raise ValueError('请检查密钥文件格式')
+    return keys[0]
+
+
+def _save_profile(provider, path, model):
+    _load_key(path)
+    profile = dict(provider=provider, key_file=str(path.resolve()), model=model)
+    WEB_PROFILE.parent.mkdir(parents=True, exist_ok=True)
+    stream = NamedTemporaryFile('w', encoding='utf-8', dir=WEB_PROFILE.parent, delete=False)
+    temporary = Path(stream.name)
+    try:
+        with stream:
+            json.dump(profile, stream, ensure_ascii=False, indent=2)
+        temporary.replace(WEB_PROFILE)
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
+def _restore_profile(args):
+    if not WEB_PROFILE.is_file():
+        return
+    try:
+        profile = json.loads(WEB_PROFILE.read_text(encoding='utf-8'))
+        path = Path(profile['key_file'])
+        provider = profile['provider']
+        if provider not in KEY_FILES or not valid_model_id(profile['model']) or not path.is_absolute():
+            raise ValueError
+        _load_key(path)
+    except (OSError, ValueError, TypeError, KeyError):
+        args.model = None
+        print('已保存的模型配置不可用，本次使用本机规则。请重新指定密钥文件。', file=sys.stderr)
+        return
+    if provider == 'APIZN':
+        args.apizn_key_file = path
+    else:
+        args.deepseek_key_file = path
+    args.model = args.model or profile['model']
+
+
+def configure_provider(parser, *, web=False):
     group = parser.add_mutually_exclusive_group()
     group.add_argument('--deepseek-key-file', type=Path, help='DeepSeek 官方接口密钥文件')
     group.add_argument('--apizn-key-file', type=Path, help='APIZN 站点密钥文件')
+    if web:
+        group.add_argument('--offline', action='store_true', help='本次启动仅使用本机规则')
+        parser.add_argument('--save-model-config', action='store_true', help='记住站点、模型和密钥文件位置')
     parser.add_argument('--model', help='模型名称')
     args = parser.parse_args()
+    if web:
+        explicit = args.apizn_key_file or args.deepseek_key_file
+        if args.model and args.model.lower().startswith('sk-'):
+            parser.error('请使用密钥文件参数导入凭据，--model 仅接受模型名称。')
+        if args.save_model_config and not explicit:
+            parser.error('保存配置时请指定站点对应的密钥文件。')
+        if args.offline:
+            if args.model:
+                parser.error('本机规则模式无需指定模型。')
+            for name in (*KEY_FILES.values(), 'COURSE_MODEL', 'COURSE_PREFER_ONLINE'):
+                os.environ.pop(name, None)
+            return args
+        configured = any(os.getenv(k) for k in (*KEY_FILES.values(), 'COURSE_MODEL', 'COURSE_BASE_URL', 'OPENAI_BASE_URL'))
+        if not explicit and not configured:
+            _restore_profile(args)
     path = args.apizn_key_file or args.deepseek_key_file
     if path:
         if not path.is_file():
@@ -96,6 +170,13 @@ def configure_provider(parser):
             os.environ.pop('COURSE_APIZN_KEY_FILE', None)
             os.environ['COURSE_DEEPSEEK_KEY_FILE'] = str(path)
             default = 'deepseek-flash'
+        if web and args.save_model_config:
+            if not valid_model_id(args.model or default):
+                parser.error('模型名称格式有误。')
+            try:
+                _save_profile('APIZN' if args.apizn_key_file else 'DeepSeek', path, args.model or default)
+            except (OSError, ValueError):
+                parser.error('模型配置保存失败，请检查密钥文件格式和输出目录权限。')
         os.environ.update(COURSE_MODEL=args.model or default, COURSE_METHOD='function_calling',
                           COURSE_PREFER_ONLINE='1')
     elif args.model:
@@ -104,8 +185,8 @@ def configure_provider(parser):
 
 
 class Adviser:
-    def __init__(self):
-        self.model = os.environ.get('COURSE_MODEL', '').strip()
+    def __init__(self, model_id=None):
+        self.model = model_id or os.environ.get('COURSE_MODEL', '').strip()
         if not self.model:
             raise ValueError('请配置 COURSE_MODEL')
         endpoint = os.getenv('COURSE_BASE_URL') or os.getenv('OPENAI_BASE_URL')
@@ -119,10 +200,7 @@ class Adviser:
         if keyfile := official or apizn:
             self.provider = 'DeepSeek' if official else 'APIZN'
             endpoint = 'https://api.deepseek.com' if official else 'https://ai.apizn.com/v1'
-            keys = re.findall(r'sk-[a-zA-Z0-9_-]+', Path(keyfile).read_text(encoding='utf-8-sig'))
-            if len(keys) != 1:
-                raise ValueError('请检查密钥文件格式')
-            key = keys[0]
+            key = _load_key(keyfile)
             if self.model.lower().startswith('deepseek'):
                 options['thinking'] = {'type': 'disabled'}
         self.proposed_rules = {}
@@ -144,12 +222,19 @@ class Adviser:
                                    ('human', json.dumps(data, ensure_ascii=False, separators=(',', ':')))])
         except Exception as exc:
             self.tokens = None
-            if getattr(exc, 'status_code', None) == 402:
+            status = getattr(exc, 'status_code', None)
+            if status == 401:
+                raise ValueError(f'{self.provider} 返回 HTTP 401，请核对该站点的密钥文件。') from None
+            if status == 402:
                 raise ValueError('模型服务返回 HTTP 402，请核对余额或切换离线模式') from None
-            if getattr(exc, 'status_code', None) == 403:
+            if status == 403:
                 body = str(getattr(exc, 'body', '')).lower()
                 cause = '账户余额或可用额度' if 'balance' in body or '余额' in body else '模型访问权限'
                 raise ValueError(f'{self.provider} 返回 HTTP 403，请核对{cause}，或切换本机规则。') from None
+            if status == 404:
+                raise ValueError(f'{self.provider} 返回 HTTP 404，请核对模型名称及接口。') from None
+            if status == 429:
+                raise ValueError(f'{self.provider} 返回 HTTP 429，请稍后重试或核对可用额度。') from None
             raise ValueError(f'模型调用失败 {type(exc).__name__}，请核对模型服务及工具调用支持') from None
         usage = answer['raw'].usage_metadata
         if usage and self.tokens is not None:

@@ -329,7 +329,7 @@ def _report(audit, ctx, state, token):
 def review(data: bytes, instruction: str = '', *, use_model=False, variant='full',
            overrides: dict[str, int] | None = None, template: bytes | None = None,
            numbers: dict[str,str] | None = None, interactive=False, resume_id='',
-           mode=None, decisions=None, edits=None, saved_model=None):
+           mode=None, decisions=None, edits=None, saved_model=None, model_id=None):
     started = perf_counter()
     ctx = Context(data, template, instruction.strip(), None)
     policy = mode if mode is not None else 'hybrid'
@@ -364,7 +364,7 @@ def review(data: bytes, instruction: str = '', *, use_model=False, variant='full
                 # Recovery starts at the human node, so no live client is needed.
                 ctx.model_identity = saved_model
             else:
-                ctx.adviser = Adviser()
+                ctx.adviser = Adviser(model_id) if model_id else Adviser()
                 ctx.model_identity = (ctx.adviser.provider, ctx.adviser.model)
         choices = dict(overrides=overrides, numbers=numbers, mode=policy, decisions=decisions, edits=edits)
         state, token = _run(ctx, choices, variant, interactive, resume_id)

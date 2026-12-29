@@ -1,0 +1,1408 @@
+{
+  "started_at": "2026-12-29T23:15:04.420Z",
+  "offline": false,
+  "original_sha256": "359e4914d1480e4332ced7cc55c823e11d87d929c2fed52fb9d44e20a10877a6",
+  "template_sha256": "75a26b3e8b4aa2d465aaf93c69bbe08d25e227cfa690be83062508eeab88b5d4",
+  "instruction_sha256": "1587cc98735d49551b7cec82d0c2f7ac080d746fe4459f1dbd23c65725986d8f",
+  "modes": {
+    "hybrid": {
+      "passed": true,
+      "steps": [
+        {
+          "stage": "initial",
+          "mode": "hybrid",
+          "version": 1,
+          "status": "partial",
+          "counts": {
+            "applied": 57,
+            "pending": 14,
+            "blocked": 34
+          },
+          "risks": {
+            "low": {
+              "applied": 57,
+              "blocked": 31
+            },
+            "medium": {
+              "pending": 11,
+              "blocked": 3
+            },
+            "high": {
+              "pending": 3
+            }
+          },
+          "gates": {
+            "schema": true,
+            "fingerprint": true,
+            "effective": true
+          },
+          "approval_count": 14,
+          "pending": 2,
+          "input_sha256": "359e4914d1480e4332ced7cc55c823e11d87d929c2fed52fb9d44e20a10877a6",
+          "special_pending": 0,
+          "template_conflicts": 5,
+          "provider": "APIZN",
+          "model": "gpt-5.6-luna",
+          "calls": 2,
+          "tokens": 2278,
+          "reused": false,
+          "execution": "部分通过",
+          "template": "存在偏离",
+          "output_sha256": "ef63e7e8abb64eccd1f5c155e66818cba3b908ff3aa0d84218ba7671741efe99",
+          "audit_sha256": "f4f9a05b380b597437ff48a41e717b10501aec51b5d2bbca257c5aaec7108571",
+          "byte_identical_to_original": false,
+          "history_verified": true,
+          "same_as_input": false,
+          "numbering": []
+        },
+        {
+          "stage": "approved",
+          "mode": "hybrid",
+          "version": 2,
+          "status": "partial",
+          "counts": {
+            "applied": 105
+          },
+          "risks": {
+            "low": {
+              "applied": 88
+            },
+            "medium": {
+              "applied": 14
+            },
+            "high": {
+              "applied": 3
+            }
+          },
+          "gates": {
+            "schema": true,
+            "fingerprint": true,
+            "effective": true
+          },
+          "approval_count": 0,
+          "pending": 2,
+          "input_sha256": "359e4914d1480e4332ced7cc55c823e11d87d929c2fed52fb9d44e20a10877a6",
+          "special_pending": 0,
+          "template_conflicts": 5,
+          "provider": "APIZN",
+          "model": "gpt-5.6-luna",
+          "calls": 0,
+          "tokens": 0,
+          "reused": true,
+          "execution": "部分通过",
+          "template": "存在偏离",
+          "output_sha256": "d62808b2b3593c8cb69c091a532fe192456fbc24b62fdc62af005b694af20ccb",
+          "audit_sha256": "7ea332baf9717b6fd3dc49e01a6804f63d4a30a8cc93438f20ad1378afce4355",
+          "byte_identical_to_original": false,
+          "history_verified": true,
+          "same_as_input": false,
+          "numbering": [
+            "1.1.2"
+          ]
+        },
+        {
+          "stage": "original",
+          "mode": "hybrid",
+          "version": 3,
+          "status": "restored",
+          "counts": {
+            "rejected": 105
+          },
+          "risks": {
+            "low": {
+              "rejected": 88
+            },
+            "medium": {
+              "rejected": 14
+            },
+            "high": {
+              "rejected": 3
+            }
+          },
+          "gates": {},
+          "approval_count": 0,
+          "pending": 0,
+          "input_sha256": "359e4914d1480e4332ced7cc55c823e11d87d929c2fed52fb9d44e20a10877a6",
+          "special_pending": 0,
+          "template_conflicts": 5,
+          "provider": "APIZN",
+          "model": "gpt-5.6-luna",
+          "calls": 0,
+          "tokens": 0,
+          "reused": true,
+          "execution": "原件",
+          "template": "未执行",
+          "output_sha256": "359e4914d1480e4332ced7cc55c823e11d87d929c2fed52fb9d44e20a10877a6",
+          "audit_sha256": "505863ebe7acfe52490bbb3cc62e574fdf1af31bda92f9d42afb0f954e732e3b",
+          "byte_identical_to_original": true,
+          "history_verified": true,
+          "same_as_input": true,
+          "numbering": []
+        },
+        {
+          "stage": "restored",
+          "mode": "hybrid",
+          "version": 4,
+          "status": "restored",
+          "counts": {
+            "applied": 105
+          },
+          "risks": {
+            "low": {
+              "applied": 88
+            },
+            "medium": {
+              "applied": 14
+            },
+            "high": {
+              "applied": 3
+            }
+          },
+          "gates": {
+            "effective": true,
+            "fingerprint": true,
+            "schema": true
+          },
+          "approval_count": 0,
+          "pending": 2,
+          "input_sha256": "359e4914d1480e4332ced7cc55c823e11d87d929c2fed52fb9d44e20a10877a6",
+          "special_pending": 0,
+          "template_conflicts": 5,
+          "provider": "APIZN",
+          "model": "gpt-5.6-luna",
+          "calls": 0,
+          "tokens": 0,
+          "reused": true,
+          "execution": "部分通过",
+          "template": "存在偏离",
+          "output_sha256": "d62808b2b3593c8cb69c091a532fe192456fbc24b62fdc62af005b694af20ccb",
+          "audit_sha256": "520f694d3c177ca9149df42364b6229b9c1d38965bd86ab2d40023655542760e",
+          "byte_identical_to_original": false,
+          "history_verified": true,
+          "same_as_input": false,
+          "numbering": [
+            "1.1.2"
+          ]
+        },
+        {
+          "stage": "assigned",
+          "mode": "hybrid",
+          "version": 5,
+          "status": "partial",
+          "counts": {
+            "applied": 113
+          },
+          "risks": {
+            "low": {
+              "applied": 94
+            },
+            "medium": {
+              "applied": 16
+            },
+            "high": {
+              "applied": 3
+            }
+          },
+          "gates": {
+            "schema": true,
+            "fingerprint": true,
+            "effective": true
+          },
+          "approval_count": 0,
+          "pending": 1,
+          "input_sha256": "359e4914d1480e4332ced7cc55c823e11d87d929c2fed52fb9d44e20a10877a6",
+          "special_pending": 0,
+          "template_conflicts": 5,
+          "provider": "APIZN",
+          "model": "gpt-5.6-luna",
+          "calls": 0,
+          "tokens": 0,
+          "reused": true,
+          "execution": "部分通过",
+          "template": "存在偏离",
+          "output_sha256": "21d398fabc4388b9b9cbe2fef8dfc0e60abe9b705ead6a48a6b9fd18d225160d",
+          "audit_sha256": "a998bf47209a98676870ed4666537b97982eb6bc0f149463540b841bdf4e9cec",
+          "byte_identical_to_original": false,
+          "history_verified": true,
+          "same_as_input": false,
+          "numbering": [
+            "1.1.2",
+            "1.1.4"
+          ]
+        },
+        {
+          "stage": "numbered",
+          "mode": "hybrid",
+          "version": 6,
+          "status": "completed",
+          "counts": {
+            "applied": 114
+          },
+          "risks": {
+            "low": {
+              "applied": 94
+            },
+            "medium": {
+              "applied": 17
+            },
+            "high": {
+              "applied": 3
+            }
+          },
+          "gates": {
+            "schema": true,
+            "fingerprint": true,
+            "effective": true
+          },
+          "approval_count": 0,
+          "pending": 0,
+          "input_sha256": "359e4914d1480e4332ced7cc55c823e11d87d929c2fed52fb9d44e20a10877a6",
+          "special_pending": 0,
+          "template_conflicts": 5,
+          "provider": "APIZN",
+          "model": "gpt-5.6-luna",
+          "calls": 0,
+          "tokens": 0,
+          "reused": true,
+          "execution": "通过",
+          "template": "存在偏离",
+          "output_sha256": "8109d94620580b5a7b9879b35a8b4df33d7026b046c210b09cf31b470151aacc",
+          "audit_sha256": "35f5dbdba343008e1612b17a64ccfc2871345acda0410a0171481dee6b26d5de",
+          "byte_identical_to_original": false,
+          "history_verified": true,
+          "same_as_input": false,
+          "numbering": [
+            "1.1.2",
+            "1.1.4",
+            "3."
+          ]
+        },
+        {
+          "stage": "recheck",
+          "mode": "hybrid",
+          "version": 1,
+          "status": "unchanged",
+          "counts": {},
+          "risks": {},
+          "gates": {
+            "schema": true,
+            "fingerprint": true,
+            "effective": true
+          },
+          "approval_count": 0,
+          "pending": 0,
+          "input_sha256": "8109d94620580b5a7b9879b35a8b4df33d7026b046c210b09cf31b470151aacc",
+          "special_pending": 0,
+          "template_conflicts": 5,
+          "provider": "APIZN",
+          "model": "gpt-5.6-luna",
+          "calls": 1,
+          "tokens": 1560,
+          "reused": false,
+          "execution": "通过",
+          "template": "存在偏离",
+          "output_sha256": "8109d94620580b5a7b9879b35a8b4df33d7026b046c210b09cf31b470151aacc",
+          "audit_sha256": "2f766744a593ca655e46337f5be27ae424f39bd7fcec158cbc4abf9503a018c6",
+          "byte_identical_to_original": false,
+          "history_verified": true,
+          "same_as_input": true,
+          "numbering": []
+        }
+      ],
+      "final": "numbered",
+      "initial_discussion": {
+        "id": "00000014",
+        "text": "讨论与限制",
+        "role": -1,
+        "model_role": -2,
+        "reason": "局部窗口语义判定"
+      }
+    },
+    "preapprove": {
+      "passed": true,
+      "steps": [
+        {
+          "stage": "initial",
+          "mode": "preapprove",
+          "version": 1,
+          "status": "waiting",
+          "counts": {
+            "pending": 71,
+            "blocked": 41
+          },
+          "risks": {
+            "low": {
+              "pending": 57,
+              "blocked": 31
+            },
+            "medium": {
+              "pending": 11,
+              "blocked": 9
+            },
+            "high": {
+              "pending": 3,
+              "blocked": 1
+            }
+          },
+          "gates": {
+            "schema": true,
+            "fingerprint": true,
+            "effective": true
+          },
+          "approval_count": 71,
+          "pending": 2,
+          "input_sha256": "359e4914d1480e4332ced7cc55c823e11d87d929c2fed52fb9d44e20a10877a6",
+          "special_pending": 0,
+          "template_conflicts": 5,
+          "provider": "APIZN",
+          "model": "gpt-5.6-luna",
+          "calls": 2,
+          "tokens": 2523,
+          "reused": false,
+          "execution": "待确认",
+          "template": "存在偏离",
+          "output_sha256": "359e4914d1480e4332ced7cc55c823e11d87d929c2fed52fb9d44e20a10877a6",
+          "audit_sha256": "7830363a11f83e2e4df033476e8c7ef01e5df03562bd2556b1bb1d8d7a6d99d2",
+          "byte_identical_to_original": true,
+          "history_verified": true,
+          "same_as_input": true,
+          "numbering": []
+        },
+        {
+          "stage": "approved",
+          "mode": "preapprove",
+          "version": 2,
+          "status": "partial",
+          "counts": {
+            "applied": 112
+          },
+          "risks": {
+            "low": {
+              "applied": 88
+            },
+            "medium": {
+              "applied": 20
+            },
+            "high": {
+              "applied": 4
+            }
+          },
+          "gates": {
+            "schema": true,
+            "fingerprint": true,
+            "effective": true
+          },
+          "approval_count": 0,
+          "pending": 2,
+          "input_sha256": "359e4914d1480e4332ced7cc55c823e11d87d929c2fed52fb9d44e20a10877a6",
+          "special_pending": 0,
+          "template_conflicts": 5,
+          "provider": "APIZN",
+          "model": "gpt-5.6-luna",
+          "calls": 0,
+          "tokens": 0,
+          "reused": true,
+          "execution": "部分通过",
+          "template": "存在偏离",
+          "output_sha256": "ac91243076a0e831100927a08ec94d0b66716ac61a31526eda9e3eee9707d76e",
+          "audit_sha256": "403bee870eabf47e64286f3df6f86e8d35d69d61e27ba9d0d4f3c0ae62b069ad",
+          "byte_identical_to_original": false,
+          "history_verified": true,
+          "same_as_input": false,
+          "numbering": [
+            "1.1.2"
+          ]
+        },
+        {
+          "stage": "original",
+          "mode": "preapprove",
+          "version": 3,
+          "status": "restored",
+          "counts": {
+            "rejected": 112
+          },
+          "risks": {
+            "low": {
+              "rejected": 88
+            },
+            "medium": {
+              "rejected": 20
+            },
+            "high": {
+              "rejected": 4
+            }
+          },
+          "gates": {},
+          "approval_count": 0,
+          "pending": 0,
+          "input_sha256": "359e4914d1480e4332ced7cc55c823e11d87d929c2fed52fb9d44e20a10877a6",
+          "special_pending": 0,
+          "template_conflicts": 5,
+          "provider": "APIZN",
+          "model": "gpt-5.6-luna",
+          "calls": 0,
+          "tokens": 0,
+          "reused": true,
+          "execution": "原件",
+          "template": "未执行",
+          "output_sha256": "359e4914d1480e4332ced7cc55c823e11d87d929c2fed52fb9d44e20a10877a6",
+          "audit_sha256": "215e317b9070b9e0426d7d3c820178b2919981257b9607989b8bd1c454f99952",
+          "byte_identical_to_original": true,
+          "history_verified": true,
+          "same_as_input": true,
+          "numbering": []
+        },
+        {
+          "stage": "restored",
+          "mode": "preapprove",
+          "version": 4,
+          "status": "restored",
+          "counts": {
+            "applied": 112
+          },
+          "risks": {
+            "low": {
+              "applied": 88
+            },
+            "medium": {
+              "applied": 20
+            },
+            "high": {
+              "applied": 4
+            }
+          },
+          "gates": {
+            "effective": true,
+            "fingerprint": true,
+            "schema": true
+          },
+          "approval_count": 0,
+          "pending": 2,
+          "input_sha256": "359e4914d1480e4332ced7cc55c823e11d87d929c2fed52fb9d44e20a10877a6",
+          "special_pending": 0,
+          "template_conflicts": 5,
+          "provider": "APIZN",
+          "model": "gpt-5.6-luna",
+          "calls": 0,
+          "tokens": 0,
+          "reused": true,
+          "execution": "部分通过",
+          "template": "存在偏离",
+          "output_sha256": "ac91243076a0e831100927a08ec94d0b66716ac61a31526eda9e3eee9707d76e",
+          "audit_sha256": "0675a4447ca1d8cfd9222ae6cb230f11d1dfc9d75cb54b930af668a42c64a046",
+          "byte_identical_to_original": false,
+          "history_verified": true,
+          "same_as_input": false,
+          "numbering": [
+            "1.1.2"
+          ]
+        },
+        {
+          "stage": "assigned",
+          "mode": "preapprove",
+          "version": 5,
+          "status": "partial",
+          "counts": {
+            "applied": 112,
+            "pending": 1
+          },
+          "risks": {
+            "low": {
+              "applied": 94
+            },
+            "medium": {
+              "applied": 15,
+              "pending": 1
+            },
+            "high": {
+              "applied": 3
+            }
+          },
+          "gates": {
+            "schema": true,
+            "fingerprint": true,
+            "effective": true
+          },
+          "approval_count": 1,
+          "pending": 1,
+          "input_sha256": "359e4914d1480e4332ced7cc55c823e11d87d929c2fed52fb9d44e20a10877a6",
+          "special_pending": 0,
+          "template_conflicts": 5,
+          "provider": "APIZN",
+          "model": "gpt-5.6-luna",
+          "calls": 0,
+          "tokens": 0,
+          "reused": true,
+          "execution": "部分通过",
+          "template": "存在偏离",
+          "output_sha256": "ac91243076a0e831100927a08ec94d0b66716ac61a31526eda9e3eee9707d76e",
+          "audit_sha256": "6901a56eb1de326f0123b58051707d8ae3e5510ca58ed9bb09bed45ae30d9b19",
+          "byte_identical_to_original": false,
+          "history_verified": true,
+          "same_as_input": false,
+          "numbering": [
+            "1.1.2"
+          ]
+        },
+        {
+          "stage": "numbered",
+          "mode": "preapprove",
+          "version": 6,
+          "status": "partial",
+          "counts": {
+            "applied": 113,
+            "pending": 1
+          },
+          "risks": {
+            "low": {
+              "applied": 94
+            },
+            "medium": {
+              "applied": 16,
+              "pending": 1
+            },
+            "high": {
+              "applied": 3
+            }
+          },
+          "gates": {
+            "schema": true,
+            "fingerprint": true,
+            "effective": true
+          },
+          "approval_count": 1,
+          "pending": 0,
+          "input_sha256": "359e4914d1480e4332ced7cc55c823e11d87d929c2fed52fb9d44e20a10877a6",
+          "special_pending": 0,
+          "template_conflicts": 5,
+          "provider": "APIZN",
+          "model": "gpt-5.6-luna",
+          "calls": 0,
+          "tokens": 0,
+          "reused": true,
+          "execution": "部分通过",
+          "template": "存在偏离",
+          "output_sha256": "21d398fabc4388b9b9cbe2fef8dfc0e60abe9b705ead6a48a6b9fd18d225160d",
+          "audit_sha256": "d0c6a3c7849cddddeea00d0990b2c9e2dd7aa4317ff5af93b8f9e0476a98eb76",
+          "byte_identical_to_original": false,
+          "history_verified": true,
+          "same_as_input": false,
+          "numbering": [
+            "1.1.2",
+            "1.1.4"
+          ]
+        },
+        {
+          "stage": "confirmed",
+          "mode": "preapprove",
+          "version": 7,
+          "status": "completed",
+          "counts": {
+            "applied": 114
+          },
+          "risks": {
+            "low": {
+              "applied": 94
+            },
+            "medium": {
+              "applied": 17
+            },
+            "high": {
+              "applied": 3
+            }
+          },
+          "gates": {
+            "schema": true,
+            "fingerprint": true,
+            "effective": true
+          },
+          "approval_count": 0,
+          "pending": 0,
+          "input_sha256": "359e4914d1480e4332ced7cc55c823e11d87d929c2fed52fb9d44e20a10877a6",
+          "special_pending": 0,
+          "template_conflicts": 5,
+          "provider": "APIZN",
+          "model": "gpt-5.6-luna",
+          "calls": 0,
+          "tokens": 0,
+          "reused": true,
+          "execution": "通过",
+          "template": "存在偏离",
+          "output_sha256": "8109d94620580b5a7b9879b35a8b4df33d7026b046c210b09cf31b470151aacc",
+          "audit_sha256": "56d82ee78bdbcf9224df89b03f11df301b9443fac90099333f27cf77124efd97",
+          "byte_identical_to_original": false,
+          "history_verified": true,
+          "same_as_input": false,
+          "numbering": [
+            "1.1.2",
+            "1.1.4",
+            "3."
+          ]
+        },
+        {
+          "stage": "recheck",
+          "mode": "preapprove",
+          "version": 1,
+          "status": "unchanged",
+          "counts": {},
+          "risks": {},
+          "gates": {
+            "schema": true,
+            "fingerprint": true,
+            "effective": true
+          },
+          "approval_count": 0,
+          "pending": 0,
+          "input_sha256": "8109d94620580b5a7b9879b35a8b4df33d7026b046c210b09cf31b470151aacc",
+          "special_pending": 0,
+          "template_conflicts": 5,
+          "provider": "APIZN",
+          "model": "gpt-5.6-luna",
+          "calls": 1,
+          "tokens": 1564,
+          "reused": false,
+          "execution": "通过",
+          "template": "存在偏离",
+          "output_sha256": "8109d94620580b5a7b9879b35a8b4df33d7026b046c210b09cf31b470151aacc",
+          "audit_sha256": "af75bdc53d262fb4fdb2fc1b446476dcd1267fed28427a3f9d3dbb8b7243b8f3",
+          "byte_identical_to_original": false,
+          "history_verified": true,
+          "same_as_input": true,
+          "numbering": []
+        }
+      ],
+      "final": "confirmed",
+      "initial_discussion": {
+        "id": "00000014",
+        "text": "讨论与限制",
+        "role": 2,
+        "model_role": 2,
+        "reason": "局部窗口语义判定"
+      }
+    },
+    "auto": {
+      "passed": true,
+      "steps": [
+        {
+          "stage": "initial",
+          "mode": "auto",
+          "version": 1,
+          "status": "partial",
+          "counts": {
+            "applied": 102,
+            "pending": 4,
+            "blocked": 6
+          },
+          "risks": {
+            "low": {
+              "applied": 88
+            },
+            "medium": {
+              "applied": 14,
+              "blocked": 6
+            },
+            "high": {
+              "pending": 4
+            }
+          },
+          "gates": {
+            "schema": true,
+            "fingerprint": true,
+            "effective": true
+          },
+          "approval_count": 4,
+          "pending": 2,
+          "input_sha256": "359e4914d1480e4332ced7cc55c823e11d87d929c2fed52fb9d44e20a10877a6",
+          "special_pending": 0,
+          "template_conflicts": 5,
+          "provider": "APIZN",
+          "model": "gpt-5.6-luna",
+          "calls": 2,
+          "tokens": 2092,
+          "reused": false,
+          "execution": "部分通过",
+          "template": "存在偏离",
+          "output_sha256": "96b327d560fe385a935d30a40e4a31dc275d71e844fa569428c0e52d7268de46",
+          "audit_sha256": "9be6f99ae1534ddba34833a9261c76be06c665ff8861fd8aa4ffedc1b3bce168",
+          "byte_identical_to_original": false,
+          "history_verified": true,
+          "same_as_input": false,
+          "numbering": [
+            "1.1.2"
+          ]
+        },
+        {
+          "stage": "approved",
+          "mode": "auto",
+          "version": 2,
+          "status": "partial",
+          "counts": {
+            "applied": 112
+          },
+          "risks": {
+            "low": {
+              "applied": 88
+            },
+            "medium": {
+              "applied": 20
+            },
+            "high": {
+              "applied": 4
+            }
+          },
+          "gates": {
+            "schema": true,
+            "fingerprint": true,
+            "effective": true
+          },
+          "approval_count": 0,
+          "pending": 2,
+          "input_sha256": "359e4914d1480e4332ced7cc55c823e11d87d929c2fed52fb9d44e20a10877a6",
+          "special_pending": 0,
+          "template_conflicts": 5,
+          "provider": "APIZN",
+          "model": "gpt-5.6-luna",
+          "calls": 0,
+          "tokens": 0,
+          "reused": true,
+          "execution": "部分通过",
+          "template": "存在偏离",
+          "output_sha256": "ac91243076a0e831100927a08ec94d0b66716ac61a31526eda9e3eee9707d76e",
+          "audit_sha256": "4cbf3223af038683c9d05870377b4586fb0913984f0f3f98a06230852d77a07a",
+          "byte_identical_to_original": false,
+          "history_verified": true,
+          "same_as_input": false,
+          "numbering": [
+            "1.1.2"
+          ]
+        },
+        {
+          "stage": "original",
+          "mode": "auto",
+          "version": 3,
+          "status": "restored",
+          "counts": {
+            "rejected": 112
+          },
+          "risks": {
+            "low": {
+              "rejected": 88
+            },
+            "medium": {
+              "rejected": 20
+            },
+            "high": {
+              "rejected": 4
+            }
+          },
+          "gates": {},
+          "approval_count": 0,
+          "pending": 0,
+          "input_sha256": "359e4914d1480e4332ced7cc55c823e11d87d929c2fed52fb9d44e20a10877a6",
+          "special_pending": 0,
+          "template_conflicts": 5,
+          "provider": "APIZN",
+          "model": "gpt-5.6-luna",
+          "calls": 0,
+          "tokens": 0,
+          "reused": true,
+          "execution": "原件",
+          "template": "未执行",
+          "output_sha256": "359e4914d1480e4332ced7cc55c823e11d87d929c2fed52fb9d44e20a10877a6",
+          "audit_sha256": "f8eb58b5941eefdd897607bb4931591ffa2fd9a878f8e2e0c5b7f74389fdfd16",
+          "byte_identical_to_original": true,
+          "history_verified": true,
+          "same_as_input": true,
+          "numbering": []
+        },
+        {
+          "stage": "restored",
+          "mode": "auto",
+          "version": 4,
+          "status": "restored",
+          "counts": {
+            "applied": 112
+          },
+          "risks": {
+            "low": {
+              "applied": 88
+            },
+            "medium": {
+              "applied": 20
+            },
+            "high": {
+              "applied": 4
+            }
+          },
+          "gates": {
+            "effective": true,
+            "fingerprint": true,
+            "schema": true
+          },
+          "approval_count": 0,
+          "pending": 2,
+          "input_sha256": "359e4914d1480e4332ced7cc55c823e11d87d929c2fed52fb9d44e20a10877a6",
+          "special_pending": 0,
+          "template_conflicts": 5,
+          "provider": "APIZN",
+          "model": "gpt-5.6-luna",
+          "calls": 0,
+          "tokens": 0,
+          "reused": true,
+          "execution": "部分通过",
+          "template": "存在偏离",
+          "output_sha256": "ac91243076a0e831100927a08ec94d0b66716ac61a31526eda9e3eee9707d76e",
+          "audit_sha256": "ea205931c7687874e5c6fb35c733510be898cebe09619b2e10925f3d63ce4949",
+          "byte_identical_to_original": false,
+          "history_verified": true,
+          "same_as_input": false,
+          "numbering": [
+            "1.1.2"
+          ]
+        },
+        {
+          "stage": "assigned",
+          "mode": "auto",
+          "version": 5,
+          "status": "partial",
+          "counts": {
+            "applied": 113
+          },
+          "risks": {
+            "low": {
+              "applied": 94
+            },
+            "medium": {
+              "applied": 16
+            },
+            "high": {
+              "applied": 3
+            }
+          },
+          "gates": {
+            "schema": true,
+            "fingerprint": true,
+            "effective": true
+          },
+          "approval_count": 0,
+          "pending": 1,
+          "input_sha256": "359e4914d1480e4332ced7cc55c823e11d87d929c2fed52fb9d44e20a10877a6",
+          "special_pending": 0,
+          "template_conflicts": 5,
+          "provider": "APIZN",
+          "model": "gpt-5.6-luna",
+          "calls": 0,
+          "tokens": 0,
+          "reused": true,
+          "execution": "部分通过",
+          "template": "存在偏离",
+          "output_sha256": "21d398fabc4388b9b9cbe2fef8dfc0e60abe9b705ead6a48a6b9fd18d225160d",
+          "audit_sha256": "363c1898fb37a0f4d73f8a52964b5a808636fcec2461b761766b0c5a1a14b0a6",
+          "byte_identical_to_original": false,
+          "history_verified": true,
+          "same_as_input": false,
+          "numbering": [
+            "1.1.2",
+            "1.1.4"
+          ]
+        },
+        {
+          "stage": "numbered",
+          "mode": "auto",
+          "version": 6,
+          "status": "completed",
+          "counts": {
+            "applied": 114
+          },
+          "risks": {
+            "low": {
+              "applied": 94
+            },
+            "medium": {
+              "applied": 17
+            },
+            "high": {
+              "applied": 3
+            }
+          },
+          "gates": {
+            "schema": true,
+            "fingerprint": true,
+            "effective": true
+          },
+          "approval_count": 0,
+          "pending": 0,
+          "input_sha256": "359e4914d1480e4332ced7cc55c823e11d87d929c2fed52fb9d44e20a10877a6",
+          "special_pending": 0,
+          "template_conflicts": 5,
+          "provider": "APIZN",
+          "model": "gpt-5.6-luna",
+          "calls": 0,
+          "tokens": 0,
+          "reused": true,
+          "execution": "通过",
+          "template": "存在偏离",
+          "output_sha256": "8109d94620580b5a7b9879b35a8b4df33d7026b046c210b09cf31b470151aacc",
+          "audit_sha256": "a876fff44712353fece5c025edb3cfb07d2ecd6b33cad12ec66d1453af1eaad6",
+          "byte_identical_to_original": false,
+          "history_verified": true,
+          "same_as_input": false,
+          "numbering": [
+            "1.1.2",
+            "1.1.4",
+            "3."
+          ]
+        },
+        {
+          "stage": "recheck",
+          "mode": "auto",
+          "version": 1,
+          "status": "unchanged",
+          "counts": {},
+          "risks": {},
+          "gates": {
+            "schema": true,
+            "fingerprint": true,
+            "effective": true
+          },
+          "approval_count": 0,
+          "pending": 0,
+          "input_sha256": "8109d94620580b5a7b9879b35a8b4df33d7026b046c210b09cf31b470151aacc",
+          "special_pending": 0,
+          "template_conflicts": 5,
+          "provider": "APIZN",
+          "model": "gpt-5.6-luna",
+          "calls": 1,
+          "tokens": 1832,
+          "reused": false,
+          "execution": "通过",
+          "template": "存在偏离",
+          "output_sha256": "8109d94620580b5a7b9879b35a8b4df33d7026b046c210b09cf31b470151aacc",
+          "audit_sha256": "db5f9a16fbb99738116800638b968d4434602bb2e07c87eb600a89f2ae5fdbf4",
+          "byte_identical_to_original": false,
+          "history_verified": true,
+          "same_as_input": true,
+          "numbering": []
+        }
+      ],
+      "final": "numbered",
+      "initial_discussion": {
+        "id": "00000014",
+        "text": "讨论与限制",
+        "role": 2,
+        "model_role": 2,
+        "reason": "局部窗口语义判定"
+      }
+    },
+    "inspect": {
+      "passed": true,
+      "steps": [
+        {
+          "stage": "initial",
+          "mode": "inspect",
+          "version": 1,
+          "status": "inspected",
+          "counts": {
+            "proposed": 112
+          },
+          "risks": {
+            "low": {
+              "proposed": 88
+            },
+            "medium": {
+              "proposed": 20
+            },
+            "high": {
+              "proposed": 4
+            }
+          },
+          "gates": {
+            "schema": true,
+            "fingerprint": true,
+            "effective": true
+          },
+          "approval_count": 0,
+          "pending": 2,
+          "input_sha256": "359e4914d1480e4332ced7cc55c823e11d87d929c2fed52fb9d44e20a10877a6",
+          "special_pending": 0,
+          "template_conflicts": 5,
+          "provider": "APIZN",
+          "model": "gpt-5.6-luna",
+          "calls": 2,
+          "tokens": 1913,
+          "reused": false,
+          "execution": "仅审查，未执行",
+          "template": "仅审查，未执行",
+          "output_sha256": "359e4914d1480e4332ced7cc55c823e11d87d929c2fed52fb9d44e20a10877a6",
+          "audit_sha256": "8e2eedb3c5cbd5318cefa61cc1f7e8cddbaf8aa1e17fac5308dcb6f04cb1a5bd",
+          "byte_identical_to_original": true,
+          "history_verified": true,
+          "same_as_input": true,
+          "numbering": []
+        },
+        {
+          "stage": "switched",
+          "mode": "preapprove",
+          "version": 2,
+          "status": "waiting",
+          "counts": {
+            "pending": 71,
+            "blocked": 41
+          },
+          "risks": {
+            "low": {
+              "pending": 57,
+              "blocked": 31
+            },
+            "medium": {
+              "pending": 11,
+              "blocked": 9
+            },
+            "high": {
+              "pending": 3,
+              "blocked": 1
+            }
+          },
+          "gates": {
+            "schema": true,
+            "fingerprint": true,
+            "effective": true
+          },
+          "approval_count": 71,
+          "pending": 2,
+          "input_sha256": "359e4914d1480e4332ced7cc55c823e11d87d929c2fed52fb9d44e20a10877a6",
+          "special_pending": 0,
+          "template_conflicts": 5,
+          "provider": "APIZN",
+          "model": "gpt-5.6-luna",
+          "calls": 0,
+          "tokens": 0,
+          "reused": true,
+          "execution": "待确认",
+          "template": "存在偏离",
+          "output_sha256": "359e4914d1480e4332ced7cc55c823e11d87d929c2fed52fb9d44e20a10877a6",
+          "audit_sha256": "5c410dbacf15f7908f1ad1c43274758205afa625ad4e57a0458fa2a81c12cd20",
+          "byte_identical_to_original": true,
+          "history_verified": true,
+          "same_as_input": true,
+          "numbering": []
+        },
+        {
+          "stage": "approved",
+          "mode": "preapprove",
+          "version": 3,
+          "status": "partial",
+          "counts": {
+            "applied": 112
+          },
+          "risks": {
+            "low": {
+              "applied": 88
+            },
+            "medium": {
+              "applied": 20
+            },
+            "high": {
+              "applied": 4
+            }
+          },
+          "gates": {
+            "schema": true,
+            "fingerprint": true,
+            "effective": true
+          },
+          "approval_count": 0,
+          "pending": 2,
+          "input_sha256": "359e4914d1480e4332ced7cc55c823e11d87d929c2fed52fb9d44e20a10877a6",
+          "special_pending": 0,
+          "template_conflicts": 5,
+          "provider": "APIZN",
+          "model": "gpt-5.6-luna",
+          "calls": 0,
+          "tokens": 0,
+          "reused": true,
+          "execution": "部分通过",
+          "template": "存在偏离",
+          "output_sha256": "ac91243076a0e831100927a08ec94d0b66716ac61a31526eda9e3eee9707d76e",
+          "audit_sha256": "fc07b4197c20ca3cf1b9eebb22df5cdf50a0a87d3e14aaa608b365d297874b6b",
+          "byte_identical_to_original": false,
+          "history_verified": true,
+          "same_as_input": false,
+          "numbering": [
+            "1.1.2"
+          ]
+        },
+        {
+          "stage": "original",
+          "mode": "inspect",
+          "version": 4,
+          "status": "restored",
+          "counts": {
+            "rejected": 112
+          },
+          "risks": {
+            "low": {
+              "rejected": 88
+            },
+            "medium": {
+              "rejected": 20
+            },
+            "high": {
+              "rejected": 4
+            }
+          },
+          "gates": {},
+          "approval_count": 0,
+          "pending": 0,
+          "input_sha256": "359e4914d1480e4332ced7cc55c823e11d87d929c2fed52fb9d44e20a10877a6",
+          "special_pending": 0,
+          "template_conflicts": 5,
+          "provider": "APIZN",
+          "model": "gpt-5.6-luna",
+          "calls": 0,
+          "tokens": 0,
+          "reused": true,
+          "execution": "原件",
+          "template": "未执行",
+          "output_sha256": "359e4914d1480e4332ced7cc55c823e11d87d929c2fed52fb9d44e20a10877a6",
+          "audit_sha256": "5b2107a52ac9c8fa14e020625d17505671f406923154e3736222ae4abec7e26f",
+          "byte_identical_to_original": true,
+          "history_verified": true,
+          "same_as_input": true,
+          "numbering": []
+        },
+        {
+          "stage": "restored",
+          "mode": "preapprove",
+          "version": 5,
+          "status": "restored",
+          "counts": {
+            "applied": 112
+          },
+          "risks": {
+            "low": {
+              "applied": 88
+            },
+            "medium": {
+              "applied": 20
+            },
+            "high": {
+              "applied": 4
+            }
+          },
+          "gates": {
+            "effective": true,
+            "fingerprint": true,
+            "schema": true
+          },
+          "approval_count": 0,
+          "pending": 2,
+          "input_sha256": "359e4914d1480e4332ced7cc55c823e11d87d929c2fed52fb9d44e20a10877a6",
+          "special_pending": 0,
+          "template_conflicts": 5,
+          "provider": "APIZN",
+          "model": "gpt-5.6-luna",
+          "calls": 0,
+          "tokens": 0,
+          "reused": true,
+          "execution": "部分通过",
+          "template": "存在偏离",
+          "output_sha256": "ac91243076a0e831100927a08ec94d0b66716ac61a31526eda9e3eee9707d76e",
+          "audit_sha256": "ebb3fdb8d1277ed0ffdf8dc97150507da212849c47e8e5db7febb637609549a6",
+          "byte_identical_to_original": false,
+          "history_verified": true,
+          "same_as_input": false,
+          "numbering": [
+            "1.1.2"
+          ]
+        },
+        {
+          "stage": "assigned",
+          "mode": "preapprove",
+          "version": 6,
+          "status": "partial",
+          "counts": {
+            "applied": 112,
+            "pending": 1
+          },
+          "risks": {
+            "low": {
+              "applied": 94
+            },
+            "medium": {
+              "applied": 15,
+              "pending": 1
+            },
+            "high": {
+              "applied": 3
+            }
+          },
+          "gates": {
+            "schema": true,
+            "fingerprint": true,
+            "effective": true
+          },
+          "approval_count": 1,
+          "pending": 1,
+          "input_sha256": "359e4914d1480e4332ced7cc55c823e11d87d929c2fed52fb9d44e20a10877a6",
+          "special_pending": 0,
+          "template_conflicts": 5,
+          "provider": "APIZN",
+          "model": "gpt-5.6-luna",
+          "calls": 0,
+          "tokens": 0,
+          "reused": true,
+          "execution": "部分通过",
+          "template": "存在偏离",
+          "output_sha256": "ac91243076a0e831100927a08ec94d0b66716ac61a31526eda9e3eee9707d76e",
+          "audit_sha256": "5f1d116db00424ab8b1a9cd5db859c7f50d44d8d315aa8d9ef13a8224d1121e9",
+          "byte_identical_to_original": false,
+          "history_verified": true,
+          "same_as_input": false,
+          "numbering": [
+            "1.1.2"
+          ]
+        },
+        {
+          "stage": "numbered",
+          "mode": "preapprove",
+          "version": 7,
+          "status": "partial",
+          "counts": {
+            "applied": 113,
+            "pending": 1
+          },
+          "risks": {
+            "low": {
+              "applied": 94
+            },
+            "medium": {
+              "applied": 16,
+              "pending": 1
+            },
+            "high": {
+              "applied": 3
+            }
+          },
+          "gates": {
+            "schema": true,
+            "fingerprint": true,
+            "effective": true
+          },
+          "approval_count": 1,
+          "pending": 0,
+          "input_sha256": "359e4914d1480e4332ced7cc55c823e11d87d929c2fed52fb9d44e20a10877a6",
+          "special_pending": 0,
+          "template_conflicts": 5,
+          "provider": "APIZN",
+          "model": "gpt-5.6-luna",
+          "calls": 0,
+          "tokens": 0,
+          "reused": true,
+          "execution": "部分通过",
+          "template": "存在偏离",
+          "output_sha256": "21d398fabc4388b9b9cbe2fef8dfc0e60abe9b705ead6a48a6b9fd18d225160d",
+          "audit_sha256": "e62c3698459793ceee969f9002d7646d7fffc76eb5d87efc03cf47efd8f2c3f2",
+          "byte_identical_to_original": false,
+          "history_verified": true,
+          "same_as_input": false,
+          "numbering": [
+            "1.1.2",
+            "1.1.4"
+          ]
+        },
+        {
+          "stage": "confirmed",
+          "mode": "preapprove",
+          "version": 8,
+          "status": "completed",
+          "counts": {
+            "applied": 114
+          },
+          "risks": {
+            "low": {
+              "applied": 94
+            },
+            "medium": {
+              "applied": 17
+            },
+            "high": {
+              "applied": 3
+            }
+          },
+          "gates": {
+            "schema": true,
+            "fingerprint": true,
+            "effective": true
+          },
+          "approval_count": 0,
+          "pending": 0,
+          "input_sha256": "359e4914d1480e4332ced7cc55c823e11d87d929c2fed52fb9d44e20a10877a6",
+          "special_pending": 0,
+          "template_conflicts": 5,
+          "provider": "APIZN",
+          "model": "gpt-5.6-luna",
+          "calls": 0,
+          "tokens": 0,
+          "reused": true,
+          "execution": "通过",
+          "template": "存在偏离",
+          "output_sha256": "8109d94620580b5a7b9879b35a8b4df33d7026b046c210b09cf31b470151aacc",
+          "audit_sha256": "6446722d6a742b76c92ac3a802400afb98e4f58bf4970d41ba27d3b4de05192a",
+          "byte_identical_to_original": false,
+          "history_verified": true,
+          "same_as_input": false,
+          "numbering": [
+            "1.1.2",
+            "1.1.4",
+            "3."
+          ]
+        },
+        {
+          "stage": "recheck",
+          "mode": "preapprove",
+          "version": 1,
+          "status": "unchanged",
+          "counts": {},
+          "risks": {},
+          "gates": {
+            "schema": true,
+            "fingerprint": true,
+            "effective": true
+          },
+          "approval_count": 0,
+          "pending": 0,
+          "input_sha256": "8109d94620580b5a7b9879b35a8b4df33d7026b046c210b09cf31b470151aacc",
+          "special_pending": 0,
+          "template_conflicts": 5,
+          "provider": "APIZN",
+          "model": "gpt-5.6-luna",
+          "calls": 1,
+          "tokens": 1558,
+          "reused": false,
+          "execution": "通过",
+          "template": "存在偏离",
+          "output_sha256": "8109d94620580b5a7b9879b35a8b4df33d7026b046c210b09cf31b470151aacc",
+          "audit_sha256": "7bf5fbe0a1adc4d8fd6c4cfee0bcc4cc5310e6ac016be73c7a7ddcd1e15de7c3",
+          "byte_identical_to_original": false,
+          "history_verified": true,
+          "same_as_input": true,
+          "numbering": []
+        }
+      ],
+      "final": "confirmed",
+      "initial_discussion": {
+        "id": "00000014",
+        "text": "讨论与限制",
+        "role": 2,
+        "model_role": 2,
+        "reason": "局部窗口语义判定"
+      }
+    }
+  },
+  "completed_at": "2026-12-29T23:16:32.445Z",
+  "totals": {
+    "calls": 12,
+    "tokens": 15320
+  }
+}

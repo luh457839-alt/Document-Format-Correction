@@ -3,8 +3,10 @@
 新项目位于 [course_review](course_review/README.md)。启动后浏览器访问 http://127.0.0.1:8765 。参见 [独立测试集人工复核](course_review/notes/人工复核.md)、[开发实录](course_review/notes/开发实录.md) 与 [实验数据](course_review/experiments/)。
 
 ~~~powershell
-.\.venv\Scripts\python.exe -m course_review --apizn-key-file "$env:USERPROFILE\Desktop\key.txt"
+.\.venv\Scripts\python.exe -m course_review
 ~~~
+
+工作台启动时载入本机保存的模型配置。首次配置和切换站点见[模型接入](course_review/README.md#模型接入)。
 
 ## 已归档版本 · 文档格式修正 Agent V0.4.0
 

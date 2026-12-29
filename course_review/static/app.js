@@ -3,6 +3,7 @@ import {byId, add, issueLabels, kindLabels, roleName, ruleValue, targetName,
 import {showOperations, editAttributes} from './audit.js';
 import {setupHistory, showFailures} from './history.js';
 import {initExternal} from './external.js';
+import {initModelSettings} from './settings.js';
 import {format} from './paper.js';
 import {initReader, showComparison, showTarget, setDirty, setViewerBusy, setFindings, snapshot, scopeIds, scopeText} from './compare.js';
 
@@ -36,6 +37,7 @@ let editing=false;
 let deciding=false;
 let section='setup';
 let external;
+let settings;
 const sidebar=byId('sidebar');
 const sessions=[...document.querySelectorAll('[data-session]')];
 function session(name) {
@@ -75,7 +77,7 @@ function lock(flags) {
   byId('local').inert=busy;
   byId('local').querySelectorAll('.opActions').forEach(item=>item.inert=locked);
   for (const id of ['history','newReview','demo','file','externalOpen']) byId(id).disabled=locked || deciding;
-  for (const id of ['template','removeTemplate','onlyTemplate','reset','rules']) byId(id).disabled=deciding;
+  for (const id of ['template','removeTemplate','onlyTemplate','reset','rules','openSettings']) byId(id).disabled=deciding;
   model.disabled=deciding || !configured && !model.checked;
   byId('exportMenu').hidden=!rendered || editing || deciding || busy;
   byId('externalEdit').disabled=!repaired;
@@ -156,6 +158,7 @@ async function inspect(useModel) {
   data.append('instruction',instruction);
   data.append('scope',JSON.stringify({type,ids}));
   data.append('use_model',useModel);
+  if (useModel) settings.append(data);
   data.append('digest',input.digest);
   if (template) data.append('template',template);
   if (input.version) data.append('version_id',input.version);
@@ -212,6 +215,9 @@ byId('newReview').onclick=()=>{
   external?.reset();
   resetDocument();
   selected=null;
+  mode.value=settings.defaults.mode;
+  model.checked=settings.defaults.enabled;
+  describeMode();
   clearResult();
   byId('name').textContent='点击上传或拖入报告';
   rules.value=defaults;
@@ -861,6 +867,7 @@ form.onsubmit = async event => {
   data.append('instruction', rules.value);
   data.append('mode', mode.value);
   data.append('use_model', model.checked);
+  if (model.checked && (!current || reanalyze)) settings.append(data);
   if (template) data.append('template', template);
   if (reanalyze) {
     if (current.mode==='manual') data.append('parent_id',current.version_id);
@@ -917,7 +924,6 @@ async function initialize() {
   }
   const config = await request('/api/config');
   showComparison();
-  mode.value = 'hybrid';
   configured = config.configured;
   defaults = config.instruction;
   rules.value = defaults;
@@ -926,10 +932,21 @@ async function initialize() {
     rules.value = defaults;
     resetAnalysis();
   };
+  settings = initModelSettings(config, (values, modelChanged) => {
+    if (!rendered) mode.value = values.mode;
+    if (modelChanged || !rendered) {
+      model.checked = values.enabled;
+      resetAnalysis();
+    }
+    describeMode();
+    updateSelection();
+    updateScope();
+  });
+  mode.value = settings.defaults.mode;
   model.disabled = !configured;
-  model.checked = configured && config.prefer_online;
+  model.checked = settings.defaults.enabled;
   model.dataset.provider = config.provider;
-  byId('provider').textContent = configured ? [config.provider, config.model].filter(Boolean).join(' · ') : '尚未配置模型';
+  updateSelection();
   describeMode();
   model.onchange = () => {
     describeMode();
