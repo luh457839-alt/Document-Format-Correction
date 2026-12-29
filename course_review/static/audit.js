@@ -1,7 +1,7 @@
 import {byId, add, button, issueLabels, roleName, ruleValue, targetName} from './ui.js';
 
 const statuses = {
-  pending: '待审批', applied: '已应用', rejected: '已拒绝', blocked: '受限', unchanged: '无改动', proposed: '建议', failed: '未通过'
+  pending: '待审批', applied: '已应用', rejected: '已拒绝', blocked: '受限', unchanged: '无改动', proposed: '建议', failed: '未通过', superseded:'已被后续调整替代'
 };
 const risks = {low: '低风险', medium: '中风险', high: '高风险'};
 const labels = {approve: '批准', reject: '拒绝', auto: '依模式处理'};
@@ -71,7 +71,7 @@ function filterOptions(id, items, title, labels) {
   for (const key of items) select.add(new Option(labels[key] || key, key));
 }
 
-export function showOperations(audit, decisions, changed, editRow) {
+export function showOperations(audit, decisions, changed, editRow, locate) {
   const ops = audit.operations || [];
   byId('auditPanel').hidden = !ops.length;
   byId('operations').replaceChildren();
@@ -124,7 +124,8 @@ export function showOperations(audit, decisions, changed, editRow) {
       const header = add(group, 'div', '');
       header.className = 'groupHead';
       const object = target.startsWith('@');
-      add(header, 'b', object ? targetName(target.slice(1)) : '段落 ' + target);
+      const link = button(header, object ? targetName(target.slice(1)) : '定位段落 ' + target, 'locate', () => locate(target));
+      link.title = '在文档中查看';
       if (editable) {
         if (!object) button(header, '调整段落', 'edit', () => editRow(target));
         const all = groups.get(target).filter(op => op.status !== 'unchanged');

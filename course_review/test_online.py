@@ -72,6 +72,16 @@ def test_402_blocks_download_and_hides_error_body(official, monkeypatch):
     assert data['audit']['calls'] == 1 and data['audit']['tokens'] is None
 
 
+def test_403_sanitizes_balance_error_for_scoped_review(official, monkeypatch):
+    use_transport(monkeypatch, lambda req: httpx.Response(403, json={
+        'error': {'message': 'check balance private message', 'type': 'forbidden'}}))
+    result = official.post('/api/inspect', files={'file': ('report.docx', official.get('/api/demo').content)},
+                           data={'instruction': '检查正文小四', 'use_model': True}).json()
+    assert not result['ok'] and result['tokens'] is None
+    assert '403' in result['summary'] and '余额' in result['summary']
+    assert 'private message' not in json.dumps(result)
+
+
 def test_online_benchmark_stops_on_provider_failure(official, monkeypatch, tmp_path):
     from .benchmark import evaluate, _write_pair
     use_transport(monkeypatch, lambda req: httpx.Response(402, json={'error': {'message': 'payment'}}))

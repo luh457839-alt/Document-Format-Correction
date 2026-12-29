@@ -1,0 +1,110 @@
+#formatBar, #formatMenu {
+  --fmt-blue: #335dd4;
+  --fmt-text: #26354f;
+  --fmt-edge: #d8dfeb;
+  --fmt-wash: #edf2ff;
+  background: white;
+  color: var(--fmt-text);
+  font-size: 13px;
+  user-select: none;
+}
+#formatBar {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  padding: 6px 16px;
+  border-bottom: 1px solid var(--fmt-edge);
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #c9d4e7 transparent;
+}
+#formatBar > * { flex-shrink: 0; }
+#formatBar button, #formatMenu button {
+  border-radius: 5px;
+  min-width: 29px;
+  height: 29px;
+  padding: 0 6px;
+  color: var(--fmt-text);
+  transition: background-color .12s;
+}
+#formatBar button:enabled:hover, #formatMenu button:hover { background: #f1f4fa; }
+#formatBar button[aria-pressed=true], #formatMenu button[aria-pressed=true] { color: var(--fmt-blue); background: var(--fmt-wash); }
+#formatBar button:disabled, #formatBar select:disabled, #formatBar input:disabled { opacity: .5; cursor: default; }
+#formatBar input, #formatBar select, #formatMenu input {
+  background: white;
+  border: 1px solid var(--fmt-edge);
+  border-radius: 5px;
+  font-size: 13px;
+  padding: 3px 5px;
+  height: 29px;
+  width: 76px;
+  color: var(--fmt-text);
+}
+#formatBar input:invalid, #formatMenu input:invalid { border-color: #b84130; }
+#formatBar [data-command=undo], #formatBar [data-command=redo] { font-size: 20px; }
+#formatBar [data-field=font] { width: 109px; }
+#formatBar [data-field=size] { width: 62px; }
+#formatBar .fmtGroup, #formatMenu .fmtGroup { display: flex; gap: 2px; align-items: center; }
+#formatBar .fmtGroup { border-left: 1px solid var(--fmt-edge); padding-left: 4px; }
+#formatBar .fmtGroup button { font: 16px/1.1 Arial, sans-serif; }
+#formatBar .fmtGroup [data-field=bold], #formatMenu [data-field=bold] { font-weight: 750; }
+#formatBar .fmtGroup [data-field=italic], #formatMenu [data-field=italic] { font-family: Georgia, serif; font-style: italic; }
+#formatBar .fmtGroup [data-field=underline], #formatMenu [data-field=underline] { text-decoration: underline; text-underline-offset: 2px; }
+#formatBar [data-align] i, #formatMenu [data-align] i {
+  display: block;
+  width: 15px;
+  height: 1.5px;
+  margin-block: 2.5px;
+  background: currentColor;
+  border-radius: 1px;
+}
+:is(#formatBar,#formatMenu) [data-align]:not([data-align=both]) i:nth-child(even) { width: 10px; }
+:is(#formatBar,#formatMenu) [data-align=center] i { margin-inline: auto; }
+:is(#formatBar,#formatMenu) [data-align=right] i { margin-left: auto; }
+#formatBar .fmtStatus { margin-left: 6px; white-space: nowrap; color: #586983; font-size: 12px; }
+#formatMenu {
+  position: fixed;
+  z-index: 1100;
+  width: min(245px, calc(100vw - 16px));
+  max-height: calc(100dvh - 16px);
+  overflow-y: auto;
+  padding: 6px;
+  border: 1px solid var(--fmt-edge);
+  border-radius: 10px;
+  box-shadow: 0 8px 32px #142e5d25, 0 2px 6px #142e5d0f;
+}
+#formatMenu strong { padding: 6px 9px; display: block; font-size: 12px; color: #586983; }
+#formatMenu > button { text-align: left; width: 100%; padding-inline: 10px; height: 32px; }
+#formatMenu .fmtGroup { margin: 3px 0; }
+#formatMenu .fmtGroup button { flex: 1; }
+#formatMenu label { display: flex; align-items: center; justify-content: space-between; padding: 3px 8px; }
+#formatMenu [data-command=review] { margin-top: 6px; border-top: 1px solid var(--fmt-edge); color: var(--fmt-blue); }
+#canvas .paperText [data-fragment] { cursor: text; user-select: text; }
+#formatCaret {
+  position: absolute;
+  z-index: 2;
+  width: 1.5px;
+  background: #335dd4;
+  pointer-events: none;
+  animation: fmt-blink 1.15s step-end infinite;
+}
+@keyframes fmt-blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { #formatCaret { animation: none; } }
+@media (max-width: 740px) {
+  #formatBar { padding-inline: 8px; }
+  #formatBar [data-field=font] { width: 89px; }
+}
+@media (max-width: 620px) {
+  #formatBar { flex-wrap: wrap; gap: 2px 0; justify-content: space-between; }
+  #formatBar button { min-width: 24px; padding-inline: 4px; }
+  #formatBar .fmtGroup { padding: 0; border: none; gap: 1px; }
+  #formatBar select, #formatBar input { padding-inline: 2px; font-size: 12px; }
+  #formatBar [data-field=role], #formatBar [data-field=font] { width: 56px; }
+  #formatBar [data-field=size] { width: 43px; }
+  #formatBar [data-field=size]::-webkit-inner-spin-button,
+  #formatBar [data-field=size]::-webkit-calendar-picker-indicator { display: none; }
+  #formatBar .fmtStatus { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}

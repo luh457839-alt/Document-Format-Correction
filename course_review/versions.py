@@ -206,7 +206,8 @@ def _retry(db, request_id, parent_id, original, template, instruction, use_model
     stored = _load(db, previous['version_id'])
     saved = stored['audit']
     expected_parent = parent_id if parent_id is not None else saved['original_version_id']
-    choices = ('mode', 'model', 'provider', 'decisions', 'overrides', 'numbers', 'edits', 'output_sha256')
+    choices = ('mode', 'model', 'provider', 'decisions', 'overrides', 'numbers', 'edits', 'output_sha256',
+               'manual_base_sha256', 'source_version_id', 'request_digest')
     if (saved['parent_id'] != expected_parent or stored['original'] != original or stored['template'] != template
             or stored['instruction'] != instruction or stored['use_model'] != use_model
             or (parent_id is None and stored['filename'] != _clean(filename))
@@ -233,6 +234,14 @@ def save(original: bytes, template: bytes | None, instruction: str, use_model: b
                   'original_version_id', 'version_id', 'created_at'):
         audit.pop(field, None)
     with _database(write=True) as db:
+        if audit.get('mode') == 'manual':
+            base = _load(db, parent_id)['output'] if parent_id else original
+            if audit.get('manual_base_sha256') != _hash(base) or audit.get('resume_id'):
+                raise ValueError('手动稿与保存的基础版本不一致')
+        if audit.get('source_version_id'):
+            source = _load(db, audit['source_version_id'])
+            if source['output'] != original or source['audit'].get('mode') != 'manual':
+                raise ValueError('重新审查的输入与源手动稿不一致')
         request_id = None
         if review_request_id:
             request_id = _digest('request', review_request_id)
@@ -288,19 +297,25 @@ def restore(version_id: str, parent_id: str) -> dict:
         if document_id != audit['document_id']:
             raise ValueError('不能跨文档恢复')
         # Checkpoints are bound to the immutable upload and settings, not the output bytes.
-        if audit['version'] == 0:
+        manual = audit.get('mode') == 'manual'
+        if manual:
+            resume_id = None
+        elif audit['version'] == 0:
             resume_id = parent.get('resume_id') or audit.get('resume_id')
         else:
             resume_id = audit.get('resume_id') or parent.get('resume_id')
-        if not resume_id:
+        if not resume_id and not manual:
             for row in db.execute('SELECT * FROM versions WHERE document_id=? ORDER BY version DESC',
                                   (document_id,)):
-                resume_id = _read(row).get('resume_id')
+                earlier = _read(row)
+                if earlier.get('mode') == 'manual':
+                    continue
+                resume_id = earlier.get('resume_id')
                 if resume_id:
                     break
         restored = dict(audit, restored_from=version_id, restored_version=audit['version'],
                         status='restored', calls=0, tokens=0, elapsed_ms=0, attempts=0,
-                        history=[], reused=True, resume_id=resume_id)
+                        history=[], reused=bool(resume_id), resume_id=resume_id)
         return _insert(db, document_id, parent['original_version_id'], parent_id, restored,
                        target['output'], _digest('restore', parent_id, version_id))
 

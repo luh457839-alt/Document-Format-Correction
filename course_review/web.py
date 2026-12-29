@@ -2,8 +2,10 @@ import base64
 import json
 import os
 import re
+from contextlib import contextmanager
 from hashlib import sha256
 from pathlib import Path
+from threading import Lock
 
 from fastapi import Body, FastAPI, Form, HTTPException, Response, UploadFile
 from fastapi.responses import FileResponse
@@ -12,11 +14,36 @@ from fastapi.staticfiles import StaticFiles
 from .workflow import DEFAULT_INSTRUCTION, review
 from .operations import MODES
 from . import versions
+from .visual import router as visual_router
 
 STATIC = Path(__file__).with_name('static')
 MAX_SIZE = 20 * 1024**2
 app = FastAPI(title='课程设计报告格式审查与修复系统')
+app.include_router(visual_router)
 app.mount('/static', StaticFiles(directory=STATIC))
+
+_running = set()
+_guard = Lock()
+
+
+@contextmanager
+def exclusive(data, stored=None, request_id=None):
+    """Serialize conflicting work within this local server; allow unrelated uploads."""
+    keys = {sha256(data).hexdigest()}
+    if request_id:
+        keys.add(('request', request_id))
+    if stored:
+        audit = stored['audit']
+        keys.update([audit['document_id'],audit['output_sha256'],audit['input_sha256']])
+    with _guard:
+        if _running.intersection(keys):
+            raise HTTPException(409, '此文档正在审查或保存，请等待本次操作完成。')
+        _running.update(keys)
+    try:
+        yield
+    finally:
+        with _guard:
+            _running.difference_update(keys)
 
 
 @app.get('/')
@@ -80,6 +107,16 @@ def _encode(data):
     return base64.b64encode(data).decode('ascii') if data else None
 
 
+def _cached(request_id, digest):
+    if request_id:
+        cached = _version_call(versions.find_request, request_id)
+        if cached:
+            if cached['audit'].get('request_digest') != digest:
+                raise HTTPException(409, '此请求已处理，输入已改变，请重新提交。')
+            return {'audit': cached['audit'], 'docx': _encode(cached['output'])}
+    return None
+
+
 @app.get('/api/versions')
 def history(document_id: str | None = None):
     return {'versions': _version_call(versions.history, document_id)}
@@ -103,8 +140,84 @@ def version(version_id: str):
 
 @app.post('/api/versions/{version_id}/restore')
 def restore(version_id: str, parent_id: str = Body(embed=True)):
-    restored = _version_call(versions.restore, version_id, parent_id)
-    return version(restored['version_id'])
+    parent = _version_call(versions.load, parent_id)
+    with exclusive(parent['output'], parent):
+        restored = _version_call(versions.restore, version_id, parent_id)
+        return version(restored['version_id'])
+
+
+def _snapshot(file, version_id, digest):
+    if bool(file) == bool(version_id):
+        raise HTTPException(422, '请指定一份上传文件或已保存版本。')
+    stored = _version_call(versions.load, version_id) if version_id else None
+    data = stored['output'] if stored else read_docx(file, '报告')
+    if digest and digest != sha256(data).hexdigest():
+        raise HTTPException(409, '文档摘要已变化，请重新载入后继续。')
+    return data, stored
+
+
+@app.post('/api/inspect')
+def inspect_report(instruction: str = Form(), scope: str = Form('{}'), use_model: bool = Form(False),
+                   file: UploadFile | None = None, version_id: str | None = Form(None),
+                   template: UploadFile | None = None, digest: str = Form('')):
+    data, stored = _snapshot(file, version_id, digest)
+    with exclusive(data, stored):
+        from .inspection import inspect_document
+        from .package import check_package
+        request_scope = parse_choices(scope) or {'type':'all'}
+        raw_template = read_docx(template, '模板') if template else None
+        if not instruction.strip():
+            raise HTTPException(422, '请填写审查要求。')
+        try:
+            check_package(data, validate=False)
+            result = inspect_document(data, instruction.strip(), raw_template, use_model, request_scope)
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)[:400]) from None
+        return dict(result, input_sha256=sha256(data).hexdigest(), version_id=version_id)
+
+
+@app.post('/api/manual')
+def manual(changes: str = Form(), digest: str = Form(), file: UploadFile | None = None,
+           parent_id: str | None = Form(None), request_id: str | None = Form(None)):
+    data, stored = _snapshot(file, parent_id, digest)
+    if digest != sha256(data).hexdigest():
+        raise HTTPException(409, '请重新载入保存版本并核对文档摘要。')
+    with exclusive(data, stored, request_id):
+        try:
+            edits = json.loads(changes)
+        except (ValueError, RecursionError):
+            raise HTTPException(422, '无法读取手动格式调整。') from None
+        if not isinstance(edits, list) or not edits or not all(isinstance(item, dict) for item in edits):
+            raise HTTPException(422, '请先选择要修改的属性。')
+        filename = stored['filename'] if stored else Path(file.filename).name
+        try:
+            identity = json.dumps(['manual', parent_id, digest, filename, edits], sort_keys=True, allow_nan=False)
+        except (ValueError, RecursionError):
+            raise HTTPException(422, '修改参数无法保存，请检查格式值。') from None
+        request_digest = sha256(identity.encode()).hexdigest()
+        if cached := _cached(request_id, request_digest):
+            return cached
+        from .manual import apply_manual
+        try:
+            audit, output = apply_manual(data, edits)
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)[:400]) from None
+        if not output or not audit['ok']:
+            _version_call(versions.record_failure, parent_id, audit)
+            raise HTTPException(422, '；'.join(audit.get('errors', [])) or '手动修改校验失败。')
+        if audit.get('input_sha256') != digest:
+            raise HTTPException(409, '手动修改所用的输入快照与提交摘要不一致。')
+        source = stored['original'] if stored else data
+        template = stored['template'] if stored else None
+        audit.update(mode='manual', model_mode='手动', manual_base_sha256=digest,
+                     request_digest=request_digest,
+                     input_sha256=sha256(source).hexdigest(), resume_id=None,
+                     template_sha256=sha256(template).hexdigest() if template else None,
+                     execution_compliance='已核验手动修改',template_compliance='需重新审查' if template else '未提供模板')
+        audit = _version_call(versions.save, source, template, stored['instruction'] if stored else DEFAULT_INSTRUCTION,
+                              stored['use_model'] if stored else False, filename, audit, output, parent_id,
+                              review_request_id=request_id)
+        return {'audit':audit,'docx':_encode(output)}
 
 
 @app.post('/api/review')
@@ -120,29 +233,41 @@ def run_review(file: UploadFile | None = None, instruction: str | None = Form(No
         raise HTTPException(422, '请选择支持的审批模式')
     if not stored and file is None:
         raise HTTPException(422, '请上传报告原件')
-    data = read_docx(file, '报告') if file else stored['original']
+    from_manual = previous.get('mode') == 'manual'
+    if from_manual and resume_id:
+        raise HTTPException(409, '手动稿需要重新审查，请清除旧复核标识。')
+    data = read_docx(file, '报告') if file else stored['output' if from_manual else 'original']
     filename = stored['filename'] if stored else Path(file.filename).name
     raw_template = read_docx(template, '模板') if template else None
     if stored:
-        if template is None:
+        # Re-uploading the saved manual output expresses a fresh UI choice of
+        # template, including an empty one. A parent-only call inherits defaults.
+        if template is None and not (from_manual and file is not None):
             raw_template = stored['template']
         if instruction is None:
             instruction = stored['instruction']
         if use_model is None:
             use_model = stored['use_model']
-        if (data, raw_template, instruction.strip(), use_model) != (
-                stored['original'], stored['template'], stored['instruction'], stored['use_model']):
-            raise HTTPException(409, '原件或规范已改变，请作为新的任务审查')
-        saved_resume = previous.get('resume_id')
-        if not saved_resume or (resume_id and resume_id != saved_resume):
-            raise HTTPException(409, '复核标识与父版本不匹配')
-        resume_id = saved_resume
-        mode = mode or previous['mode']
+        if from_manual:
+            if data != stored['output']:
+                raise HTTPException(409, '上传的文件与当前手动稿不一致，请重新载入。')
+            # A manual output is a new immutable input. Its earlier graph decisions
+            # and any checkpoint attached to an older restore do not apply to it.
+            previous = {}
+        else:
+            if (data, raw_template, instruction.strip(), use_model) != (
+                    stored['original'], stored['template'], stored['instruction'], stored['use_model']):
+                raise HTTPException(409, '原件或规范已改变，请作为新的任务审查')
+            saved_resume = previous.get('resume_id')
+            if not saved_resume or (resume_id and resume_id != saved_resume):
+                raise HTTPException(409, '复核标识与父版本不匹配')
+            resume_id = saved_resume
+            mode = mode or previous['mode']
     instruction = (instruction or '').strip()
     use_model = bool(use_model)
     if not instruction and raw_template is None:
         raise HTTPException(422, '请上传 Word 模板或填写格式规范。')
-    if use_model and not stored and not config()['configured']:
+    if use_model and (not stored or from_manual) and not config()['configured']:
         raise HTTPException(422, '请先配置 COURSE_MODEL 或使用离线模式。')
 
     def selections(raw, name):
@@ -158,7 +283,7 @@ def run_review(file: UploadFile | None = None, instruction: str | None = Form(No
         if not isinstance(value, str) or (value and not re.fullmatch(r'[1-9][0-9]{0,2}(?:[.][1-9][0-9]{0,2}){0,2}', value)):
             raise HTTPException(422, '请填写一至三级数字编号，例如 1.1.2，或选择保留原编号。')
     options = {'overrides': choices} if choices else {}
-    if stored and use_model:
+    if previous and use_model:
         options['saved_model'] = (previous['provider'], previous['model'])
     if raw_template is not None:
         options['template'] = raw_template
@@ -172,23 +297,22 @@ def run_review(file: UploadFile | None = None, instruction: str | None = Form(No
         options['resume_id'] = resume_id.strip()
     if numbering:
         options['numbers'] = numbering
-    if request_id:
+    with exclusive(data, stored, request_id):
         # Bind a retry to the submitted inputs, never to elapsed time or model output.
         params = [parent_id, filename, sha256(data).hexdigest(), instruction, use_model,
                   sha256(raw_template).hexdigest() if raw_template is not None else None,
                   mode or 'hybrid', resume_id, choices, numbering, approvals, attributes]
         digest = sha256(json.dumps(params, sort_keys=True).encode()).hexdigest()
-        cached = _version_call(versions.find_request, request_id)
-        if cached:
-            if cached['audit'].get('request_digest') != digest:
-                raise HTTPException(409, '此请求已处理，输入已改变，请重新提交。')
-            return {'audit': cached['audit'], 'docx': _encode(cached['output'])}
-    audit, output = review(data, instruction, use_model=use_model, interactive=True, **options)
-    if request_id:
-        audit['request_digest'] = digest
-    if not audit['ok'] or not output:
-        _version_call(versions.record_failure, parent_id, audit)
-        return {'audit': audit, 'docx': None}
-    audit = _version_call(versions.save, data, raw_template, instruction, use_model, filename,
-                          audit, output, parent_id, review_request_id=request_id)
-    return {'audit': audit, 'docx': _encode(output)}
+        if cached := _cached(request_id, digest):
+            return cached
+        audit, output = review(data, instruction, use_model=use_model, interactive=True, **options)
+        if request_id:
+            audit['request_digest'] = digest
+        if from_manual:
+            audit['source_version_id'] = parent_id
+        if not audit['ok'] or not output:
+            _version_call(versions.record_failure, parent_id, audit)
+            return {'audit': audit, 'docx': None}
+        audit = _version_call(versions.save, data, raw_template, instruction, use_model, filename,
+                              audit, output, None if from_manual else parent_id, review_request_id=request_id)
+        return {'audit': audit, 'docx': _encode(output)}

@@ -2,6 +2,9 @@ import {byId, add, issueLabels, kindLabels, roleName, ruleValue, targetName,
   statusLabels, policies, documentFile, request} from './ui.js';
 import {showOperations, editAttributes} from './audit.js';
 import {setupHistory, showFailures} from './history.js';
+import {initExternal} from './external.js';
+import {format} from './paper.js';
+import {initReader, showComparison, showTarget, setDirty, setViewerBusy, setFindings, snapshot, scopeIds, scopeText} from './compare.js';
 
 const form = document.querySelector('form');
 const controls = form.querySelector('fieldset');
@@ -13,6 +16,7 @@ const readOnly = Boolean(auditId);
 const decisions = new Map();
 const edits = new Map();
 let current;
+let freshReview=false;
 let rendered;
 let baseline;
 let retryId;
@@ -27,14 +31,203 @@ const choices = new Map();
 const numbers = new Map();
 const fixedNumbers = new Set();
 
-function setBusy(busy) {
-  controls.disabled = busy;
-  byId('history').disabled = busy;
-  byId('result').inert = busy;
+let busy=false;
+let editing=false;
+let deciding=false;
+let section='setup';
+let external;
+const sidebar=byId('sidebar');
+const sessions=[...document.querySelectorAll('[data-session]')];
+function session(name) {
+  if (readOnly && name!=='local') name='result';
+  if (name!=='local') section=name;
+  sidebar.hidden=false;
+  sidebar.scrollTop=0;
+  form.hidden=name!=='setup';
+  byId('workspace').hidden=name!=='result';
+  byId('ask').hidden=name!=='ask';
+  byId('local').hidden=name!=='local';
+  for (const item of sessions) {
+    item.hidden=item.dataset.session==='result'?!rendered:readOnly;
+    item.setAttribute('aria-pressed',item.dataset.session===name);
+  }
+  byId('newReview').hidden=readOnly || !selected;
+  byId('setupTitle').textContent=rendered?'审查设置':'报告设置';
+  byId('showSetup').textContent=readOnly?'审查结果':'审查设置';
+  if (name==='ask') updateScope();
+}
+function workspace(open) {
+  session(open?'result':'setup');
+}
+for (const btn of sessions) btn.onclick=()=>session(btn.dataset.session);
+byId('closeSidebar').onclick=()=>{sidebar.hidden=true;};
+byId('exportMenu').onclick=()=>{byId('downloads').hidden=!byId('downloads').hidden;};
+for (const btn of document.querySelectorAll('[data-download]')) btn.onclick=()=>byId(btn.dataset.download).click();
+document.addEventListener('click',event=>{
+  if (!event.target.closest('#exportMenu')) byId('downloads').hidden=true;
+});
+function lock(flags) {
+  editing=flags.draft;
+  deciding=flags.dirty;
+  const locked=busy || editing;
+  controls.disabled=locked;
+  byId('result').inert=locked;
+  byId('local').inert=busy;
+  byId('local').querySelectorAll('.opActions').forEach(item=>item.inert=locked);
+  for (const id of ['history','newReview','demo','file','externalOpen']) byId(id).disabled=locked || deciding;
+  for (const id of ['template','removeTemplate','onlyTemplate','reset','rules']) byId(id).disabled=deciding;
+  model.disabled=deciding || !configured && !model.checked;
+  byId('exportMenu').hidden=!rendered || editing || deciding || busy;
+  byId('externalEdit').disabled=!repaired;
+  byId('downloads').hidden=true;
+  for (const btn of document.querySelectorAll('[data-download]')) btn.hidden=byId(btn.dataset.download).hidden;
+  byId('inspect').disabled=!flags.ready || locked || deciding;
+  byId('inspect').textContent=editing?'请先保存或放弃草稿':deciding?'请先提交或放弃审批选择':flags.ready?'开始专项审查':'请先在审查设置中载入文档';
+  byId('run').disabled=!selected || (!template && !rules.value.trim()) || editing;
+}
+function setBusy(value) {
+  busy=value;
+  setViewerBusy(value);
+}
+function canDecide() {
+  return !!rendered?.ok && !freshReview && !readOnly && rendered.mode!=='manual' && mode.value!=='inspect';
+}
+function decide(ops, choice) {
+  if (!canDecide() || busy || editing) return;
+  for (const op of ops) decisions.set(op.id,choice);
+  showReview(rendered);
+  changed();
+  workspace(true);
+  tab('audit');
+  if (ops.length===1) selectTarget(ops[0].target,true);
+  else if (ops.length) byId('field').value=ops[0].field;
+  byId('field').dispatchEvent(new Event('input'));
+}
+function updateScope() {
+  const type=byId('scope').value;
+  const [id]=scopeIds(type);
+  const needSelection=['selection','chapter'].includes(type);
+  byId('scopeHint').textContent=id?scopeText(id):needSelection?'请在当前稿中点击'+(type==='chapter'?'章节标题。':'段落或对象。'):'';
+  byId('askProvider').textContent=model.checked?byId('provider').textContent+' · 仅发送指令与必要的格式及结构证据':'本机规则审查';
+}
+function drawFindings(result,useModel) {
+  const list=byId('findings');
+  list.replaceChildren();
+  if (!useModel && model.checked) add(list,'small','本次使用本机规则');
+  add(list,'h2',result.summary || '审查完成');
+  if (result.checked?.length) add(list,'small',result.checked.join(' · '));
+  if (result.calls) add(list,'small',[result.provider,result.model,result.tokens==null?'':result.tokens+' tokens'].filter(Boolean).join(' · '));
+  if (!result.ok && result.calls && useModel) {
+    const retry=add(list,'button','本次改用本机规则审查');
+    retry.id='inspectOffline';
+    retry.onclick=()=>inspect(false);
+  }
+  for (const line of new Set([...(result.unsupported||[]),...(result.warnings||[]),...(result.errors||[])])) {
+    if (line!==result.summary) add(list,'p',line).className='notice';
+  }
+  for (const item of result.findings || []) {
+    const link=add(list,'button',item.reason);
+    link.dataset.mark=item.severity;
+    const value=field=>format(item.field,item[field]);
+    add(link,'small','实际 '+value('actual')+' → 预期 '+value('expected'));
+    add(link,'small',item.evidence || item.source);
+    link.onclick=()=>{showTarget(item.id);if (innerWidth<=820) sidebar.hidden=true;};
+  }
+  if (result.findings?.length) {
+    const clear=add(list,'button','清除专项标记');
+    clear.onclick=()=>{setFindings([]);list.replaceChildren();};
+  }
+}
+byId('scope').onchange=updateScope;
+const prompts=['检查各级标题的层级和编号是否连续','检查图表是否都有题注，编号和引用是否对应','检查正文是否为小四宋体，行距是否为 1.5 倍'];
+document.querySelectorAll('.examples button').forEach((btn,i)=>btn.onclick=()=>{byId('question').value=prompts[i];});
+byId('inspect').onclick=()=>inspect(model.checked);
+async function inspect(useModel) {
+  const input=snapshot();
+  if (!input || busy || editing || deciding) return;
+  const type=byId('scope').value;
+  const ids=scopeIds(type);
+  const instruction=byId('question').value.trim();
+  if (!instruction || (['selection','chapter'].includes(type) && !ids.length)) {
+    byId('findings').textContent=instruction?'请先在当前稿选择审查范围。':'请填写格式或结构要求。';
+    return;
+  }
+  const data=new FormData();
+  data.append('instruction',instruction);
+  data.append('scope',JSON.stringify({type,ids}));
+  data.append('use_model',useModel);
+  data.append('digest',input.digest);
+  if (template) data.append('template',template);
+  if (input.version) data.append('version_id',input.version);
+  else data.append('file',input.file);
+  setBusy(true);
+  byId('ask').inert=true;
+  byId('findings').textContent='正在核对已保存文档的格式和结构…';
+  try {
+    const result=await request('/api/inspect',{method:'POST',body:data});
+    setFindings(result.findings||[]);
+    drawFindings(result,useModel);
+  } catch(error) {
+    setFindings([]);
+    byId('findings').textContent=error.message;
+  } finally {
+    byId('ask').inert=false;
+    setBusy(false);
+  }
+}
+function saveManual(record) {
+  resetDocument();
+  clearResult();
+  render(record);
+}
+initReader({readOnly,busy:setBusy,lock,canDecide,decide,choice:op=>decisions.get(op.id),
+  ask:()=>{byId('scope').value='selection';session('ask');},
+  inspection:()=>session('ask'),results:()=>session('result'),selection:updateScope,
+  saved:saveManual,local:()=>session('local'),back:()=>session(section),audit:selectTarget});
+if (!readOnly) external=initExternal({load:file=>selectReport(file,true),
+  canLoad:()=>!busy && !editing && !deciding,currentFile:()=>repaired || selected});
+
+function tab(name) {
+  for (const item of document.querySelectorAll('[data-tab]')) {
+    const active = item.dataset.tab === name;
+    item.setAttribute('aria-pressed',active);
+    byId(item.dataset.tab+'Pane').hidden=!active;
+  }
+  byId('sidebar').scrollTop=0;
 }
 
+function selectTarget(target, hasItem) {
+  if (!rendered || !rendered.ok) return;
+  workspace(true);
+  if (hasItem) {
+    tab('audit');
+    for (const id of ['risk','state','field']) byId(id).value='';
+    byId('search').value=target;
+    byId('search').dispatchEvent(new Event('input'));
+  } else editRow(target);
+}
+
+byId('showSetup').onclick=()=>workspace(false);
+byId('newReview').onclick=()=>{
+  external?.reset();
+  resetDocument();
+  selected=null;
+  clearResult();
+  byId('name').textContent='点击上传或拖入报告';
+  rules.value=defaults;
+  selectTemplate(null);
+  showComparison();
+  workspace(false);
+};
+for (const button of document.querySelectorAll('[data-tab]')) button.onclick=()=>tab(button.dataset.tab);
+byId('reviewNotice').onclick=()=>tab('info');
+byId('clearFilter').onclick=()=>{
+  for (const id of ['risk','state','field','search']) byId(id).value='';
+  byId('search').dispatchEvent(new Event('input'));
+};
 function resetDocument() {
   retryId = null;
+  freshReview=false;
   choices.clear();
   numbers.clear();
   edits.clear();
@@ -63,7 +256,8 @@ function updateSelection() {
   byId('selection').hidden = !count;
   byId('selectedCount').textContent = '人工选择 · 审批 ' + decisions.size + ' 项，段落 ' + choices.size
     + ' 段，编号 ' + numbers.size + ' 项，格式 ' + edits.size + ' 段';
-  if (mode.value === 'inspect') byId('run').textContent = '生成审计记录';
+  if (freshReview) byId('run').textContent='按新要求审查当前稿';
+  else if (mode.value === 'inspect') byId('run').textContent = '生成审计记录';
   else if (resumeId) byId('run').textContent = '继续审查';
   else byId('run').textContent = mode.value === 'preapprove' ? '生成待审批清单' : '审查并修复';
 }
@@ -98,40 +292,48 @@ function clearResult() {
   byId('empty').hidden = false;
   byId('status').textContent = '审查结果';
   byId('run').disabled = !selected || (!template && !rules.value.trim());
+  if (!readOnly) workspace(false);
 }
 
 function showError(message) {
-  clearResult();
+  if (!rendered) clearResult();
   displayError(message);
 }
 
 function displayError(message) {
+  sidebar.hidden=false;
   byId('error').textContent = message;
   byId('error').hidden = false;
   byId('error').scrollIntoView({block: 'nearest'});
 }
 
-function selectReport(file) {
+function selectReport(file,tracked=false) {
+  if (!file || !file.name.toLowerCase().endsWith('.docx') || !file.size || file.size > 20 * 1024 ** 2) {
+    displayError('请提供一份非空的 .docx 报告，最大 20 MiB。');
+    return false;
+  }
+  if (!tracked) external?.reset();
   resetDocument();
   selected = file;
-  if (!file || !file.name.toLowerCase().endsWith('.docx') || !file.size || file.size > 20 * 1024 ** 2) {
-    selected = null;
-    byId('name').textContent = '点击选择或拖入报告';
-    showError('请提供一份非空的 .docx 报告，最大 20 MiB。');
-    return;
-  }
   byId('name').textContent = file.name;
   clearResult();
+  return showComparison({file});
 }
 
 function resetAnalysis() {
   retryId = null;
-  current = null;
-  decisions.clear();
-  resumeId = '';
-  numbers.clear();
-  fixedNumbers.clear();
-  clearResult();
+  if (rendered?.ok && repaired) {
+    if (!freshReview) {
+      freshReview=true;
+      showReview(rendered);
+    }
+    updateSelection();
+    byId('run').disabled=!template && !rules.value.trim();
+  } else {
+    resetDocument();
+    clearResult();
+  }
+  byId('ruleHint').hidden = !template;
   byId('onlyTemplate').hidden = !template || !rules.value.trim();
   byId('ruleHint').textContent = template
     ? '留空时仅用模板。填写的要求优先，冲突项将在审查结果中列出。'
@@ -147,16 +349,29 @@ function selectTemplate(file) {
   resetAnalysis();
 }
 
+// A File from the system picker can become unreadable when Word replaces it on save.
+async function importFile(file,asTemplate=false) {
+  if (busy || editing || deciding || !file) return;
+  if (!file.name.toLowerCase().endsWith('.docx') || !file.size || file.size > 20 * 1024 ** 2) {
+    displayError('请选择一份非空的 .docx 文件，最大 20 MiB。');
+    return;
+  }
+  setBusy(true);
+  try {
+    const frozen=new File([await file.arrayBuffer()],file.name,{type:file.type,lastModified:file.lastModified});
+    byId('error').hidden=true;
+    if (asTemplate) selectTemplate(frozen);
+    else await selectReport(frozen);
+  } catch {
+    displayError('读取文件失败，请在 Word 中保存完毕后重新选择。');
+  } finally {
+    setBusy(false);
+  }
+}
 byId('template').onchange = event => {
   const file = event.target.files[0];
   event.target.value = '';
-  if (!file) return;
-  if (!file.name.toLowerCase().endsWith('.docx') || !file.size || file.size > 20 * 1024 ** 2) {
-    selectTemplate(null);
-    showError('请提供非空的 .docx 模板，最大 20 MiB。');
-    return;
-  }
-  selectTemplate(file);
+  importFile(file,true);
 };
 byId('removeTemplate').onclick = () => selectTemplate(null);
 byId('onlyTemplate').onclick = () => {
@@ -165,21 +380,23 @@ byId('onlyTemplate').onclick = () => {
 };
 
 byId('file').onchange = event => {
-  selectReport(event.target.files[0]);
+  importFile(event.target.files[0]);
   event.target.value = '';
 };
 const drop = byId('drop');
 drop.ondragover = event => event.preventDefault();
 drop.ondrop = event => {
   event.preventDefault();
-  if (!controls.disabled) selectReport(event.dataTransfer.files.length === 1 ? event.dataTransfer.files[0] : null);
+  if (controls.disabled || deciding) return;
+  if (event.dataTransfer.files.length!==1) return displayError('请每次拖入一份报告。');
+  importFile(event.dataTransfer.files[0]);
 };
 byId('demo').onclick = async () => {
   setBusy(true);
   try {
-    const response = await fetch('/api/demo');
+    const response = await fetch('/api/example/source');
     if (!response.ok) throw Error();
-    selectReport(new File([await response.blob()], '课程设计示例.docx'));
+    await selectReport(new File([await response.blob()], '校园能源监测.docx'));
   } catch {
     showError('无法加载示例报告，请检查服务并重试。');
   } finally {
@@ -342,8 +559,10 @@ function updateDirtyState() {
   byId('summaryChanges').textContent = invalid ? '有输入需要更正。提交时会定位到相应段落。'
     : '待提交 · ' + policies[mode.value] + (count ? ' · ' + count + ' 项调整' : '');
   byId('download').hidden = byId('recheck').hidden = dirty || !repaired;
+  byId('recheck').hidden ||= readOnly;
   byId('audit').hidden = dirty;
   byId('status').textContent = dirty ? '选择待提交' : baseline.title;
+  setDirty(dirty);
 }
 
 function numberingControl(item, row, added, request, changed) {
@@ -395,7 +614,7 @@ function showParagraphs(rows, audit, previous) {
   const specials = byId('specialRows');
   for (const list of [pending, others, specials]) list.replaceChildren();
   const failed = new Set(audit.evidence?.failed_ids);
-  const inspect = readOnly || mode.value === 'inspect';
+  const inspect = readOnly || freshReview || mode.value === 'inspect' || audit.mode==='manual';
   const questions = new Map();
   for (const question of audit.pending || []) {
     if (!questions.has(question.id)) questions.set(question.id, []);
@@ -473,6 +692,7 @@ function showParagraphs(rows, audit, previous) {
 function editRow(target) {
   const item = document.querySelector('[data-paragraph="' + CSS.escape(target) + '"]');
   if (!item) return;
+  tab('manual');
   item.closest('details').open = true;
   item.scrollIntoView({block: 'center'});
   item.querySelector('select')?.focus({preventScroll: true});
@@ -484,19 +704,17 @@ function showReview(audit) {
   const previous = !rows.length && (choices.size + numbers.size + edits.size) > 0 && lastRows.length > 0;
   byId('previous').hidden = !previous;
   showParagraphs(previous ? lastRows : rows, audit, previous);
-  const editable = !readOnly && mode.value !== 'inspect';
+  const editable = canDecide();
   byId('approvalHint').hidden = !editable;
-  showOperations(audit, decisions, editable ? changed : null, editRow);
-  byId('jump').hidden = !rows.length;
-  byId('manualJump').textContent = '人工复核（' + (audit.pending?.length || 0) + '）';
-  for (const button of byId('jump').children) {
-    const panel = byId(button.dataset.panel);
-    button.hidden = panel.hidden || (!editable && panel.id === 'allRows');
-    button.onclick = () => {
-      if (panel.tagName === 'DETAILS') panel.open = true;
-      panel.scrollIntoView();
-    };
-  }
+  showOperations(audit, decisions, editable ? changed : null, editRow, showTarget);
+  byId('noOperations').hidden = Boolean(audit.operations?.length);
+  const pending = audit.pending?.length || 0;
+  byId('manualTab').textContent = pending ? '人工复核 · ' + pending : '人工复核';
+  const conflictCount = audit.conflicts?.length || 0;
+  const issues = audit.warnings?.length || 0;
+  byId('reviewNotice').hidden = !conflictCount && !issues;
+  byId('reviewNotice').textContent = conflictCount ? conflictCount+' 项要求与模板冲突 · 查看依据 →' : issues+' 条审查提示 · 查看依据 →';
+  if (audit.rows?.length && !pending) byId('allRows').open = true;
 }
 
 function render(record) {
@@ -507,12 +725,13 @@ function render(record) {
   if (ready) {
     resumeId = audit.resume_id || '';
     current = audit;
-    loadChoices(audit);
+    if (audit.mode!=='manual') loadChoices(audit);
   }
   rendered = audit;
+  workspace(true);
   const labels = {completed: '修复稿', partial: '部分修复稿', restored: '恢复稿'};
-  const label = labels[audit.status] || '原件';
-  const title = statusLabels[audit.status] || (ready ? '通过校验' : '审查未通过');
+  const label = audit.mode==='manual' && audit.status==='completed'?'手动稿':labels[audit.status] || '原件';
+  const title = audit.mode==='manual' && audit.status==='completed'?'手动修改已保存':statusLabels[audit.status] || (ready ? '通过校验' : '审查未通过');
   baseline = {mode: mode.value, choices: new Map(choices), numbers: new Map(numbers), decisions: new Map(decisions),
     edits: new Map(edits), title};
   updateSelection();
@@ -527,7 +746,7 @@ function render(record) {
   byId('status').textContent = title;
   byId('execution').textContent = audit.execution_compliance || (ready ? '通过' : '未通过');
   byId('compliance').textContent = audit.template_compliance || (template ? '未完成校验' : '未提供模板');
-  byId('stats').textContent = [rows.length + ' 个段落', attempts + ' 次尝试',
+  byId('stats').textContent = [rows.length + ' 个段落', attempts ? attempts+' 次尝试' : '',
     Math.round(elapsed_ms || 0) + ' ms', policies[audit.mode], audit.model || audit.model_mode, tokens == null ? '' : tokens + ' tokens',
     audit.reused ? '已复用上次分析' : ''].filter(Boolean).join(' · ');
   const checks = byId('gates');
@@ -543,11 +762,14 @@ function render(record) {
   byId('billing').hidden = !model.checked || model.dataset.provider !== 'DeepSeek'
     || !errors.some(message => /HTTP\s*402/.test(message));
   byId('editRules').hidden = byId('retry').hidden = ready || readOnly;
+  byId('localRetry').hidden = ready || readOnly || !model.checked || !audit.calls;
   byId('restart').hidden = ready || !resumeId || readOnly;
   document.querySelector('.outline').hidden = !rows.length;
   outline(rows, ready, ready ? audit.removed_prefixes : {}, ready ? audit.number_additions : {});
   showRules(audit);
   showReview(audit);
+  tab(!ready ? 'info' : audit.operations?.length ? 'audit' : audit.pending?.length ? 'manual' : 'info');
+
   offer('audit', new Blob([JSON.stringify(audit, null, 2)], {type: 'application/json'}), '_审计.json');
   if (ready) {
     const suffix = '_' + label + '.docx';
@@ -557,21 +779,22 @@ function render(record) {
     byId('recheck').hidden = readOnly;
   }
   byId('result').hidden = false;
-  if (window.innerWidth < 800 || byId('status').getBoundingClientRect().top < 0) {
-    byId('status').closest('section').scrollIntoView();
-  }
+  if (ready && audit.version_id) showComparison({audit,file:selected});
+  else setDirty(false);
 }
 
 function loadRecord(record, original = selected, savedTemplate = template) {
+  external?.reset();
   resetDocument();
+  clearResult();
   selected = original;
   byId('name').textContent = original.name;
   selectTemplate(savedTemplate);
   rules.value = record.instruction ?? defaults;
-  mode.value = policies[record.audit.mode] ? record.audit.mode : 'hybrid';
-  model.checked = Boolean(record.use_model);
+  mode.value = record.audit.mode!=='manual' && policies[record.audit.mode] ? record.audit.mode : 'hybrid';
+  model.checked = record.audit.mode==='manual' ? configured && model.checked : Boolean(record.use_model);
   model.disabled = !configured && !model.checked;
-  resetAnalysis();
+  byId('onlyTemplate').hidden = !template || !rules.value.trim();
   describeMode();
   render(record);
 }
@@ -588,11 +811,18 @@ for (const option of mode) {
   option.onchange = () => {
     describeMode();
     if (rendered) showReview(rendered);
-    changed();
+    if (freshReview || current?.mode==='manual') updateSelection();
+    else changed();
   };
 }
-byId('editRules').onclick = () => rules.focus();
+byId('editRules').onclick = () => {workspace(false); rules.focus();};
 byId('retry').onclick = byId('rerun').onclick = () => form.requestSubmit();
+byId('localRetry').onclick = () => {
+  model.checked=false;
+  describeMode();
+  resetAnalysis();
+  form.requestSubmit();
+};
 byId('restart').onclick = () => {
   retryId = null;
   resumeId = '';
@@ -607,7 +837,9 @@ byId('recheck').onclick = () => {
 
 form.onsubmit = async event => {
   event.preventDefault();
-  if (controls.disabled || !selected || readOnly) return;
+  if (controls.disabled || !selected || readOnly || busy || editing) return;
+  const reanalyze = repaired && (freshReview || current?.mode==='manual');
+  const input = reanalyze ? new File([repaired],selected.name) : selected;
   const invalid = invalidField();
   if (invalid) {
     invalid.closest('article').closest('details').open = true;
@@ -616,6 +848,8 @@ form.onsubmit = async event => {
     return;
   }
   setBusy(true);
+  byId('sidebar').scrollTop=0;
+  byId('progress').hidden=false;
   byId('error').hidden = true;
   byId('empty').hidden = true;
   byId('status').textContent = '正在审查并校验报告…';
@@ -623,19 +857,37 @@ form.onsubmit = async event => {
   const data = new FormData();
   retryId ||= crypto.randomUUID?.();
   if (retryId) data.append('request_id', retryId);
-  data.append('file', selected);
+  data.append('file', input);
   data.append('instruction', rules.value);
   data.append('mode', mode.value);
   data.append('use_model', model.checked);
   if (template) data.append('template', template);
-  if (resumeId) data.append('resume_id', resumeId);
-  if (current?.version_id) data.append('parent_id', current.version_id);
-  for (const [key, entries] of Object.entries({numbers, overrides: choices, decisions, edits})) {
-    data.append(key, JSON.stringify(Object.fromEntries(entries)));
+  if (reanalyze) {
+    if (current.mode==='manual') data.append('parent_id',current.version_id);
+  } else {
+    if (resumeId) data.append('resume_id', resumeId);
+    if (current?.version_id) data.append('parent_id', current.version_id);
+    for (const [key, entries] of Object.entries({numbers, overrides: choices, decisions, edits})) {
+      data.append(key, JSON.stringify(Object.fromEntries(entries)));
+    }
   }
   try {
     const record = await request('/api/review', {method: 'POST', body: data});
     retryId = null;
+    if (!record.audit.ok && reanalyze) {
+      byId('result').hidden=byId('audit').hidden=false;
+      byId('status').textContent=baseline.title;
+      displayError(record.audit.errors.join('，') || '审查未通过，仍可继续使用当前稿。');
+      if (record.audit.calls && model.checked) {
+        const offline=add(byId('error'),'button','切换本机规则并重试');
+        offline.onclick=byId('localRetry').onclick;
+      }
+      return;
+    }
+    if (reanalyze) {
+      resetDocument();
+      selected=input;
+    }
     clearResult();
     render(record);
   } catch (error) {
@@ -646,6 +898,7 @@ form.onsubmit = async event => {
     } else clearResult();
     displayError(error.message || '审查中断，请检查文档及本地服务后重试。');
   } finally {
+    byId('progress').hidden=true;
     setBusy(false);
   }
 };
@@ -658,11 +911,12 @@ async function initialize() {
     byId('home').hidden = false;
     const record = await request('/api/versions/' + encodeURIComponent(auditId));
     selected = {name: record.filename};
-    mode.value = record.audit.mode;
+    mode.value = record.audit.mode==='manual'?'hybrid':record.audit.mode;
     render(record);
     return;
   }
   const config = await request('/api/config');
+  showComparison();
   mode.value = 'hybrid';
   configured = config.configured;
   defaults = config.instruction;
@@ -682,9 +936,11 @@ async function initialize() {
     resetAnalysis();
   };
   setupHistory({currentVersion: () => current, loadRecord, busy: setBusy, reportError: displayError});
-  controls.disabled = false;
+  if (innerWidth<=820) sidebar.hidden=true;
+  setBusy(false);
 }
 initialize().catch(error => {
+  workspace(true);
   byId('empty').hidden = true;
   byId('status').textContent = error.message || '加载失败，请检查本地服务。';
 });

@@ -146,6 +146,10 @@ class Adviser:
             self.tokens = None
             if getattr(exc, 'status_code', None) == 402:
                 raise ValueError('模型服务返回 HTTP 402，请核对余额或切换离线模式') from None
+            if getattr(exc, 'status_code', None) == 403:
+                body = str(getattr(exc, 'body', '')).lower()
+                cause = '账户余额或可用额度' if 'balance' in body or '余额' in body else '模型访问权限'
+                raise ValueError(f'{self.provider} 返回 HTTP 403，请核对{cause}，或切换本机规则。') from None
             raise ValueError(f'模型调用失败 {type(exc).__name__}，请核对模型服务及工具调用支持') from None
         usage = answer['raw'].usage_metadata
         if usage and self.tokens is not None:

@@ -1,7 +1,7 @@
 export const byId = id => document.getElementById(id);
 
 export const issueLabels = {
-  role: '样式与大纲', dedupe: '重复编号', font: '字体', size: '字号', bold: '加粗', align: '对齐方式',
+  role: '样式与大纲', dedupe: '重复编号', font: '字体', size: '字号', bold: '加粗', align: '对齐方式', italic:'斜体', underline:'下划线',
   line: '行距', indent: '首行缩进', before: '段前间距', after: '段后间距',
   numbering: '编号', header_bold: '表头加粗', fit_page: '适应页面', max_width_cm: '最大宽度',
   position: '题注位置', number_align: '编号对齐'
@@ -45,7 +45,7 @@ export function targetName(key) {
   return roleLabels[key] || kindLabels[key] || key;
 }
 
-export const policies = {hybrid: '风险分级', preapprove: '事前审批', auto: '事后审计', inspect: '仅审查'};
+export const policies = {hybrid: '风险分级', preapprove: '事前审批', auto: '事后审计', inspect: '仅审查', manual:'手动格式'};
 export const statusLabels = {
   completed: '审查完成', partial: '已完成部分修复', waiting: '等待确认', unchanged: '文档无改动',
   failed: '审查未通过', original: '原始文档', restored: '已恢复版本', inspected: '审查完成，未写入修改'
