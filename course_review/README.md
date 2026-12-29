@@ -10,6 +10,8 @@
 
 当前交付证据见 [线上能力与消融结果](notes/线上验收.md)、[独立测试集人工复核](notes/人工复核.md) 和 [Word 与 LibreOffice 验收](notes/渲染验收.md)。
 
+本轮 12 份独立样本的预测已冻结，人工复核结束后按复核说明离线重算。为避免影响标注，建议填表后再查看 [助手暂评与误差分析](notes/助手暂评.md)。
+
 ## 新环境安装
 
 测试版本为 Windows、CPython 3.13.9。可用 uv 在根目录执行以下命令。Linux 激活脚本为 source .venv/bin/activate，也可以用 python -m venv 和 python -m pip install -r course_review/requirements.txt 安装。

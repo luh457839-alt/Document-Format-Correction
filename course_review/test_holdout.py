@@ -10,6 +10,30 @@ from .package import check_package
 from .perception import scan
 
 
+def test_word_owner_file_during_review(tmp_path, monkeypatch):
+    from . import benchmark, roundtrip
+
+    folder = tmp_path / 'holdout'
+    generate(folder, 1, 42)
+    data = folder / 'data'
+    owner = data / '~$1_normal.docx'
+    owner.write_bytes(b'Word owner information')
+    assert check(folder)['documents'] == 1
+    monkeypatch.setattr(roundtrip, 'ROOT', tmp_path)
+    output = tmp_path / 'roundtrip'
+    roundtrip.run(output)
+    assert [p.name for p in output.glob('*.docx')] == ['001_normal.docx']
+    summary = benchmark.evaluate(data, tmp_path / 'results')
+    assert summary['full']['documents'] == 1
+    assert owner.read_bytes() == b'Word owner information'
+    for name in ('extra.docx', '~$1_normal.json'):
+        extra = data / name
+        extra.write_bytes(b'unexpected')
+        with pytest.raises(ValueError, match='清单'):
+            check(folder)
+        extra.unlink()
+
+
 def test_repeatable_and_aligned(tmp_path):
     first, second = tmp_path / 'first', tmp_path / 'second'
     for directory in (first, second):

@@ -192,17 +192,38 @@ def _measure(data, labels, audit, output, rules):
                   expected_counts=checks['expected_counts'], actual_counts=checks['actual_counts'],
                   output_sha256=sha256(output).hexdigest(),
                   expected_hashes=checks['expected_hashes'], actual_hashes=checks['actual_hashes'])
+    record.update(effects(data, output))
+    return rescore(record, labels)
+
+
+def effects(data, output):
+    """Record output facts independent of any reviewer's reference labels."""
     before = {row['id']: row for row in scan(Document(BytesIO(data)))}
     after = {row['id']: row for row in scan(Document(BytesIO(output)))}
-    for key, role in labels.items():
-        if role > 0:
-            if predictions.get(key) == role and key not in checks['failed_ids']:
-                record['repaired'].append(key)
-        elif key not in after or (after[key]['level'] > 0 and after[key]['level'] != before[key]['level']):
-            record['false_edits'].append(key)
-        elif role == -1 and after[key]['paragraph']._p.xml != before[key]['paragraph']._p.xml:
-            record['false_edits'].append(key)
-    return record
+    promoted, changed = [], []
+    for key, original in before.items():
+        current = after.get(key)
+        if not current or (current['level'] > 0 and current['level'] != original['level']):
+            promoted.append(key)
+        if not current or current['paragraph']._p.xml != original['paragraph']._p.xml:
+            changed.append(key)
+    return dict(promoted=promoted, changed=changed)
+
+
+def rescore(record, labels):
+    if labels.keys() != record['labels'].keys() or any(
+            type(v) is not int or v not in range(-1, 4) for v in labels.values()):
+        raise ValueError('标签范围或锚点与冻结记录不一致')
+    result = dict(record, labels=labels, repaired=[], false_edits=[])
+    if record['produced']:
+        promoted, changed = set(record['promoted']), set(record['changed'])
+        for key, role in labels.items():
+            if role > 0:
+                if record['predictions'].get(key) == role and key not in record['failed_ids']:
+                    result['repaired'].append(key)
+            elif key in promoted or (role == -1 and key in changed):
+                result['false_edits'].append(key)
+    return result
 
 
 def _ratio(numerator, denominator):
@@ -260,9 +281,10 @@ def _chart(summary, path):
 def evaluate(source, destination, use_model=False):
     # The CLI executes this module as __main__. Warm the exact cache used by workflow.
     from .benchmark import train as workflow_train
+    from .holdout import is_word_owner_file
     from .workflow import DEFAULT_INSTRUCTION, parse_local, review
 
-    paths = sorted(source.glob('*.docx'))
+    paths = sorted(path for path in source.glob('*.docx') if not is_word_owner_file(path))
     if not paths:
         raise ValueError('未找到待评测的 DOCX')
     if any((destination / name).exists() for name in ('summary.json', 'metrics.png', 'evidence.jsonl')):

@@ -243,6 +243,10 @@ def generate(folder, count=12, seed=122930):
         base.rename(folder)
 
 
+def is_word_owner_file(path):
+    return path.name.startswith('~$') and path.suffix.lower() == '.docx' and path.is_file()
+
+
 def _checked(folder):
     raw = (folder / 'manifest.json').read_bytes()
     if _digest(raw) != (folder / 'manifest.sha256').read_text().strip():
@@ -250,8 +254,8 @@ def _checked(folder):
     manifest = json.loads(raw)
     files = manifest['files']
     expected = {entry['stem'] + ext for entry in files for ext in ('.docx', '.json')}
-    if (not files or len(files) != manifest['count'] or len(expected) != len(files) * 2
-            or expected != {path.name for path in (folder / 'data').iterdir()}):
+    actual = {path.name for path in (folder / 'data').iterdir() if not is_word_owner_file(path)}
+    if not files or len(files) != manifest['count'] or len(expected) != len(files) * 2 or expected != actual:
         raise ValueError('清单与样本目录不符')
     docs, fixed = {}, {}
     for entry in files:

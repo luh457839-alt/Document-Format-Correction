@@ -430,3 +430,8 @@
 - 对象 course_review。严重度 high，状态 fixed。首轮线上模型返回无法解析的角色响应，已关闭 DeepSeek 思考并提高输出上限。重跑 4 条规范、8 个角色、端到端、Web 下载后复查、25 次开发集回归均成功。模型请求失败拦截交付，批量评测遇到诊断前的错误后终止，保留原始证据。
 - 严重度 medium，状态 fixed。补充包关系、编号定义和关联部件检查及手工纠正重审。12 个样本两次修复逐字节一致。详见 course_review/notes/writer.md。
 - 严重度 medium，状态 open。兼容性与模型外推仍有限制，源文档本身存在 XSD 错序时保留原件并拒绝输出。独立复核表尚待填写，角色与语义准确率不使用开发集成绩推定。
+
+### 2026-12-30 01:15 并行复核与实验重算
+
+- 严重度 medium，状态 fixed。Office 锁文件触发 BadZipFile 及清单异常。校验、评测与往返脚本已统一跳过临时所有者文件，普通额外文档仍遭拒绝。参见 test_holdout.py。
+- 严重度 medium，状态 open。助手暂评完整组有 10 个标题差异，5 个集中在同一无编号短标题。证据为 course_review/experiments/assistant-review/evidence.jsonl。待人工独立复核后按锚点核验和重算，再确定调整方向。

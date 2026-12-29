@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from .holdout import check
+from .holdout import check, is_word_owner_file
 from .workflow import review
 
 
@@ -22,6 +22,8 @@ def run(destination):
         batch = Path(tmp) / 'render-output'
         batch.mkdir()
         for path in sorted((folder / 'data').glob('*.docx')):
+            if is_word_owner_file(path):
+                continue
             audit, repaired = review(path.read_bytes())
             if not repaired:
                 raise ValueError(f'{path.name} 第一次修复未通过 {audit["errors"]}')
