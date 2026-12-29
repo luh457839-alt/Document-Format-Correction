@@ -417,3 +417,10 @@
 - 证据：Webapp API client 3 项、runtime bridge E2E 5 项、启动/legacy/chat 相关 13 项 Python 测试通过；Gradio Blocks 创建和本地端口 smoke 通过。
 - 建议：后续为 template job 增加受保护的下载路由，并补充浏览器级回归；当前不影响本地受控运行。
 - 状态：accepted
+
+### 2026-12-30 00:05 课程报告审查系统原型
+
+- 对象 course_review/agent.py、workflow.py、writer.py、package.py 与开发集评测。
+- 严重度 high，状态 fixed。指纹失败但错误明细为空时，旧条件会交付候选文档。已核查门禁标志并用 test_retries_with_bad_fingerprint_even_without_details 验证 3 次后拒绝输出。明确格式条件优先采用本地解析，审计保留模型建议，避免模型漏项直接覆盖规则。混合文字字体改为逐槽核查。
+- 严重度 medium，状态 open。开发集完整模型组仍有无编号短标题漏判和列表误改。公开集 16/362 非标题段落误改，合成集 22/35 标题达标。证据见 course_review/notes/实验报告.md，后续需补充独立标注集与不同模型对照。部分多级编号仍按原文保留。XSD 不覆盖全部扩展部件，源表格错序会阻止交付。
+- 接入记录 DeepSeek 官方推理 HTTP 402，已核实密钥文件适配器错误处理。开发集采用本地推理，未验证官方推理成功路径。

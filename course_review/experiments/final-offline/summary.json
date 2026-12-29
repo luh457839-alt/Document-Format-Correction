@@ -1,0 +1,65 @@
+{
+  "llm": {
+    "unavailable": "Requires --model"
+  },
+  "shallow": {
+    "documents": 5,
+    "outputs": 5,
+    "paragraphs": 95,
+    "headings": 35,
+    "repaired": 28,
+    "false_edits": 0,
+    "evaluated_nonheadings": 60,
+    "f1": 0.8752170185403493,
+    "fa": 0.8,
+    "hfr": 0.0,
+    "preservation": 1,
+    "tokens": 0,
+    "elapsed_ms": 354.396
+  },
+  "local": {
+    "documents": 5,
+    "outputs": 5,
+    "paragraphs": 95,
+    "headings": 35,
+    "repaired": 30,
+    "false_edits": 20,
+    "evaluated_nonheadings": 60,
+    "f1": 0.6772113289760349,
+    "fa": 0.8571428571428571,
+    "hfr": 0.3333333333333333,
+    "preservation": 1,
+    "tokens": 0,
+    "elapsed_ms": 301.954
+  },
+  "style": {
+    "documents": 5,
+    "outputs": 5,
+    "paragraphs": 95,
+    "headings": 35,
+    "repaired": 0,
+    "false_edits": 0,
+    "evaluated_nonheadings": 60,
+    "f1": 0.8615094745908699,
+    "fa": 0.0,
+    "hfr": 0.0,
+    "preservation": 1,
+    "tokens": 0,
+    "elapsed_ms": 171.45399999999998
+  },
+  "full": {
+    "documents": 5,
+    "outputs": 5,
+    "paragraphs": 95,
+    "headings": 35,
+    "repaired": 27,
+    "false_edits": 0,
+    "evaluated_nonheadings": 60,
+    "f1": 0.8615094745908699,
+    "fa": 0.7714285714285715,
+    "hfr": 0.0,
+    "preservation": 1,
+    "tokens": 0,
+    "elapsed_ms": 349.932
+  }
+}

@@ -1,4 +1,10 @@
-# 文档格式修正 Agent V0.4.0
+# 基于智能体的课程设计报告格式审查与修复系统
+
+新项目位于 [course_review](course_review/README.md)。在根目录执行 `.venv\Scripts\python.exe -m course_review`，浏览器访问 http://127.0.0.1:8765 。[开发实录](course_review/notes/开发实录.md) 与 [实验数据](course_review/experiments/) 记录了版本演进、失败案例和评测依据。
+
+## 已归档版本 · 文档格式修正 Agent V0.4.0
+
+以下为旧项目说明。旧版本保存在本地 `archive/DFC-613862e.bundle`，可在仓库根目录执行 `git clone --branch main archive/DFC-613862e.bundle ../DFC-legacy` 恢复。
 
 文档格式修正 Agent 是一个面向本地桌面场景的 DOCX 处理系统。它把对话式交互、文档观察、结构理解、格式修改、模板执行和结果导出收敛到同一条本地主链里，适合需要“用自然语言整理 Word 文档”的场景。
 

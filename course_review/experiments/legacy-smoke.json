@@ -1,0 +1,482 @@
+[
+  {
+    "file": "settings敏感样本.docx",
+    "ok": true,
+    "errors": [],
+    "attempts": 1,
+    "gates": {
+      "schema": true,
+      "fingerprint": true,
+      "effective": true
+    },
+    "variant": "full",
+    "mode": "离线",
+    "input_sha256": "94759b187c7cd0ecfd5e4ee23b15d80e79f9180cca13fa911eef3410d7017bb6",
+    "history": [
+      {
+        "errors": [],
+        "retry_ids": []
+      }
+    ],
+    "evidence": {
+      "schema": true,
+      "fingerprint": true,
+      "effective": true,
+      "failed_ids": [],
+      "removed_prefixes": {},
+      "expected_counts": {
+        "math": 0,
+        "charts": 0,
+        "images": 0
+      },
+      "actual_counts": {
+        "math": 0,
+        "charts": 0,
+        "images": 0
+      },
+      "expected_hashes": {
+        "text": "8ddf2053efad35f496851aa659e5eccf881dba88d3e3d237a982a521c0302bd1",
+        "math": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "media": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "parts": "40f321e2bd0d4b3b60902fb06fa545550ccfb46225a7c375bb4914550c5b7aa0",
+        "styles": "83360c0193cbf8c3a083ca9a595a93d19ecdbac7fa287e3de6eb06467632e307",
+        "document": "aaa0ceebfcb3f37d149d25f2c22f4413d86d6d792c8fbb8c952c3663499dc00f"
+      },
+      "actual_hashes": {
+        "text": "8ddf2053efad35f496851aa659e5eccf881dba88d3e3d237a982a521c0302bd1",
+        "math": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "media": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "parts": "40f321e2bd0d4b3b60902fb06fa545550ccfb46225a7c375bb4914550c5b7aa0",
+        "styles": "83360c0193cbf8c3a083ca9a595a93d19ecdbac7fa287e3de6eb06467632e307",
+        "document": "aaa0ceebfcb3f37d149d25f2c22f4413d86d6d792c8fbb8c952c3663499dc00f"
+      }
+    },
+    "removed_prefixes": {},
+    "output_sha256": "72703238a1e5bab1bcfb24fbe8ea87df9c54c39e90bda78cc22bff2d5bb05029",
+    "proposed_rules": null,
+    "tokens": 0,
+    "calls": 0,
+    "model": null,
+    "elapsed_ms": 935.03
+  },
+  {
+    "file": "含图片样本.docx",
+    "ok": true,
+    "errors": [],
+    "attempts": 1,
+    "gates": {
+      "schema": true,
+      "fingerprint": true,
+      "effective": true
+    },
+    "variant": "full",
+    "mode": "离线",
+    "input_sha256": "e8bb5e50cd1d877bc9e9c1fa8a6984fa9f99d5a6249a69d91406b80d16e2d7cf",
+    "history": [
+      {
+        "errors": [],
+        "retry_ids": []
+      }
+    ],
+    "evidence": {
+      "schema": true,
+      "fingerprint": true,
+      "effective": true,
+      "failed_ids": [],
+      "removed_prefixes": {},
+      "expected_counts": {
+        "math": 0,
+        "charts": 0,
+        "images": 1
+      },
+      "actual_counts": {
+        "math": 0,
+        "charts": 0,
+        "images": 1
+      },
+      "expected_hashes": {
+        "text": "df9ad058490549709cf199bfe2f5008f82e44b6823cfe880ab918da7a63fa9d6",
+        "math": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "media": "a64ae440efda86ea768d5672b788dbcfb777240a13b29e47a44c7e031d0e79ae",
+        "parts": "a9d3199dedbc53b5461aec272d90f9e761ca8538dc749e61c582776154acb2eb",
+        "styles": "83360c0193cbf8c3a083ca9a595a93d19ecdbac7fa287e3de6eb06467632e307",
+        "document": "627feeb8e255da35a2d0215b91868d2e4ae8295d12ee5100446a1ad980a1b01f"
+      },
+      "actual_hashes": {
+        "text": "df9ad058490549709cf199bfe2f5008f82e44b6823cfe880ab918da7a63fa9d6",
+        "math": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "media": "a64ae440efda86ea768d5672b788dbcfb777240a13b29e47a44c7e031d0e79ae",
+        "parts": "a9d3199dedbc53b5461aec272d90f9e761ca8538dc749e61c582776154acb2eb",
+        "styles": "83360c0193cbf8c3a083ca9a595a93d19ecdbac7fa287e3de6eb06467632e307",
+        "document": "627feeb8e255da35a2d0215b91868d2e4ae8295d12ee5100446a1ad980a1b01f"
+      }
+    },
+    "removed_prefixes": {},
+    "output_sha256": "d46adc5a624c823e4455831dfca5d556f9df3a1b361333e7ee2a757d6081b9b6",
+    "proposed_rules": null,
+    "tokens": 0,
+    "calls": 0,
+    "model": null,
+    "elapsed_ms": 115.13
+  },
+  {
+    "file": "含超链接样本.docx",
+    "ok": true,
+    "errors": [],
+    "attempts": 1,
+    "gates": {
+      "schema": true,
+      "fingerprint": true,
+      "effective": true
+    },
+    "variant": "full",
+    "mode": "离线",
+    "input_sha256": "6f421b5ce5e1efbd0ff900ae61209a5f8fc93555dbbea0c5f516db13d5307311",
+    "history": [
+      {
+        "errors": [],
+        "retry_ids": []
+      }
+    ],
+    "evidence": {
+      "schema": true,
+      "fingerprint": true,
+      "effective": true,
+      "failed_ids": [],
+      "removed_prefixes": {},
+      "expected_counts": {
+        "math": 0,
+        "charts": 0,
+        "images": 0
+      },
+      "actual_counts": {
+        "math": 0,
+        "charts": 0,
+        "images": 0
+      },
+      "expected_hashes": {
+        "text": "abeae4f7aad58cf3892af9ca6a281f965be2cf97a452ad59b6380fcae0d47f7c",
+        "math": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "media": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "parts": "6dff9fbdfffc5375ee42e47cb132d222acb94c06c1b1ec80a9c753f8f0b90640",
+        "styles": "83360c0193cbf8c3a083ca9a595a93d19ecdbac7fa287e3de6eb06467632e307",
+        "document": "b2c73a98679983bb885c10aea3529e6fe77f5b25e6ec8432d85e32c0b43f4e23"
+      },
+      "actual_hashes": {
+        "text": "abeae4f7aad58cf3892af9ca6a281f965be2cf97a452ad59b6380fcae0d47f7c",
+        "math": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "media": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "parts": "6dff9fbdfffc5375ee42e47cb132d222acb94c06c1b1ec80a9c753f8f0b90640",
+        "styles": "83360c0193cbf8c3a083ca9a595a93d19ecdbac7fa287e3de6eb06467632e307",
+        "document": "b2c73a98679983bb885c10aea3529e6fe77f5b25e6ec8432d85e32c0b43f4e23"
+      }
+    },
+    "removed_prefixes": {},
+    "output_sha256": "a3080ef342082eecc3ddbfbb2f467e8907b62d0d9bb7d684d5e14b5fcaa3c3a1",
+    "proposed_rules": null,
+    "tokens": 0,
+    "calls": 0,
+    "model": null,
+    "elapsed_ms": 130.23
+  },
+  {
+    "file": "含页眉页脚样本.docx",
+    "ok": true,
+    "errors": [],
+    "attempts": 1,
+    "gates": {
+      "schema": true,
+      "fingerprint": true,
+      "effective": true
+    },
+    "variant": "full",
+    "mode": "离线",
+    "input_sha256": "9bde7633387674494fae9d85b6230509d937cb0ced071965a36096ef6c318246",
+    "history": [
+      {
+        "errors": [],
+        "retry_ids": []
+      }
+    ],
+    "evidence": {
+      "schema": true,
+      "fingerprint": true,
+      "effective": true,
+      "failed_ids": [],
+      "removed_prefixes": {},
+      "expected_counts": {
+        "math": 0,
+        "charts": 0,
+        "images": 0
+      },
+      "actual_counts": {
+        "math": 0,
+        "charts": 0,
+        "images": 0
+      },
+      "expected_hashes": {
+        "text": "1a7054248c02601a9d76e592ca1c258f14b0945ef348c638ca2c80da76b26d77",
+        "math": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "media": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "parts": "6c2721b58d2dd6f3b95ae2cc393b4e27890a3ec4d0dd705ca6f7c55b1393bb13",
+        "styles": "43f7e2f168c95e59550b7e96ebac1f354054280b50d62cf949eecf2d3dc01b6a",
+        "document": "695b3e09fa5a85ae2f8e2b1e1b02c58cb1570ca75525985303ea14c83df75f0b"
+      },
+      "actual_hashes": {
+        "text": "1a7054248c02601a9d76e592ca1c258f14b0945ef348c638ca2c80da76b26d77",
+        "math": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "media": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "parts": "6c2721b58d2dd6f3b95ae2cc393b4e27890a3ec4d0dd705ca6f7c55b1393bb13",
+        "styles": "43f7e2f168c95e59550b7e96ebac1f354054280b50d62cf949eecf2d3dc01b6a",
+        "document": "695b3e09fa5a85ae2f8e2b1e1b02c58cb1570ca75525985303ea14c83df75f0b"
+      }
+    },
+    "removed_prefixes": {},
+    "output_sha256": "4e594aadf1896afc3f4ef0c947de06fed6806e5bff4a7333feb11cdf075fd9f8",
+    "proposed_rules": null,
+    "tokens": 0,
+    "calls": 0,
+    "model": null,
+    "elapsed_ms": 102.54
+  },
+  {
+    "file": "标准正文样本.docx",
+    "ok": true,
+    "errors": [],
+    "attempts": 1,
+    "gates": {
+      "schema": true,
+      "fingerprint": true,
+      "effective": true
+    },
+    "variant": "full",
+    "mode": "离线",
+    "input_sha256": "3449035b8623589286a357b82ceb769a0aa536c298d03a369360e810a319284d",
+    "history": [
+      {
+        "errors": [],
+        "retry_ids": []
+      }
+    ],
+    "evidence": {
+      "schema": true,
+      "fingerprint": true,
+      "effective": true,
+      "failed_ids": [],
+      "removed_prefixes": {},
+      "expected_counts": {
+        "math": 0,
+        "charts": 0,
+        "images": 0
+      },
+      "actual_counts": {
+        "math": 0,
+        "charts": 0,
+        "images": 0
+      },
+      "expected_hashes": {
+        "text": "b78687bf69775b2600f72f69add674a7a2dfe8f1f877ae5d27cf8a759c5a4ab9",
+        "math": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "media": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "parts": "7521c2b039d8d0a5d4b1266746104b5352c82840906eb06bd882b05ddf5cc9ee",
+        "styles": "83360c0193cbf8c3a083ca9a595a93d19ecdbac7fa287e3de6eb06467632e307",
+        "document": "5cd3a57e6192316addc9090f5a23d51962155b80e79795409fa721788c84ae2e"
+      },
+      "actual_hashes": {
+        "text": "b78687bf69775b2600f72f69add674a7a2dfe8f1f877ae5d27cf8a759c5a4ab9",
+        "math": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "media": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "parts": "7521c2b039d8d0a5d4b1266746104b5352c82840906eb06bd882b05ddf5cc9ee",
+        "styles": "83360c0193cbf8c3a083ca9a595a93d19ecdbac7fa287e3de6eb06467632e307",
+        "document": "5cd3a57e6192316addc9090f5a23d51962155b80e79795409fa721788c84ae2e"
+      }
+    },
+    "removed_prefixes": {},
+    "output_sha256": "9e43195adff30c2291e3837d707a7a3125b5dbac3f8c075d34a7a52480a1c8c2",
+    "proposed_rules": null,
+    "tokens": 0,
+    "calls": 0,
+    "model": null,
+    "elapsed_ms": 119.55
+  },
+  {
+    "file": "样式与编号差异样本.docx",
+    "ok": true,
+    "errors": [],
+    "attempts": 1,
+    "gates": {
+      "schema": true,
+      "fingerprint": true,
+      "effective": true
+    },
+    "variant": "full",
+    "mode": "离线",
+    "input_sha256": "e12c48b0af573d624e4619ad2a10db6b2292574413f1ceaca8010d79901059ea",
+    "history": [
+      {
+        "errors": [],
+        "retry_ids": []
+      }
+    ],
+    "evidence": {
+      "schema": true,
+      "fingerprint": true,
+      "effective": true,
+      "failed_ids": [],
+      "removed_prefixes": {},
+      "expected_counts": {
+        "math": 0,
+        "charts": 0,
+        "images": 0
+      },
+      "actual_counts": {
+        "math": 0,
+        "charts": 0,
+        "images": 0
+      },
+      "expected_hashes": {
+        "text": "8ce367a897d358e80d98cca2a7fc471c753ecd5eca746d6e7e12618deb5eef58",
+        "math": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "media": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "parts": "40f321e2bd0d4b3b60902fb06fa545550ccfb46225a7c375bb4914550c5b7aa0",
+        "styles": "83360c0193cbf8c3a083ca9a595a93d19ecdbac7fa287e3de6eb06467632e307",
+        "document": "c224b60bf1d19861330c6513c4d5530db8b1a689dc32a99d137fd8e263ce6736"
+      },
+      "actual_hashes": {
+        "text": "8ce367a897d358e80d98cca2a7fc471c753ecd5eca746d6e7e12618deb5eef58",
+        "math": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "media": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "parts": "40f321e2bd0d4b3b60902fb06fa545550ccfb46225a7c375bb4914550c5b7aa0",
+        "styles": "83360c0193cbf8c3a083ca9a595a93d19ecdbac7fa287e3de6eb06467632e307",
+        "document": "c224b60bf1d19861330c6513c4d5530db8b1a689dc32a99d137fd8e263ce6736"
+      }
+    },
+    "removed_prefixes": {},
+    "output_sha256": "08605a15c5ca1c15dc6c4806952bb651b43a541a4001ae76ebeb0e43a85dc982",
+    "proposed_rules": null,
+    "tokens": 0,
+    "calls": 0,
+    "model": null,
+    "elapsed_ms": 139.87
+  },
+  {
+    "file": "脏文档样本.docx",
+    "ok": true,
+    "errors": [],
+    "attempts": 1,
+    "gates": {
+      "schema": true,
+      "fingerprint": true,
+      "effective": true
+    },
+    "variant": "full",
+    "mode": "离线",
+    "input_sha256": "b80244ebecbe41fedea7a953b2e56bfc883c0dce2ad1f91855f58ae03d491555",
+    "history": [
+      {
+        "errors": [],
+        "retry_ids": []
+      }
+    ],
+    "evidence": {
+      "schema": true,
+      "fingerprint": true,
+      "effective": true,
+      "failed_ids": [],
+      "removed_prefixes": {},
+      "expected_counts": {
+        "math": 0,
+        "charts": 0,
+        "images": 0
+      },
+      "actual_counts": {
+        "math": 0,
+        "charts": 0,
+        "images": 0
+      },
+      "expected_hashes": {
+        "text": "740cf3fd6dbbf683bb4bc90e5147ac26b1669493895638c9a52c5f5438d6a046",
+        "math": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "media": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "parts": "40f321e2bd0d4b3b60902fb06fa545550ccfb46225a7c375bb4914550c5b7aa0",
+        "styles": "83360c0193cbf8c3a083ca9a595a93d19ecdbac7fa287e3de6eb06467632e307",
+        "document": "f5abba9316d27fb3248c4fd6a54df50b684ff3691a04ec57c526dbbfbde7fffd"
+      },
+      "actual_hashes": {
+        "text": "740cf3fd6dbbf683bb4bc90e5147ac26b1669493895638c9a52c5f5438d6a046",
+        "math": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "media": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "parts": "40f321e2bd0d4b3b60902fb06fa545550ccfb46225a7c375bb4914550c5b7aa0",
+        "styles": "83360c0193cbf8c3a083ca9a595a93d19ecdbac7fa287e3de6eb06467632e307",
+        "document": "f5abba9316d27fb3248c4fd6a54df50b684ff3691a04ec57c526dbbfbde7fffd"
+      }
+    },
+    "removed_prefixes": {},
+    "output_sha256": "056ddba1ca7365b7c4be26a6c0dfe480aee8003295b5ab3c15df987e23794ceb",
+    "proposed_rules": null,
+    "tokens": 0,
+    "calls": 0,
+    "model": null,
+    "elapsed_ms": 105.41
+  },
+  {
+    "file": "高风险复杂样本.docx",
+    "ok": true,
+    "errors": [],
+    "attempts": 1,
+    "gates": {
+      "schema": true,
+      "fingerprint": true,
+      "effective": true
+    },
+    "variant": "full",
+    "mode": "离线",
+    "input_sha256": "1c9026630a9a9e01bb2cbc6e1b78f1e85c805c10a938ac77223c153530fbae65",
+    "history": [
+      {
+        "errors": [],
+        "retry_ids": []
+      }
+    ],
+    "evidence": {
+      "schema": true,
+      "fingerprint": true,
+      "effective": true,
+      "failed_ids": [],
+      "removed_prefixes": {},
+      "expected_counts": {
+        "math": 0,
+        "charts": 0,
+        "images": 1
+      },
+      "actual_counts": {
+        "math": 0,
+        "charts": 0,
+        "images": 1
+      },
+      "expected_hashes": {
+        "text": "b713b229208a568503729f35b1b43321f1db11aeb7fa0233c3988415f1168e3e",
+        "math": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "media": "a64ae440efda86ea768d5672b788dbcfb777240a13b29e47a44c7e031d0e79ae",
+        "parts": "9d3ff327cbbb040eb092216e237363606f605f2e087e842bb7f48256afc7f11d",
+        "styles": "83360c0193cbf8c3a083ca9a595a93d19ecdbac7fa287e3de6eb06467632e307",
+        "document": "9e9fafa7ec995b608b8018999ff824ae949d1ac07d8032512d927bb4beeda6bb"
+      },
+      "actual_hashes": {
+        "text": "b713b229208a568503729f35b1b43321f1db11aeb7fa0233c3988415f1168e3e",
+        "math": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "media": "a64ae440efda86ea768d5672b788dbcfb777240a13b29e47a44c7e031d0e79ae",
+        "parts": "9d3ff327cbbb040eb092216e237363606f605f2e087e842bb7f48256afc7f11d",
+        "styles": "83360c0193cbf8c3a083ca9a595a93d19ecdbac7fa287e3de6eb06467632e307",
+        "document": "9e9fafa7ec995b608b8018999ff824ae949d1ac07d8032512d927bb4beeda6bb"
+      }
+    },
+    "removed_prefixes": {},
+    "output_sha256": "088a5e426a6238318b003210fe60ee78d05eae61a9c603191ab8ea38c7e7435e",
+    "proposed_rules": null,
+    "tokens": 0,
+    "calls": 0,
+    "model": null,
+    "elapsed_ms": 139.58
+  }
+]

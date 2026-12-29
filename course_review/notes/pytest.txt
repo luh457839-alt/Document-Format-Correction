@@ -1,0 +1,51 @@
+﻿============================= test session starts =============================
+platform win32 -- Python 3.13.9, pytest-9.2.0, pluggy-1.7.0 -- D:\Document Format Correction\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\Document Format Correction
+configfile: pyproject.toml
+plugins: anyio-4.16.0, langsmith-0.18.3
+collecting ... collected 38 items
+
+course_review/test_benchmark.py::BenchmarkTests::test_external_measurement PASSED [  2%]
+course_review/test_benchmark.py::BenchmarkTests::test_labels_and_injection PASSED [  5%]
+course_review/test_benchmark.py::BenchmarkTests::test_offline_cli_outputs PASSED [  7%]
+course_review/test_perception.py::PerceptionTest::test_anchor_stability_and_isolation PASSED [ 10%]
+course_review/test_perception.py::PerceptionTest::test_cascade PASSED    [ 13%]
+course_review/test_perception.py::PerceptionTest::test_columns PASSED    [ 15%]
+course_review/test_perception.py::PerceptionTest::test_document_relative_features PASSED [ 18%]
+course_review/test_perception.py::PerceptionTest::test_fonts_in_mixed_run PASSED [ 21%]
+course_review/test_perception.py::PerceptionTest::test_manual_toc PASSED [ 23%]
+course_review/test_perception.py::PerceptionTest::test_no_default_styles_and_empty_runs PASSED [ 26%]
+course_review/test_perception.py::PerceptionTest::test_outline_numbering_and_inline PASSED [ 28%]
+course_review/test_perception.py::PerceptionTest::test_table_anchor_and_east_asian_font PASSED [ 31%]
+course_review/test_perception.py::PerceptionTest::test_unstyled_code PASSED [ 34%]
+course_review/test_web.py::ReviewPageTests::test_demo_review_is_offline_even_when_model_is_configured PASSED [ 36%]
+course_review/test_web.py::ReviewPageTests::test_explicit_opt_in PASSED  [ 39%]
+course_review/test_web.py::ReviewPageTests::test_failed_gate_blocks_output_and_retains_audit PASSED [ 42%]
+course_review/test_web.py::ReviewPageTests::test_invalid_requests_are_rejected 
+course_review/test_web.py::ReviewPageTests::test_invalid_requests_are_rejected PASSED [ 44%]
+course_review/test_web.py::ReviewPageTests::test_upload_limit PASSED     [ 47%]
+course_review/test_workflow.py::test_xsd_rejects_duplicate_style PASSED  [ 50%]
+course_review/test_workflow.py::test_rule_scope PASSED                   [ 52%]
+course_review/test_workflow.py::test_graph_and_rollback PASSED           [ 55%]
+course_review/test_workflow.py::test_topology PASSED                     [ 57%]
+course_review/test_workflow.py::test_model_cannot_silently_override_explicit_style PASSED [ 60%]
+course_review/test_workflow.py::test_wrong_outline_and_list PASSED       [ 63%]
+course_review/test_workflow.py::test_partial_bold_and_list_survive PASSED [ 65%]
+course_review/test_workflow.py::test_mixed_script_gate PASSED            [ 68%]
+course_review/test_workflow.py::test_retries_with_bad_fingerprint_even_without_details PASSED [ 71%]
+course_review/test_workflow.py::test_numbering_conflict_does_not_cascade PASSED [ 73%]
+course_review/test_workflow.py::test_mismatched_child_requires_evidence PASSED [ 76%]
+course_review/test_writer.py::WriterTest::test_add_missing_heading PASSED [ 78%]
+course_review/test_writer.py::WriterTest::test_conflicting_overrides_expose_style_values PASSED [ 81%]
+course_review/test_writer.py::WriterTest::test_format_and_protected_runs PASSED [ 84%]
+course_review/test_writer.py::WriterTest::test_missing_anchor_cannot_be_regenerated_during_verification PASSED [ 86%]
+course_review/test_writer.py::WriterTest::test_numbering PASSED          [ 89%]
+course_review/test_writer.py::WriterTest::test_object_counts_and_mutations 
+course_review/test_writer.py::WriterTest::test_object_counts_and_mutations PASSED [ 92%]
+course_review/test_writer.py::WriterTest::test_style_inheritance_survives_reassignment PASSED [ 94%]
+course_review/test_writer.py::WriterTest::test_style_only_and_retry PASSED [ 97%]
+course_review/test_writer.py::WriterTest::test_tampering 
+course_review/test_writer.py::WriterTest::test_tampering PASSED          [100%]
+
+=================== 38 passed, 11 subtests passed in 10.56s ===================
