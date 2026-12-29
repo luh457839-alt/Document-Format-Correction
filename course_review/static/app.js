@@ -753,7 +753,8 @@ function render(record) {
   byId('execution').textContent = audit.execution_compliance || (ready ? '通过' : '未通过');
   byId('compliance').textContent = audit.template_compliance || (template ? '未完成校验' : '未提供模板');
   byId('stats').textContent = [rows.length + ' 个段落', attempts ? attempts+' 次尝试' : '',
-    Math.round(elapsed_ms || 0) + ' ms', policies[audit.mode], audit.model || audit.model_mode, tokens == null ? '' : tokens + ' tokens',
+    Math.round(elapsed_ms || 0) + ' ms', policies[audit.mode], audit.provider, audit.model || audit.model_mode,
+    tokens == null ? '' : tokens + ' tokens',
     audit.reused ? '已复用上次分析' : ''].filter(Boolean).join(' · ');
   const checks = byId('gates');
   checks.replaceChildren();
@@ -924,7 +925,6 @@ async function initialize() {
   }
   const config = await request('/api/config');
   showComparison();
-  configured = config.configured;
   defaults = config.instruction;
   rules.value = defaults;
   rules.oninput = resetAnalysis;
@@ -932,7 +932,10 @@ async function initialize() {
     rules.value = defaults;
     resetAnalysis();
   };
-  settings = initModelSettings(config, (values, modelChanged) => {
+  settings = await initModelSettings(config, (values, modelChanged) => {
+    configured = values.configured;
+    model.dataset.provider = values.provider;
+    model.disabled = !configured;
     if (!rendered) mode.value = values.mode;
     if (modelChanged || !rendered) {
       model.checked = values.enabled;
@@ -942,10 +945,11 @@ async function initialize() {
     updateSelection();
     updateScope();
   });
+  configured = settings.defaults.configured;
   mode.value = settings.defaults.mode;
   model.disabled = !configured;
   model.checked = settings.defaults.enabled;
-  model.dataset.provider = config.provider;
+  model.dataset.provider = settings.defaults.provider;
   updateSelection();
   describeMode();
   model.onchange = () => {

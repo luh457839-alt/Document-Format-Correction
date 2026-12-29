@@ -7,14 +7,14 @@ from hashlib import sha256
 from pathlib import Path
 from threading import Lock
 
-from fastapi import Body, FastAPI, Form, HTTPException, Response, UploadFile
+from fastapi import Body, Depends, FastAPI, Form, HTTPException, Request, Response, UploadFile
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from .agent import Adviser, valid_model_id
 from .workflow import DEFAULT_INSTRUCTION, review
 from .operations import MODES
-from . import versions
+from . import sites, versions
 from .visual import router as visual_router
 
 STATIC = Path(__file__).with_name('static')
@@ -66,35 +66,111 @@ def config():
     }
 
 
-def _check_model(model_id, provider):
-    settings = config()
-    if not settings['configured']:
-        raise HTTPException(422, '请先在服务端配置模型或使用本机规则。')
-    if provider and provider != (settings['provider'] or 'OpenAI 兼容接口'):
-        raise HTTPException(409, '服务端模型站点已变更，请刷新页面后重新确认。')
+def _check_model(model_id, provider, site_id=None):
+    if os.getenv('COURSE_OFFLINE') == '1':
+        raise HTTPException(403, '本次服务仅使用本机规则。')
     if model_id is not None and not valid_model_id(model_id):
         raise HTTPException(422, '模型名称无效，请从列表选择或填写模型 ID。')
+    site = None
+    if site_id and site_id != 'default':
+        site = sites.connection(site_id)
+        expected = site.name
+    else:
+        settings = config()
+        if not settings['configured']:
+            raise HTTPException(422, '请在模型设置中添加站点或使用本机规则。')
+        expected = settings['provider'] or 'OpenAI 兼容接口'
+    if provider and provider != expected:
+        raise HTTPException(409, '服务端模型站点已变更，请刷新页面后重新确认。')
+    return site
+
+
+def _local_settings(request: Request):
+    origin = request.headers.get('origin')
+    if origin and origin != str(request.base_url).rstrip('/'):
+        raise HTTPException(403, '请从当前工作台配置模型站点。')
+    if os.getenv('COURSE_OFFLINE') == '1':
+        raise HTTPException(403, '服务以 --offline 启动，本次仅使用本机规则。')
+
+
+@app.get('/api/sites')
+def site_catalog():
+    return sites.catalog(config())
+
+
+async def _site_form(request: Request):
+    _local_settings(request)
+    async with request.form(max_files=1, max_fields=16, max_part_size=16384) as supplied:
+        values = dict(supplied)
+        upload = values.pop('key_file', None)
+        if any(not isinstance(v, str) for v in values.values()):
+            raise HTTPException(422, '请检查站点配置。')
+        key = values.pop('api_key', '').strip()
+        if upload:
+            if key or isinstance(upload, str) or not (upload.filename or '').lower().endswith('.txt'):
+                raise HTTPException(422, '请填写 API Key 或选择一个 .txt 密钥文件。')
+            data = await upload.read(16385)
+            try:
+                key = data.decode('utf-8-sig').strip()
+            except UnicodeError:
+                raise HTTPException(422, '密钥文件应为 UTF-8 编码。') from None
+            if len(data) > 16384 or not key:
+                raise HTTPException(422, '请上传包含一个密钥的 .txt 文件，最大 16 KiB。')
+    return values, key
+
+
+def _model_target(request: Request, form=Depends(_site_form)):
+    values, key = form
+    site_id = values.get('site_id') or 'default'
+    listing = request.url.path == '/api/models'
+    model_id = values.get('model_id') or None
+    if site_id == 'new' or key or values.keys() & {'base_url', 'name', 'clear_key'}:
+        site = sites.connection(site_id, fields=values, key=key,
+                                clear=values.get('clear_key') == 'true', listing=listing)
+        return site.model or 'model-list', site
+    return model_id, _check_model(model_id, values.get('provider'), site_id)
+
+
+@app.post('/api/sites')
+def save_site(form=Depends(_site_form)):
+    values, key = form
+    site = sites.connection(values.get('site_id') or 'new', fields=values, key=key,
+                            clear=values.get('clear_key') == 'true')
+    return {'site': sites.save(site)}
+
+
+@app.delete('/api/sites/{site_id}')
+def delete_site(site_id: str, request: Request):
+    _local_settings(request)
+    sites.delete(site_id)
+    return {'ok': True}
 
 
 @app.get('/api/models')
-def model_options():
-    _check_model(None, None)
+@app.post('/api/models')
+def model_options(target=Depends(_model_target)):
+    model_id, site = target
+    adviser = None
     try:
-        client = Adviser().client.root_client.with_options(timeout=15)
+        adviser = Adviser(model_id, site=site)
+        client = adviser.client.root_client.with_options(timeout=min(15, site.timeout) if site else 15)
         models = sorted({item.id for item in client.models.list() if valid_model_id(item.id)})
     except Exception as exc:
         status = getattr(exc, 'status_code', None)
         message = f'站点返回 HTTP {status}。' if isinstance(status, int) else ''
         raise HTTPException(502, message + '无法获取模型列表，请检查服务配置或手动填写模型名称。') from None
+    finally:
+        if site and adviser:
+            adviser.close()
     return {'models': models}
 
 
 @app.post('/api/model-test')
-def test_model(model_id: str | None = Form(None), provider: str | None = Form(None)):
-    _check_model(model_id, provider)
+def test_model(target=Depends(_model_target)):
+    model_id, site = target
     adviser = None
     try:
-        adviser = Adviser(model_id)
+        adviser = Adviser(model_id, site=site)
         adviser.rules('正文小四宋体')
         # rules() may use the deterministic parser. The probe must check the model's own output.
         ok = adviser.proposed_rules == {'0': {'font': '宋体', 'size': 12}}
@@ -105,6 +181,9 @@ def test_model(model_id: str | None = Form(None), provider: str | None = Form(No
     except Exception:
         ok = False
         message = '模型测试失败，请检查模型名称和结构化调用配置。'
+    finally:
+        if site and adviser:
+            adviser.close()
     return dict(ok=ok, message=message, calls=adviser.calls if adviser else 0,
                 tokens=adviser.tokens if adviser else 0)
 
@@ -204,9 +283,9 @@ def _snapshot(file, version_id, digest):
 def inspect_report(instruction: str = Form(), scope: str = Form('{}'), use_model: bool = Form(False),
                    file: UploadFile | None = None, version_id: str | None = Form(None),
                    template: UploadFile | None = None, digest: str = Form(''),
-                   model_id: str | None = Form(None), provider: str | None = Form(None)):
-    if use_model:
-        _check_model(model_id, provider)
+                   model_id: str | None = Form(None), provider: str | None = Form(None),
+                   site_id: str | None = Form(None)):
+    site = _check_model(model_id, provider, site_id) if use_model else None
     data, stored = _snapshot(file, version_id, digest)
     with exclusive(data, stored):
         from .inspection import inspect_document
@@ -218,7 +297,7 @@ def inspect_report(instruction: str = Form(), scope: str = Form('{}'), use_model
         try:
             check_package(data, validate=False)
             result = inspect_document(data, instruction.strip(), raw_template, use_model, request_scope,
-                                      model_id=model_id)
+                                      model_id=model_id, site=site)
         except ValueError as exc:
             raise HTTPException(422, str(exc)[:400]) from None
         return dict(result, input_sha256=sha256(data).hexdigest(), version_id=version_id)
@@ -275,7 +354,8 @@ def run_review(file: UploadFile | None = None, instruction: str | None = Form(No
                numbers: str | None = Form(None), decisions: str | None = Form(None),
                edits: str | None = Form(None), parent_id: str | None = Form(None),
                mode: str | None = Form(None), request_id: str | None = Form(None),
-               model_id: str | None = Form(None), provider: str | None = Form(None)):
+               model_id: str | None = Form(None), provider: str | None = Form(None),
+               site_id: str | None = Form(None)):
     stored = _version_call(versions.load, parent_id) if parent_id else None
     previous = stored['audit'] if stored else {}
     if mode is not None and mode not in MODES:
@@ -316,8 +396,7 @@ def run_review(file: UploadFile | None = None, instruction: str | None = Form(No
     use_model = bool(use_model)
     if not instruction and raw_template is None:
         raise HTTPException(422, '请上传 Word 模板或填写格式规范。')
-    if use_model and not previous:
-        _check_model(model_id, provider)
+    site = _check_model(model_id, provider, site_id) if use_model and not previous else None
 
     def selections(raw, name):
         return parse_choices(raw) if raw is not None else previous.get(name, {})
@@ -336,8 +415,16 @@ def run_review(file: UploadFile | None = None, instruction: str | None = Form(No
         if (model_id and model_id != previous['model']) or (provider and provider != previous['provider']):
             raise HTTPException(409, '模型与已保存分析不一致，请使用原模型续审或发起新的审查。')
         options['saved_model'] = (previous['provider'], previous['model'])
-    elif use_model and model_id:
-        options['model_id'] = model_id
+        saved_site = previous.get('model_site')
+        if site_id and site_id != (saved_site['id'] if saved_site else 'default'):
+            raise HTTPException(409, '此站点与原审查不一致，请新建审查。')
+        if saved_site:
+            options['saved_model'] += (saved_site['id'],)
+    elif use_model:
+        if site:
+            options['site'] = site
+        if model_id:
+            options['model_id'] = model_id
     if raw_template is not None:
         options['template'] = raw_template
     if mode:
@@ -355,12 +442,16 @@ def run_review(file: UploadFile | None = None, instruction: str | None = Form(No
         params = [parent_id, filename, sha256(data).hexdigest(), instruction, use_model,
                   sha256(raw_template).hexdigest() if raw_template is not None else None,
                   mode or 'hybrid', resume_id, choices, numbering, approvals, attributes]
-        if use_model and not previous and model_id:
+        if site:
+            params.append([site.id, model_id or site.model])
+        elif use_model and not previous and model_id:
             params.append([config()['provider'], model_id])
         digest = sha256(json.dumps(params, sort_keys=True).encode()).hexdigest()
         if cached := _cached(request_id, digest):
             return cached
         audit, output = review(data, instruction, use_model=use_model, interactive=True, **options)
+        if previous.get('model_site'):
+            audit['model_site'] = previous['model_site']
         if request_id:
             audit['request_digest'] = digest
         if from_manual:

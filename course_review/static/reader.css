@@ -130,20 +130,45 @@ form,#workspace,#ask,#local { padding:18px 19px; }
 #editRules,#retry,#restart { margin:4px 12px 10px 0; }
 #error button { display:block; margin-top:6px; }
 #openSettings { margin-left:auto; }
-#modelSettings { width:min(430px,94vw); padding:22px; }
+#modelSettings { width:min(500px,94vw); padding:0 22px; max-height:92dvh; overflow-y:auto; }
 #modelSettings h1 { font-size:18px; }
-#modelSettings .line { margin:16px 0 8px; }
-#modelSettings .line:first-child { margin-top:0; }
-#modelSettings>.line:last-child { margin-bottom:0; padding-top:14px; border-top:1px solid var(--line); }
-#modelSettings .primary { width:auto; padding:8px 18px; }
+#modelSettings .line { margin:14px 0 7px; }
+#modelSettings .settingsHead, #modelSettings .settingsFoot { position:sticky; z-index:2; background:white; margin:0; padding:15px 0; }
+#modelSettings .settingsHead { top:0; border-bottom:1px solid var(--line); }
+#modelSettings .settingsFoot { bottom:0; border-top:1px solid var(--line); }
+#modelSettings .primary { width:auto; padding:8px 16px; margin:0; }
 #modelSettings .probe { justify-content:flex-start; margin-top:10px; }
-#modelSettings .probe small { font-size:12px; }
-#closeSettings { font-size:21px; color:var(--muted); }
-#modelId { width:100%; border:1px solid #cfd8e9; background:white; border-radius:7px; padding:8px 10px; }
-#modelOptions { width:100%; margin-top:7px; }
-#modelSource { margin-bottom:20px; }
+#modelSettings .probe small { margin:0; }
+#modelSettings small { font-size:12px; margin:6px 0 0; }
+#modelSettings label { font-size:13px; font-weight:550; }
+#modelSettings .siteActions { display:flex; gap:12px; }
+#modelSettings .siteColumns { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+#modelSettings :is(input:not([type=checkbox],[type=file]),select) { max-width:100%; width:100%; border:1px solid #cfd8e9; background:white; border-radius:7px; padding:8px 9px; min-width:0; font-weight:400; }
+#modelSettings :is(#siteEditor,#advancedSettings) label:not(.importKey,.check) { display:block; margin-top:10px; }
+#modelSettings :is(#siteEditor,#advancedSettings) label :is(input:not([type=checkbox],[type=file]),select) { margin-top:5px; }
+#modelSettings #siteEditor .line label { margin-top:0; }
+#modelSettings #defaultMode { width:auto; }
+#modelSettings .importKey { position:relative; cursor:pointer; color:var(--blue); }
+#modelSettings .importKey:focus-within { outline:2px solid var(--blue); outline-offset:2px; }
+#modelSettings #keyFile { cursor:pointer; position:absolute; inset:0; opacity:0; width:100%; height:100%; }
+#modelSettings #fileReady { font-size:13px; background:#edf2ff; padding:8px; border-radius:7px; margin:0; }
+#modelSettings #siteEditor { border-radius:9px; padding:2px 12px 12px; background:#f4f7fb; margin:10px 0; }
+#modelSettings #deleteSite { color:var(--rust); }
+#modelSettings #clearKeyRow { margin-top:8px; }
+#modelSettings #closeSettings { font-size:21px; color:var(--muted); }
+#modelSettings #modelOptions { margin-top:7px; }
+#modelSettings #modelSource { margin:10px 0; }
+#modelSettings #modelFields { padding-bottom:10px; }
+#modelSettings #advancedSettings { border:0; margin:8px 0; padding:0; }
+#modelSettings summary { cursor:pointer; font-weight:500; font-size:13px; color:var(--blue); }
+#modelSettings input,#modelSettings select,#modelSettings #modelResult { scroll-margin-block:75px; }
 #modelResult { background:var(--blue-soft); padding:9px 12px; border-radius:6px; color:#2c4c90; }
 #modelResult[data-error=true] { background:#fff1e6; color:#8c4617; }
+@media (max-width:460px) {
+  #modelSettings { padding-inline:14px; }
+  #modelSettings .siteActions { gap:9px; }
+  #modelSettings .siteColumns { grid-template-columns:minmax(0,1fr); gap:0; }
+}
 #local .opActions[inert] { display:none; }
 #local .reviewLine>span { width:100%; }
 #findings h2 { line-height:1.65; }

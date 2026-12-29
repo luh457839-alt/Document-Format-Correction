@@ -38,7 +38,7 @@ class Context:
     adviser: Adviser | None
     output: bytes | None = None
     interactive: bool = False
-    model_identity: tuple[str | None, str | None] = (None, None)
+    model_identity: tuple[str | None, ...] = (None, None)
 
     def observations(self, shallow=False):
         return scan(Document(BytesIO(self.original)), shallow=shallow)
@@ -329,7 +329,7 @@ def _report(audit, ctx, state, token):
 def review(data: bytes, instruction: str = '', *, use_model=False, variant='full',
            overrides: dict[str, int] | None = None, template: bytes | None = None,
            numbers: dict[str,str] | None = None, interactive=False, resume_id='',
-           mode=None, decisions=None, edits=None, saved_model=None, model_id=None):
+           mode=None, decisions=None, edits=None, saved_model=None, model_id=None, site=None):
     started = perf_counter()
     ctx = Context(data, template, instruction.strip(), None)
     policy = mode if mode is not None else 'hybrid'
@@ -364,8 +364,11 @@ def review(data: bytes, instruction: str = '', *, use_model=False, variant='full
                 # Recovery starts at the human node, so no live client is needed.
                 ctx.model_identity = saved_model
             else:
-                ctx.adviser = Adviser(model_id) if model_id else Adviser()
+                ctx.adviser = Adviser(model_id, site=site) if site else Adviser(model_id)
                 ctx.model_identity = (ctx.adviser.provider, ctx.adviser.model)
+                if site:
+                    ctx.model_identity += (site.id,)
+                    audit['model_site'] = site.public()
         choices = dict(overrides=overrides, numbers=numbers, mode=policy, decisions=decisions, edits=edits)
         state, token = _run(ctx, choices, variant, interactive, resume_id)
         audit['reused'] = bool(resume_id)
@@ -376,6 +379,9 @@ def review(data: bytes, instruction: str = '', *, use_model=False, variant='full
         audit['errors'] = [str(exc)[:500]]
     except Exception as exc:
         audit['errors'] = [f'审查中止，原件保留 ({type(exc).__name__})']
+    finally:
+        if site and ctx.adviser:
+            ctx.adviser.close()
     adviser = ctx.adviser
     audit.update(provider=ctx.model_identity[0], tokens=adviser.tokens if adviser else 0,
                  calls=adviser.calls if adviser else 0, model=ctx.model_identity[1],

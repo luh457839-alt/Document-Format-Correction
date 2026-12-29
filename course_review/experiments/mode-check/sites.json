@@ -1,0 +1,38 @@
+{
+  "models": 10,
+  "probe": {
+    "ok": true,
+    "message": "结构化调用通过，正确识别宋体、12 磅。",
+    "calls": 1,
+    "tokens": 1241
+  },
+  "inspect": {
+    "tokens": 293,
+    "calls": 1,
+    "summary": "范围内 24 个内容块，发现 14 项明确差异、0 项需复核。"
+  },
+  "review": {
+    "calls": 2,
+    "tokens": 2240,
+    "status": "partial",
+    "counts": {
+      "pending": 2,
+      "blocked": 32,
+      "applied": 16
+    },
+    "gates": {
+      "schema": true,
+      "fingerprint": true,
+      "effective": true
+    },
+    "sha256": "77e21f9c7a67b0729e10ba62b6fe7673f902d29f0a10bd1a4ee7daba962b83c3"
+  },
+  "continuation": {
+    "calls": 0,
+    "reused": true,
+    "counts": {
+      "applied": 50
+    }
+  },
+  "errors": []
+}

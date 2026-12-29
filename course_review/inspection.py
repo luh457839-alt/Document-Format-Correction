@@ -476,7 +476,7 @@ def _classify(data, blocks, selected, spec, adviser):
 
 
 def inspect_document(data: bytes, instruction: str, template: bytes | None, use_model: bool, scope: dict,
-                     *, model_id=None) -> dict:
+                     *, model_id=None, site=None) -> dict:
     """Audit only selected formatting and structural properties, without materializing a DOCX."""
     audit = dict(findings=[], checked=[], unsupported=[], summary='', rules={}, warnings=[], errors=[],
                  ok=False, tokens=0, calls=0, model=None, provider=None)
@@ -495,7 +495,11 @@ def inspect_document(data: bytes, instruction: str, template: bytes | None, use_
         kind = scope.get('type', 'all')
         checks, spec = _parse(text, template, kind, audit)
         if use_model and selected:
-            adviser = Adviser(model_id) if model_id else Adviser()
+            if site:
+                adviser = Adviser(model_id, site=site)
+                audit['model_site'] = site.public()
+            else:
+                adviser = Adviser(model_id) if model_id else Adviser()
             intent = adviser.ask(InspectionIntent, '仅识别文档排版和结构检查类别，禁止内容评价。'
                                  'format 明确格式，outline 大纲层级，numbering 章号，toc 目录，'
                                  'captions 图表题注，references 图表引用，bibliography 参考文献，'
@@ -540,6 +544,9 @@ def inspect_document(data: bytes, instruction: str, template: bytes | None, use_
     except ValueError as exc:
         audit['errors'].append(str(exc))
         audit['summary'] = str(exc)
+    finally:
+        if site and adviser:
+            adviser.close()
     if adviser:
         audit.update(tokens=adviser.tokens, calls=adviser.calls, provider=adviser.provider, model=adviser.model)
     return audit

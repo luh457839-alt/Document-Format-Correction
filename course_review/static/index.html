@@ -26,19 +26,48 @@
     <p id="historyMessage" role="status"></p><div id="versionList"></div>
   </dialog>
   <dialog id="modelSettings" aria-labelledby="settingsTitle">
-    <div class="line"><h1 id="settingsTitle">模型与审查设置</h1><button id="closeSettings" aria-label="关闭设置">×</button></div>
-    <p id="modelSource"></p>
+    <div class="line settingsHead"><h1 id="settingsTitle">模型与审查设置</h1><button id="closeSettings" aria-label="关闭设置">×</button></div>
     <fieldset id="modelFields">
-      <div class="line"><label for="modelId">模型名称</label><button id="listModels">获取模型列表</button></div>
-      <input id="modelId" maxlength="128" autocomplete="off" spellcheck="false" placeholder="模型 ID">
-      <select id="modelOptions" hidden aria-label="站点模型列表"></select>
-      <div class="line probe"><button id="testModel" class="quiet">测试模型</button><small>用“正文小四宋体”验证一次结构化调用。</small></div>
+      <div id="siteControls">
+        <div class="line"><label for="siteId">服务站点</label>
+          <div class="siteActions"><button id="newSite">＋ 新建</button><button id="editSite" hidden>编辑</button><button id="deleteSite" hidden>删除</button><button id="cancelSite" hidden>取消编辑</button></div>
+        </div>
+        <select id="siteId"></select>
+      </div>
+      <small id="modelSource"></small>
+      <div id="siteEditor" hidden>
+        <div class="siteColumns">
+          <label>接口预设<select id="sitePreset"></select></label>
+          <label>站点名称<input id="siteName" maxlength="60" autocomplete="off" placeholder="给站点命名"></label>
+        </div>
+        <label>接口地址（Base URL）<input id="baseUrl" type="url" autocomplete="off" spellcheck="false" placeholder="https://example.com/v1"></label>
+        <div class="line"><label for="apiKey">API Key</label>
+          <label class="importKey">从 TXT 导入<input type="file" id="keyFile" accept=".txt,text/plain"></label>
+        </div>
+        <input id="apiKey" type="password" autocomplete="new-password" spellcheck="false" placeholder="输入密钥或导入 TXT">
+        <div id="fileReady" class="line" hidden>已选择密钥文件<button id="removeKeyFile">移除文件</button></div>
+        <label id="clearKeyRow" class="check" hidden><input type="checkbox" id="clearKey">清除已保存的本机密钥</label>
+        <small id="keyHint"></small>
+      </div>
+      <div id="modelConnection">
+        <div class="line"><label for="modelId">模型名称</label><button id="listModels">获取模型列表</button></div>
+        <input id="modelId" maxlength="128" autocomplete="off" spellcheck="false" placeholder="模型 ID">
+        <select id="modelOptions" hidden aria-label="站点模型列表"></select>
+        <details id="advancedSettings" hidden>
+          <summary>高级设置</summary>
+          <div class="siteColumns">
+            <label>温度（0–2）<input type="number" id="temperature" min="0" max="2" step="any" required></label>
+            <label>超时（秒）<input type="number" id="timeout" min="5" max="600" step="1" required></label>
+          </div>
+          <label>结构化输出<select id="method"><option value="function_calling">工具调用 · function_calling</option><option value="json_schema">JSON 模式 · json_schema</option></select></label>
+        </details>
+        <div class="line probe"><button id="testModel" class="quiet">测试模型</button><small>用“正文小四宋体”验证一次结构化调用。</small></div>
+      </div>
       <p id="modelResult" role="status" hidden></p>
-      <label class="line"><span>新建审查时启用模型辅助</span><input type="checkbox" id="defaultModel"></label>
+      <label class="line" id="defaultModelRow"><span>新建审查时启用模型辅助</span><input type="checkbox" id="defaultModel"></label>
+      <div class="line"><label for="defaultMode">默认审查模式</label><select id="defaultMode"></select></div>
     </fieldset>
-    <div class="line"><label for="defaultMode">默认审查模式</label><select id="defaultMode"></select></div>
-    <small>偏好保存在当前浏览器。更换站点或密钥文件请使用服务启动参数。</small>
-    <div class="line"><button id="resetSettings">恢复服务默认值</button><button class="primary" id="applySettings">保存设置</button></div>
+    <div class="line settingsFoot"><button id="resetSettings">恢复服务默认值</button><button class="primary" id="applySettings">保存设置</button></div>
   </dialog>
 
   <div class="ribbon">
