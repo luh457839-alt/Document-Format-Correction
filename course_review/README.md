@@ -8,6 +8,8 @@
 
 浏览器打开 http://127.0.0.1:8765 ，点击“使用示例报告”，检查规范后点“审查并修复”。左右大纲按原段落对齐。用户可对照原文逐段更正角色，从同一份原件重新修复，导出 JSON 审计单并下载三项校验通过的 DOCX，再以修复稿复查。人工指定层级冲突时请根据提示同时确认父标题与编号。Ctrl+C 停止服务。旧版 launch_gui.bat 仍指向历史 Gradio 项目。
 
+当前交付证据见 [线上能力与消融结果](notes/线上验收.md)、[独立测试集人工复核](notes/人工复核.md) 和 [Word 与 LibreOffice 验收](notes/渲染验收.md)。
+
 ## 新环境安装
 
 测试版本为 Windows、CPython 3.13.9。可用 uv 在根目录执行以下命令。Linux 激活脚本为 source .venv/bin/activate，也可以用 python -m venv 和 python -m pip install -r course_review/requirements.txt 安装。
