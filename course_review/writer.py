@@ -1,5 +1,6 @@
 """Apply reviewed rules to main-story paragraphs and verify the serialized package."""
 
+import json
 import re
 from collections import Counter
 from hashlib import sha256
@@ -8,17 +9,16 @@ from zipfile import ZipFile
 
 from docx import Document
 from docx.enum.style import WD_STYLE_TYPE
-from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.opc.constants import RELATIONSHIP_TYPE as RT
-from docx.oxml.ns import qn
+from docx.oxml import parse_xml
+from docx.oxml.ns import nsmap, qn
 from docx.shared import Pt
 from lxml import etree
 
 from .perception import PARA_ID, prefix_level, scan
+from .special import ALIGN, TEX, add_prefix, apply_special, enabled, protect_inline
 
 
-ALIGN = dict(left=WD_ALIGN_PARAGRAPH.LEFT, center=WD_ALIGN_PARAGRAPH.CENTER,
-             right=WD_ALIGN_PARAGRAPH.RIGHT, both=WD_ALIGN_PARAGRAPH.JUSTIFY)
 RUN_KEYS = ('font', 'size', 'bold')
 
 
@@ -37,7 +37,7 @@ def _styles(doc, roles):
     return result
 
 
-def _assign_styles(doc, rows, roles, styles):
+def _assign_styles(doc, rows, roles, styles, targets):
     for key, row in rows.items():
         level = roles.get(key, -1)
         if level < 0:
@@ -55,7 +55,7 @@ def _assign_styles(doc, rows, roles, styles):
     current = scan(doc)
     for row in current:
         key = row['id']
-        if roles.get(key, -1) < 0:
+        if key not in targets:
             continue
         if row['numbered'] and not rows[key]['numbered']:
             # A newly assigned Heading may bring its own list. Preserve the
@@ -64,6 +64,9 @@ def _assign_styles(doc, rows, roles, styles):
             props.get_or_add_numPr().get_or_add_numId().val = 0
             row.update(numbered=False, num_id=0)
         for old, item in zip(rows[key]['runs'], row['runs'], strict=True):
+            if (roles.get(key) == 0 and 0 < rows[key]['bold'] < 1 and 'bold' not in targets[key]
+                    and old['bold'] != item['bold']):
+                item['run'].bold = old['bold']
             if old['italic'] != item['italic']:
                 item['run'].italic = old['italic']
             if old['vert_align'] != item['vert_align']:
@@ -74,8 +77,11 @@ def _assign_styles(doc, rows, roles, styles):
 
 
 def _paragraph(p, rule, level):
+    if level is None and not rule.keys() & {'align', 'line', 'before', 'after', 'indent'}:
+        return
     props = p._p.get_or_add_pPr()
-    props.get_or_add_outlineLvl().val = level - 1 if level else 9
+    if level is not None:
+        props.get_or_add_outlineLvl().val = level - 1 if level else 9
     fmt = p.paragraph_format
     if 'align' in rule:
         fmt.alignment = ALIGN[rule['align']]
@@ -196,40 +202,184 @@ def _serialize(original, doc, styles_changed):
     return stream.getvalue()
 
 
+def _prepare(doc, rows, roles, rules, plan, style_only=False):
+    if plan is None:
+        targets = {key: rules.get(str(level), {}) for key, level in roles.items() if level >= 0}
+        return rows, roles, targets, {}, []
+
+    # Style assignment and property targets are distinct permissions. A list,
+    # caption, title, etc. may receive formatting without changing its style.
+    bindings, targets, added, pending = {}, {}, {}, []
+    rescan = False
+    for key, item in plan.items():
+        if not enabled(item):
+            continue
+        kind = item['kind']
+        rule = dict(item['rule'])
+        if kind in ('list', 'reference'):
+            rule.pop('indent', None)
+        row = rows.get(key)
+        if kind == 'heading' or (kind in ('body', 'emphasis') and (rule or (row and row['level']))):
+            bindings[key] = roles[key]
+        if style_only or (not rule and key not in bindings):
+            continue
+        targets[key] = rule
+        if row is None:
+            continue
+        if kind == 'formula':
+            # Numbered display math uses tab stops and left alignment of the
+            # container, checked as one structural operation in apply_special.
+            targets[key] = {}
+            continue
+        prefix = item.get('prefix')
+        if prefix and kind == 'heading' and not row['text'].startswith(prefix):
+            if add_prefix(row, prefix):
+                added[key] = prefix
+                rescan = True
+            else:
+                pending.append(f'{key} 编号已有或结构复杂，保留原文')
+        if kind != 'code' and not rule.keys().isdisjoint(RUN_KEYS):
+            rescan = protect_inline(row) or rescan
+    if rescan:
+        rows = {row['id']: row for row in scan(doc)}
+        for key, rule in targets.items():
+            if key in rows and plan[key]['kind'] != 'code' and not rule.keys().isdisjoint(RUN_KEYS):
+                protect_inline(rows[key])
+    return rows, bindings, targets, added, pending
+
+
+_COMPLEX_PARAGRAPH = etree.XPath(
+    'boolean(./*[not(self::w:pPr or self::w:r)]'
+    ' | ./w:r/*[not(self::w:rPr or self::w:t)]'
+    ' | ./w:pPr/*[not(self::w:pStyle or self::w:numPr or self::w:spacing or self::w:ind'
+    ' or self::w:jc or self::w:outlineLvl or self::w:rPr)]'
+    ' | ./w:pPr/w:numPr/*[not(self::w:numId or self::w:ilvl)]'
+    ' | .//w:rPrChange | .//w:rStyle | .//w:vanish | .//w:vertAlign'
+    ' | .//*[not(self::w:*)] | .//@r:*)', namespaces=nsmap)
+
+
+def _field_paragraphs(doc):
+    # The field's displayed value may span plain paragraphs between its markers.
+    blocked = set()
+    depth = 0
+    for node in doc.element.body.iter(qn('w:p'), qn('w:fldChar')):
+        if node.tag == qn('w:p'):
+            if depth:
+                blocked.add(node)
+        elif node.get(qn('w:fldCharType')) == 'begin':
+            depth += 1
+        elif node.get(qn('w:fldCharType')) == 'end':
+            depth = max(0, depth - 1)
+    return blocked
+
+
+def _independent(row, item, role):
+    if not enabled(item) or item.get('prefix') or row['code'] or row['toc']:
+        return False
+    kind = item['kind']
+    if kind == 'heading':
+        if role not in (1, 2, 3):
+            return False
+    elif kind not in ('body', 'emphasis', 'list') or role != 0 or not item['rule']:
+        return False
+    if row['numbered'] and kind != 'list':
+        return False
+    return (not TEX.search(row['text']) and not any(run['protected'] for run in row['runs'])
+            and not _COMPLEX_PARAGRAPH(row['paragraph']._p))
+
+
+def _plan_marker(item, role):
+    # Bind the fragment to its operation. This processing instruction stays in
+    # memory and is never inserted in the document or used as a content gate.
+    data = json.dumps([role, item], sort_keys=True, separators=(',', ':')).encode()
+    return b'<?review-plan ' + sha256(data).hexdigest().encode() + b'?>'
+
+
+def freeze_edits(output: bytes, plan: dict, roles: dict) -> dict[str, bytes]:
+    """Collect independent paragraphs from a previously verified output only."""
+    doc = Document(BytesIO(output))
+    blocked = _field_paragraphs(doc)
+    fragments = {}
+    for row in scan(doc):
+        key = row['id']
+        node = row['paragraph']._p
+        if node in blocked or not _independent(row, plan.get(key), roles.get(key)):
+            continue
+        marker = _plan_marker(plan[key], roles[key])
+        fragments[key] = marker + etree.tostring(node, with_tail=False)
+    return fragments
+
+
+def _list_properties(node):
+    return [etree.tostring(child, method='c14n', exclusive=True)
+            for child in node.xpath('./w:pPr/w:pStyle | ./w:pPr/w:numPr | ./w:pPr/w:ind')]
+
+
+def _splice(doc, rows, bindings, targets, roles, plan, reuse, retry_ids):
+    blocked = _field_paragraphs(doc)
+    candidates = (targets.keys() & reuse.keys()) - set(retry_ids)
+    for key in candidates:
+        row = rows.get(key)
+        if not row or not _independent(row, plan[key], roles.get(key)):
+            continue
+        original = row['paragraph']._p
+        marker = _plan_marker(plan[key], roles[key])
+        fragment = reuse[key]
+        if original in blocked or not fragment.startswith(marker):
+            continue
+        try:
+            node = parse_xml(fragment[len(marker):])
+        except etree.XMLSyntaxError:
+            continue
+        if node.tag != qn('w:p') or node.get(PARA_ID) != key or _COMPLEX_PARAGRAPH(node):
+            continue
+        if plan[key]['kind'] == 'list' and _list_properties(node) != _list_properties(original):
+            continue
+        node.tail = original.tail
+        original.getparent().replace(original, node)
+        bindings.pop(key, None)
+        del targets[key]
+
+
 def repair(original: bytes, roles: dict[str, int], rules: dict[str, dict], *,
-           style_only=False, retry_ids=()) -> bytes:
+           style_only=False, retry_ids=(), plan=None, reuse: dict[str, bytes] | None = None) -> bytes:
     doc = Document(BytesIO(original))
     rows = {row['id']: row for row in scan(doc)}
+    anchored = doc.part.blob if plan is not None else None
+    rows, bindings, targets, _, _ = _prepare(doc, rows, roles, rules, plan, style_only)
     count = len(doc.styles)
-    styles = _styles(doc, roles)
+    styles = _styles(doc, bindings)
     if not style_only:
+        if reuse and plan:
+            _splice(doc, rows, bindings, targets, roles, plan, reuse, retry_ids)
         # Resolve the new cascade without direct overrides. Only materialize
         # properties still missing after the shared resolver reads the styles.
         for key, row in rows.items():
-            level = roles.get(key, -1)
-            if level >= 0:
-                _strip_run_properties(row, row, rules.get(str(level), {}))
-    current = _assign_styles(doc, rows, roles, styles)
+            if key in targets:
+                _strip_run_properties(row, row, targets[key])
+    current = _assign_styles(doc, rows, bindings, styles, targets)
     if not style_only:
         for row in current:
             key = row['id']
-            level = roles.get(key, -1)
-            if level < 0:
+            if key not in targets:
                 continue
-            rule = rules.get(str(level), {})
-            _paragraph(row['paragraph'], rule, level)
+            rule = targets[key]
+            _paragraph(row['paragraph'], rule, bindings.get(key))
             for item in row['runs']:
                 _run(item, rule, key in retry_ids)
-        for _, text, prefix in _prefixes(doc, current, roles):
+        for _, text, prefix in _prefixes(doc, current, bindings):
             text.text = text.text[len(prefix):]
+        apply_special(doc, rules, plan or {}, _paragraph)
+    if anchored is not None and len(doc.styles) == count and anchored == doc.part.blob:
+        return original
     return _serialize(original, doc, len(doc.styles) != count)
 
 
 def _errors(row, level, style, rule, original):
     p = row['paragraph']
-    if p.style is None or p.style.style_id != style.style_id:
+    if level is not None and (p.style is None or p.style.style_id != style.style_id):
         yield '段落样式'
-    if row['level'] != level or (level and not p._p.xpath('./w:pPr/w:outlineLvl')):
+    if level is not None and (row['level'] != level or (level and not p._p.xpath('./w:pPr/w:outlineLvl'))):
         yield '大纲级别'
     for key in ('before', 'after', 'indent', 'line', 'align'):
         if key in rule and row[key] != rule[key]:
@@ -244,12 +394,13 @@ def _errors(row, level, style, rule, original):
                 yield f'第{index}个文本片段 {key}'
 
 
-def _mask_formatting(row, original, rule):
+def _mask_formatting(row, original, rule, bound):
     """Erase only selected presentation properties for gate 2, keeping all content."""
     props = row['paragraph']._p.pPr
     if props is not None:
-        for child in props.xpath('./w:pStyle | ./w:outlineLvl'):
-            props.remove(child)
+        if bound:
+            for child in props.xpath('./w:pStyle | ./w:outlineLvl'):
+                props.remove(child)
         if 'align' in rule and props.jc is not None:
             props.remove(props.jc)
         attributes = {'line': ('line', 'lineRule'),
@@ -324,49 +475,81 @@ def _counts(doc):
                 images=tags[qn('a:blip')] + tags['{urn:schemas-microsoft-com:vml}imagedata'])
 
 
-def verify(original: bytes, output: bytes, roles, rules) -> dict:
+def _content_snapshot(doc):
+    # Keep original per-paragraph text independently of the formatting code.
+    # A caption may move and a LaTeX run may split. Neither can lose text.
+    texts = {p: ''.join(t.text or '' for t in p.iter(qn('w:t')))
+             for p in doc.element.iter(qn('w:p'))}
+    objects = doc.element.xpath('//m:oMath | //a:blip | //c:chart | //w:instrText')
+    protected = sorted(etree.tostring(node, method='c14n', exclusive=True) for node in objects)
+    return texts, _digest(protected)
+
+
+def verify(original: bytes, output: bytes, roles, rules, *, plan=None) -> dict:
     """Re-open both packages. Derive every permitted content delta from the source."""
     source = Document(BytesIO(original))
     target = Document(BytesIO(output))
-    before = {row['id']: row for row in scan(source)}
+    rows = {row['id']: row for row in scan(source)}
+    source_text, source_objects = _content_snapshot(source)
+    target_text, target_objects = _content_snapshot(target)
+    before, bindings, targets, added, pending = _prepare(source, rows, roles, rules, plan)
     persisted = {p._p: p._p.get(PARA_ID) for p in target.paragraphs}
     after = {row['id']: row for row in scan(target)}
-    styles = _styles(source, roles)
+    styles = _styles(source, bindings)
     failures = {}
-    for key, level in roles.items():
-        if level < 0:
-            continue
-        if key not in before or key not in after or persisted[after[key]['paragraph']._p] != key:
+    changes = [f'{key} 补入编号 {prefix.strip()}' for key, prefix in added.items()]
+    for key, rule in targets.items():
+        if key not in before or key not in after or (
+                output != original and persisted[after[key]['paragraph']._p] != key):
             failures[key] = ['缺少段落锚点']
             continue
-        rule = rules.get(str(level), {})
-        errors = list(_errors(after[key], level, styles[level], rule, before[key]))
+        level = bindings.get(key)
+        errors = list(_errors(after[key], level, styles.get(level), rule, before[key]))
         if errors:
             failures[key] = errors
+        elif (level is None and rule and before[key]['paragraph']._p.xml != after[key]['paragraph']._p.xml):
+            changes.append(f'{key} 调整专用段落格式')
 
     removed = {}
-    current = _assign_styles(source, before, roles, styles)
-    for key, node, prefix in _prefixes(source, current, roles):
+    current = _assign_styles(source, before, bindings, styles, targets)
+    for key, node, prefix in _prefixes(source, current, bindings):
         if key in after and after[key]['text'] == before[key]['text'][len(prefix):]:
             node.text = node.text[len(prefix):]
             removed[key] = prefix
         else:
             failures.setdefault(key, []).append('重复编号')
-    for key, level in roles.items():
-        if level >= 0 and key in before and key in after:
-            rule = rules.get(str(level), {})
-            _mask_formatting(before[key], before[key], rule)
-            _mask_formatting(after[key], before[key], rule)
+    # Special objects have no blanket property exemptions. Compare their full
+    # source-derived XML including positions, number tabs and picture geometry.
+    special, unresolved = apply_special(source, rules, plan or {}, _paragraph)
+    changes.extend(special)
+    pending.extend(unresolved)
+    for key, rule in targets.items():
+        if key in before and key in after:
+            _mask_formatting(before[key], before[key], rule, key in bindings)
+            _mask_formatting(after[key], before[key], rule, key in bindings)
     expected = _fingerprints(source, original)
     actual = _fingerprints(target, output)
     expected_counts = _counts(source)
     actual_counts = _counts(target)
     errors = [f'指纹不匹配 {key}' for key in expected if expected[key] != actual[key]]
+    for key, prefix in added.items():
+        node = before[key]['paragraph']._p
+        source_text[node] = prefix + source_text[node]
+    for key, prefix in removed.items():
+        node = before[key]['paragraph']._p
+        source_text[node] = source_text[node].removeprefix(prefix)
+    if Counter(source_text.values()) != Counter(target_text.values()):
+        errors.append('原始段落文本与批准的编号变更不符')
+    if source_objects != target_objects:
+        errors.append('原始公式、图表、图片引用或域指令变化')
     errors.extend(f'对象数量变化 {key}' for key in expected_counts
                   if expected_counts[key] != actual_counts[key])
     fingerprint = not errors
+    if not fingerprint:
+        changes = []
     errors.extend(f'{key} 未达标 {"、".join(items)}' for key, items in failures.items())
-    return dict(fingerprint=fingerprint, effective=not failures, errors=errors,
+    return dict(fingerprint=fingerprint, effective=not failures and fingerprint, errors=errors,
                 failed_ids=list(failures), removed_prefixes=removed,
+                special_changes=changes, special_pending=pending, added_prefixes=added,
                 expected_counts=expected_counts, actual_counts=actual_counts,
                 expected_hashes=expected, actual_hashes=actual)

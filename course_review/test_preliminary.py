@@ -83,3 +83,6 @@ def test_human_reconciliation_reuses_exact_predictions(tmp_path, monkeypatch):
     assert evidence.read_bytes() == original
     with pytest.raises(FileExistsError):
         run.reconcile(snapshot, destination)
+    evidence.write_text(json.dumps(dict(item, variant='full', semantics='v2')))
+    with pytest.raises(ValueError, match='v1'):
+        run.reconcile(snapshot, tmp_path / 'mixed')

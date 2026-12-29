@@ -1,13 +1,32 @@
 import csv
 import json
+from io import BytesIO
 from pathlib import Path
 
 import pytest
 from docx import Document
 
-from .holdout import check, generate, verify
+from .holdout import check, evaluation_pairs, generate, verify
 from .package import check_package
 from .perception import scan
+
+
+def test_independent_v2_without_review_table(tmp_path):
+    folder = tmp_path / 'samples'
+    generate(folder, 3, 99)
+    (folder / 'review.csv').unlink()
+    original = list(evaluation_pairs(folder, 'v1'))
+    current = list(evaluation_pairs(folder, 'v2'))
+    assert len(current) == 3
+    for (name, data, old), (filename, output, labels) in zip(original, current):
+        assert name == filename and data == output
+        assert old == json.loads((folder / 'data' / name).with_suffix('.json').read_bytes())
+        changes = [k for k in labels if labels[k] != old[k]]
+        assert len(changes) == 5
+        assert all(old[key] == -1 and labels[key] == 0 for key in changes)
+        for row in scan(Document(BytesIO(data))):
+            if row['code'] or row['toc'] or row['text'].startswith('图1'):
+                assert labels[row['id']] == -1
 
 
 def test_word_owner_file_during_review(tmp_path, monkeypatch):
@@ -82,6 +101,7 @@ def test_review_and_adjudication(tmp_path):
     save()
     with pytest.raises(ValueError):
         check(folder)
+
 
 
 @pytest.mark.parametrize('target', ['*.docx', '*.json'])

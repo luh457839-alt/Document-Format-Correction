@@ -1,0 +1,4424 @@
+{
+  "instructions": "正文改为小四仿宋，行距1.5倍，一级标题居中，三级标题使用连续编号，图题五号宋体居中置于图下，表题五号黑体居中置于表上，公式居中且编号右对齐，图片居中最大宽度12厘米，表格居中小五宋体表头加粗，代码Consolas五号单倍行距",
+  "stages": [
+    {
+      "ok": true,
+      "status": "partial",
+      "rows": [
+        {
+          "id": "00000001",
+          "text": "校园能源监测与异常预警系统",
+          "level": 0,
+          "role": -1,
+          "kind": "title",
+          "structure": {
+            "automatic": false,
+            "num_id": 0,
+            "list_level": 0,
+            "manual_list": false,
+            "partial_bold": false,
+            "formula": false,
+            "hyperlink": false,
+            "italic": false,
+            "vertical": false
+          },
+          "reason": "结构与上下文判断",
+          "issues": [
+            "font",
+            "size",
+            "align",
+            "before",
+            "after",
+            "bold",
+            "line"
+          ],
+          "score": 0.67,
+          "heading_style": false,
+          "direct_outline": false,
+          "prefix_safe": true,
+          "semantic": "标题",
+          "allowed": [
+            "font",
+            "size",
+            "align",
+            "before",
+            "after",
+            "bold",
+            "line"
+          ],
+          "protected": [
+            "正文内容",
+            "内联对象"
+          ]
+        },
+        {
+          "id": "00000002",
+          "text": "学    生：示例同学",
+          "level": 0,
+          "role": -1,
+          "kind": "student",
+          "structure": {
+            "automatic": false,
+            "num_id": 0,
+            "list_level": 0,
+            "manual_list": false,
+            "partial_bold": false,
+            "formula": false,
+            "hyperlink": false,
+            "italic": false,
+            "vertical": false
+          },
+          "reason": "结构与上下文判断",
+          "issues": [
+            "font",
+            "size",
+            "align",
+            "after"
+          ],
+          "score": 0.072,
+          "heading_style": false,
+          "direct_outline": false,
+          "prefix_safe": true,
+          "semantic": "特殊结构",
+          "allowed": [
+            "font",
+            "size",
+            "align",
+            "before",
+            "after",
+            "bold"
+          ],
+          "protected": [
+            "正文内容",
+            "内联对象"
+          ]
+        },
+        {
+          "id": "00000003",
+          "text": "指导老师：示例导师",
+          "level": 0,
+          "role": -1,
+          "kind": "teacher",
+          "structure": {
+            "automatic": false,
+            "num_id": 0,
+            "list_level": 0,
+            "manual_list": false,
+            "partial_bold": false,
+            "formula": false,
+            "hyperlink": false,
+            "italic": false,
+            "vertical": false
+          },
+          "reason": "结构与上下文判断",
+          "issues": [
+            "font",
+            "size",
+            "align",
+            "after"
+          ],
+          "score": 0.116,
+          "heading_style": false,
+          "direct_outline": false,
+          "prefix_safe": true,
+          "semantic": "特殊结构",
+          "allowed": [
+            "font",
+            "size",
+            "align",
+            "before",
+            "after",
+            "bold"
+          ],
+          "protected": [
+            "正文内容",
+            "内联对象"
+          ]
+        },
+        {
+          "id": "00000004",
+          "text": "一、研究方案",
+          "level": 0,
+          "role": 1,
+          "kind": "heading",
+          "structure": {
+            "automatic": false,
+            "num_id": 0,
+            "list_level": 0,
+            "manual_list": false,
+            "partial_bold": false,
+            "formula": false,
+            "hyperlink": false,
+            "italic": false,
+            "vertical": false
+          },
+          "reason": "结构与上下文判断",
+          "issues": [
+            "大纲级别",
+            "font",
+            "size",
+            "bold",
+            "align",
+            "before",
+            "after",
+            "line"
+          ],
+          "score": 0.281,
+          "heading_style": false,
+          "direct_outline": false,
+          "prefix_safe": true,
+          "semantic": "标题",
+          "allowed": [
+            "font",
+            "size",
+            "bold",
+            "align",
+            "before",
+            "after",
+            "line"
+          ],
+          "protected": [
+            "正文内容",
+            "内联对象"
+          ]
+        },
+        {
+          "id": "00000005",
+          "text": "1.数据采集",
+          "level": 0,
+          "role": 2,
+          "kind": "heading",
+          "structure": {
+            "automatic": false,
+            "num_id": 0,
+            "list_level": 0,
+            "manual_list": false,
+            "partial_bold": false,
+            "formula": false,
+            "hyperlink": false,
+            "italic": false,
+            "vertical": false
+          },
+          "reason": "结构与上下文判断",
+          "issues": [
+            "大纲级别",
+            "font",
+            "size",
+            "bold",
+            "align",
+            "after",
+            "line"
+          ],
+          "score": 0.281,
+          "heading_style": false,
+          "direct_outline": false,
+          "prefix_safe": true,
+          "semantic": "标题",
+          "allowed": [
+            "font",
+            "size",
+            "bold",
+            "align",
+            "before",
+            "after",
+            "line"
+          ],
+          "protected": [
+            "正文内容",
+            "内联对象"
+          ]
+        },
+        {
+          "id": "00000006",
+          "text": "1.1.1 读数校验",
+          "level": 3,
+          "role": 3,
+          "kind": "heading",
+          "structure": {
+            "automatic": false,
+            "num_id": 0,
+            "list_level": 0,
+            "manual_list": false,
+            "partial_bold": false,
+            "formula": false,
+            "hyperlink": false,
+            "italic": false,
+            "vertical": false
+          },
+          "reason": "结构与上下文判断",
+          "issues": [
+            "大纲级别",
+            "font",
+            "size"
+          ],
+          "score": 0.978,
+          "heading_style": true,
+          "direct_outline": false,
+          "prefix_safe": true,
+          "semantic": "标题",
+          "allowed": [
+            "font",
+            "size",
+            "bold",
+            "align"
+          ],
+          "protected": [
+            "正文内容",
+            "内联对象"
+          ]
+        },
+        {
+          "id": "00000007",
+          "text": "（1）保存传感器的原始记录。",
+          "level": 0,
+          "role": 0,
+          "kind": "list",
+          "structure": {
+            "automatic": false,
+            "num_id": 0,
+            "list_level": 0,
+            "manual_list": true,
+            "partial_bold": false,
+            "formula": false,
+            "hyperlink": false,
+            "italic": false,
+            "vertical": false
+          },
+          "reason": "结构与上下文判断",
+          "issues": [
+            "font",
+            "size",
+            "line",
+            "after"
+          ],
+          "score": 0.012,
+          "heading_style": false,
+          "direct_outline": false,
+          "prefix_safe": true,
+          "semantic": "正文",
+          "allowed": [
+            "font",
+            "size",
+            "line",
+            "align",
+            "before",
+            "after",
+            "bold"
+          ],
+          "protected": [
+            "正文内容",
+            "内联对象",
+            "自动编号",
+            "层级",
+            "缩进"
+          ]
+        },
+        {
+          "id": "00000008",
+          "text": "采集第一组读数",
+          "level": 0,
+          "role": 0,
+          "kind": "list",
+          "structure": {
+            "automatic": true,
+            "num_id": 5,
+            "list_level": 0,
+            "manual_list": false,
+            "partial_bold": false,
+            "formula": false,
+            "hyperlink": false,
+            "italic": false,
+            "vertical": false
+          },
+          "reason": "结构与上下文判断",
+          "issues": [
+            "font",
+            "size",
+            "line",
+            "after"
+          ],
+          "score": 0.075,
+          "heading_style": false,
+          "direct_outline": false,
+          "prefix_safe": false,
+          "semantic": "正文",
+          "allowed": [
+            "font",
+            "size",
+            "line",
+            "align",
+            "before",
+            "after",
+            "bold"
+          ],
+          "protected": [
+            "正文内容",
+            "内联对象",
+            "自动编号",
+            "层级",
+            "缩进"
+          ]
+        },
+        {
+          "id": "00000009",
+          "text": "检查采样间隔",
+          "level": 0,
+          "role": 0,
+          "kind": "list",
+          "structure": {
+            "automatic": true,
+            "num_id": 5,
+            "list_level": 0,
+            "manual_list": false,
+            "partial_bold": false,
+            "formula": false,
+            "hyperlink": false,
+            "italic": false,
+            "vertical": false
+          },
+          "reason": "结构与上下文判断",
+          "issues": [
+            "font",
+            "size",
+            "line",
+            "after"
+          ],
+          "score": 0.075,
+          "heading_style": false,
+          "direct_outline": false,
+          "prefix_safe": false,
+          "semantic": "正文",
+          "allowed": [
+            "font",
+            "size",
+            "line",
+            "align",
+            "before",
+            "after",
+            "bold"
+          ],
+          "protected": [
+            "正文内容",
+            "内联对象",
+            "自动编号",
+            "层级",
+            "缩进"
+          ]
+        },
+        {
+          "id": "0000000A",
+          "text": "异常处置",
+          "level": 3,
+          "role": 3,
+          "kind": "heading",
+          "structure": {
+            "automatic": false,
+            "num_id": 0,
+            "list_level": 0,
+            "manual_list": false,
+            "partial_bold": false,
+            "formula": false,
+            "hyperlink": false,
+            "italic": false,
+            "vertical": false
+          },
+          "reason": "结构与上下文判断",
+          "issues": [
+            "模板或用户要求编号，前后同级标题间仅缺一个序号",
+            "大纲级别",
+            "font",
+            "size"
+          ],
+          "score": 0.978,
+          "heading_style": true,
+          "direct_outline": false,
+          "prefix_safe": true,
+          "semantic": "标题",
+          "allowed": [
+            "font",
+            "size",
+            "bold",
+            "align"
+          ],
+          "protected": [
+            "正文内容",
+            "内联对象"
+          ]
+        },
+        {
+          "id": "0000000B",
+          "text": "特别说明：发生重复上报时保留原始数据，等待复核。",
+          "level": 0,
+          "role": 0,
+          "kind": "body",
+          "structure": {
+            "automatic": false,
+            "num_id": 0,
+            "list_level": 0,
+            "manual_list": false,
+            "partial_bold": true,
+            "formula": false,
+            "hyperlink": false,
+            "italic": false,
+            "vertical": false
+          },
+          "reason": "结构与上下文判断",
+          "issues": [
+            "font",
+            "size",
+            "line",
+            "align",
+            "after",
+            "indent"
+          ],
+          "score": 0.012,
+          "heading_style": false,
+          "direct_outline": false,
+          "prefix_safe": true,
+          "semantic": "正文",
+          "allowed": [
+            "font",
+            "size",
+            "line",
+            "align",
+            "before",
+            "after",
+            "indent"
+          ],
+          "protected": [
+            "正文内容",
+            "内联对象",
+            "局部加粗"
+          ]
+        },
+        {
+          "id": "0000000C",
+          "text": "1.1.3 成本分析",
+          "level": 3,
+          "role": 3,
+          "kind": "heading",
+          "structure": {
+            "automatic": false,
+            "num_id": 0,
+            "list_level": 0,
+            "manual_list": false,
+            "partial_bold": false,
+            "formula": false,
+            "hyperlink": false,
+            "italic": false,
+            "vertical": false
+          },
+          "reason": "结构与上下文判断",
+          "issues": [
+            "大纲级别",
+            "font",
+            "size"
+          ],
+          "score": 0.978,
+          "heading_style": true,
+          "direct_outline": false,
+          "prefix_safe": true,
+          "semantic": "标题",
+          "allowed": [
+            "font",
+            "size",
+            "bold",
+            "align"
+          ],
+          "protected": [
+            "正文内容",
+            "内联对象"
+          ]
+        },
+        {
+          "id": "0000000D",
+          "text": "扫描复杂度为 O(n2)，其上限用 $n^2$ 表示。",
+          "level": 0,
+          "role": 0,
+          "kind": "body",
+          "structure": {
+            "automatic": false,
+            "num_id": 0,
+            "list_level": 0,
+            "manual_list": false,
+            "partial_bold": false,
+            "formula": false,
+            "hyperlink": false,
+            "italic": false,
+            "vertical": true
+          },
+          "reason": "结构与上下文判断",
+          "issues": [
+            "font",
+            "size",
+            "line",
+            "align",
+            "after",
+            "indent"
+          ],
+          "score": 0.012,
+          "heading_style": false,
+          "direct_outline": false,
+          "prefix_safe": true,
+          "semantic": "正文",
+          "allowed": [
+            "font",
+            "size",
+            "line",
+            "align",
+            "before",
+            "after",
+            "bold",
+            "indent"
+          ],
+          "protected": [
+            "正文内容",
+            "内联对象"
+          ]
+        },
+        {
+          "id": "0000000E",
+          "text": "未来工作",
+          "level": 3,
+          "role": 3,
+          "kind": "heading",
+          "structure": {
+            "automatic": false,
+            "num_id": 0,
+            "list_level": 0,
+            "manual_list": false,
+            "partial_bold": false,
+            "formula": false,
+            "hyperlink": false,
+            "italic": false,
+            "vertical": false
+          },
+          "reason": "结构与上下文判断",
+          "issues": [
+            "编号缺少唯一的前后同级依据，已保留原文",
+            "大纲级别",
+            "font",
+            "size"
+          ],
+          "score": 0.978,
+          "heading_style": true,
+          "direct_outline": false,
+          "prefix_safe": true,
+          "manual_review": true,
+          "semantic": "标题",
+          "allowed": [
+            "font",
+            "size",
+            "bold",
+            "align"
+          ],
+          "protected": [
+            "正文内容",
+            "内联对象"
+          ]
+        },
+        {
+          "id": "0000000F",
+          "text": "下一步将扩充分区的采集覆盖率。",
+          "level": 0,
+          "role": 0,
+          "kind": "body",
+          "structure": {
+            "automatic": false,
+            "num_id": 0,
+            "list_level": 0,
+            "manual_list": false,
+            "partial_bold": false,
+            "formula": false,
+            "hyperlink": false,
+            "italic": false,
+            "vertical": false
+          },
+          "reason": "结构与上下文判断",
+          "issues": [
+            "font",
+            "size",
+            "line",
+            "align",
+            "after",
+            "indent"
+          ],
+          "score": 0.012,
+          "heading_style": false,
+          "direct_outline": false,
+          "prefix_safe": true,
+          "semantic": "正文",
+          "allowed": [
+            "font",
+            "size",
+            "line",
+            "align",
+            "before",
+            "after",
+            "bold",
+            "indent"
+          ],
+          "protected": [
+            "正文内容",
+            "内联对象"
+          ]
+        },
+        {
+          "id": "00000010",
+          "text": "2.测试结果",
+          "level": 0,
+          "role": 2,
+          "kind": "heading",
+          "structure": {
+            "automatic": false,
+            "num_id": 0,
+            "list_level": 0,
+            "manual_list": false,
+            "partial_bold": false,
+            "formula": false,
+            "hyperlink": false,
+            "italic": false,
+            "vertical": false
+          },
+          "reason": "结构与上下文判断",
+          "issues": [
+            "大纲级别",
+            "font",
+            "size",
+            "bold",
+            "align",
+            "after",
+            "line"
+          ],
+          "score": 0.281,
+          "heading_style": false,
+          "direct_outline": false,
+          "prefix_safe": true,
+          "semantic": "标题",
+          "allowed": [
+            "font",
+            "size",
+            "bold",
+            "align",
+            "before",
+            "after",
+            "line"
+          ],
+          "protected": [
+            "正文内容",
+            "内联对象"
+          ]
+        },
+        {
+          "id": "00000011",
+          "text": "图 1 采样耗时",
+          "level": 0,
+          "role": -1,
+          "kind": "caption",
+          "structure": {
+            "automatic": false,
+            "num_id": 0,
+            "list_level": 0,
+            "manual_list": false,
+            "partial_bold": false,
+            "formula": false,
+            "hyperlink": false,
+            "italic": false,
+            "vertical": false
+          },
+          "reason": "结构与上下文判断",
+          "issues": [
+            "font",
+            "align",
+            "size"
+          ],
+          "score": 0.116,
+          "heading_style": false,
+          "direct_outline": false,
+          "prefix_safe": true,
+          "semantic": "特殊结构",
+          "allowed": [
+            "position",
+            "font",
+            "align",
+            "size"
+          ],
+          "protected": [
+            "正文内容",
+            "内联对象"
+          ]
+        },
+        {
+          "id": "00000012",
+          "text": "表 1 分区测点统计",
+          "level": 0,
+          "role": -1,
+          "kind": "table_caption",
+          "structure": {
+            "automatic": false,
+            "num_id": 0,
+            "list_level": 0,
+            "manual_list": false,
+            "partial_bold": false,
+            "formula": false,
+            "hyperlink": false,
+            "italic": false,
+            "vertical": false
+          },
+          "reason": "结构与上下文判断",
+          "issues": [
+            "font",
+            "align",
+            "size"
+          ],
+          "score": 0.072,
+          "heading_style": false,
+          "direct_outline": false,
+          "prefix_safe": true,
+          "semantic": "特殊结构",
+          "allowed": [
+            "position",
+            "font",
+            "align",
+            "size"
+          ],
+          "protected": [
+            "正文内容",
+            "内联对象"
+          ]
+        },
+        {
+          "id": "00000013",
+          "text": "（1）",
+          "level": 0,
+          "role": -1,
+          "kind": "formula",
+          "structure": {
+            "automatic": false,
+            "num_id": 0,
+            "list_level": 0,
+            "manual_list": false,
+            "partial_bold": false,
+            "formula": true,
+            "hyperlink": false,
+            "italic": false,
+            "vertical": false
+          },
+          "reason": "结构与上下文判断",
+          "issues": [],
+          "score": 0.343,
+          "heading_style": false,
+          "direct_outline": false,
+          "prefix_safe": false,
+          "semantic": "特殊结构",
+          "allowed": [
+            "number_align",
+            "align"
+          ],
+          "protected": [
+            "正文内容",
+            "内联对象"
+          ]
+        },
+        {
+          "id": "00000014",
+          "text": "讨论与限制",
+          "level": 0,
+          "role": 2,
+          "kind": "heading",
+          "structure": {
+            "automatic": false,
+            "num_id": 0,
+            "list_level": 0,
+            "manual_list": false,
+            "partial_bold": false,
+            "formula": false,
+            "hyperlink": false,
+            "italic": false,
+            "vertical": false
+          },
+          "reason": "局部窗口语义判定",
+          "issues": [
+            "编号缺少唯一的前后同级依据，已保留原文",
+            "大纲级别",
+            "font",
+            "size",
+            "bold",
+            "align",
+            "after",
+            "line"
+          ],
+          "score": 0.116,
+          "heading_style": false,
+          "direct_outline": false,
+          "prefix_safe": true,
+          "manual_review": true,
+          "semantic": "标题",
+          "allowed": [
+            "font",
+            "size",
+            "bold",
+            "align",
+            "before",
+            "after",
+            "line"
+          ],
+          "protected": [
+            "正文内容",
+            "内联对象"
+          ]
+        },
+        {
+          "id": "00000015",
+          "text": "本节说明该实验的适用范围与误差来源。",
+          "level": 0,
+          "role": 0,
+          "kind": "body",
+          "structure": {
+            "automatic": false,
+            "num_id": 0,
+            "list_level": 0,
+            "manual_list": false,
+            "partial_bold": false,
+            "formula": false,
+            "hyperlink": false,
+            "italic": false,
+            "vertical": false
+          },
+          "reason": "结构与上下文判断",
+          "issues": [
+            "font",
+            "size",
+            "line",
+            "align",
+            "after",
+            "indent"
+          ],
+          "score": 0.012,
+          "heading_style": false,
+          "direct_outline": false,
+          "prefix_safe": true,
+          "semantic": "正文",
+          "allowed": [
+            "font",
+            "size",
+            "line",
+            "align",
+            "before",
+            "after",
+            "bold",
+            "indent"
+          ],
+          "protected": [
+            "正文内容",
+            "内联对象"
+          ]
+        }
+      ],
+      "rules": {
+        "0": {
+          "font": "仿宋",
+          "size": 12,
+          "line": 1.5,
+          "align": "both",
+          "before": 0,
+          "after": 0,
+          "bold": false,
+          "indent": 24
+        },
+        "1": {
+          "font": "黑体",
+          "size": 18,
+          "bold": true,
+          "align": "center",
+          "before": 6,
+          "after": 6,
+          "line": 1
+        },
+        "2": {
+          "font": "黑体",
+          "size": 16,
+          "bold": true,
+          "align": "both",
+          "before": 0,
+          "after": 0,
+          "line": 1
+        },
+        "3": {
+          "font": "黑体",
+          "size": 12,
+          "bold": true,
+          "align": "left"
+        },
+        "title": {
+          "font": "黑体",
+          "size": 18,
+          "align": "center",
+          "before": 6,
+          "after": 6,
+          "bold": true,
+          "line": 1.25
+        },
+        "student": {
+          "font": "仿宋",
+          "size": 12,
+          "align": "center",
+          "before": 0,
+          "after": 0,
+          "bold": false
+        },
+        "teacher": {
+          "font": "仿宋",
+          "size": 12,
+          "align": "center",
+          "before": 0,
+          "after": 0,
+          "bold": false
+        },
+        "reference": {
+          "font": "宋体",
+          "size": 12,
+          "align": "both",
+          "before": 0,
+          "after": 0,
+          "bold": false
+        },
+        "list": {
+          "font": "仿宋",
+          "size": 12,
+          "align": "left",
+          "before": 0,
+          "after": 0,
+          "bold": false,
+          "line": 1.5,
+          "indent": 24
+        },
+        "table": {
+          "align": "center",
+          "header_bold": true,
+          "font": "宋体",
+          "size": 9
+        },
+        "image": {
+          "align": "center",
+          "max_width_cm": 12
+        },
+        "custom_1": {
+          "font": "仿宋_GB2312",
+          "size": 16,
+          "align": "left",
+          "before": 0,
+          "after": 0,
+          "bold": true,
+          "line": 1
+        },
+        "custom_2": {
+          "font": "仿宋_GB2312",
+          "size": 16,
+          "align": "left",
+          "before": 0,
+          "after": 0,
+          "bold": true,
+          "line": 1
+        },
+        "custom_3": {
+          "font": "仿宋_GB2312",
+          "size": 16,
+          "align": "left",
+          "before": 0,
+          "after": 0,
+          "bold": true,
+          "line": 1
+        },
+        "caption": {
+          "position": "below",
+          "font": "宋体",
+          "align": "center",
+          "size": 10.5
+        },
+        "table_caption": {
+          "position": "above",
+          "font": "黑体",
+          "align": "center",
+          "size": 10.5
+        },
+        "formula": {
+          "number_align": "right",
+          "align": "center"
+        },
+        "code": {
+          "font": "Consolas",
+          "size": 10.5,
+          "line": 1
+        }
+      },
+      "errors": [],
+      "attempts": 1,
+      "gates": {
+        "schema": true,
+        "fingerprint": true,
+        "effective": true
+      },
+      "variant": "full",
+      "mode": "模型",
+      "input_sha256": "359e4914d1480e4332ced7cc55c823e11d87d929c2fed52fb9d44e20a10877a6",
+      "template_sha256": "75a26b3e8b4aa2d465aaf93c69bbe08d25e227cfa690be83062508eeab88b5d4",
+      "reused": false,
+      "pending": [
+        {
+          "id": "0000000E",
+          "field": "numbering",
+          "reason": "编号缺少唯一的前后同级依据，已保留原文"
+        },
+        {
+          "id": "00000014",
+          "field": "numbering",
+          "reason": "编号缺少唯一的前后同级依据，已保留原文"
+        }
+      ],
+      "warnings": [
+        "title.font 模板说明 黑体 覆盖示例 宋体",
+        "title.size 模板说明 18 覆盖示例 28.0",
+        "student.align 模板说明 center 覆盖示例 both",
+        "teacher.align 模板说明 center 覆盖示例 both",
+        "0.font 用户指令 仿宋 覆盖模板 宋体",
+        "1.align 用户指令 center 覆盖模板 both",
+        "table.size 用户指令 9 覆盖模板 12.0",
+        "table.header_bold 用户指令 True 覆盖模板 False",
+        "list.font 用户指令 仿宋 覆盖模板 宋体"
+      ],
+      "conflicts": [
+        {
+          "target": "0",
+          "field": "font",
+          "template": "宋体",
+          "user": "仿宋"
+        },
+        {
+          "target": "1",
+          "field": "align",
+          "template": "both",
+          "user": "center"
+        },
+        {
+          "target": "table",
+          "field": "size",
+          "template": 12,
+          "user": 9
+        },
+        {
+          "target": "table",
+          "field": "header_bold",
+          "template": false,
+          "user": true
+        },
+        {
+          "target": "list",
+          "field": "font",
+          "template": "宋体",
+          "user": "仿宋"
+        }
+      ],
+      "execution_compliance": "部分通过",
+      "template_compliance": "存在偏离",
+      "semantics": "v2",
+      "overrides": {},
+      "numbers": {},
+      "template_rules": {
+        "0": {
+          "font": "宋体",
+          "size": 12,
+          "align": "both",
+          "before": 0,
+          "after": 0,
+          "bold": false,
+          "line": 1.5,
+          "indent": 24
+        },
+        "1": {
+          "font": "黑体",
+          "size": 18,
+          "align": "both",
+          "before": 6,
+          "after": 6,
+          "bold": true,
+          "line": 1
+        },
+        "2": {
+          "font": "黑体",
+          "size": 16,
+          "align": "both",
+          "before": 0,
+          "after": 0,
+          "bold": true,
+          "line": 1
+        },
+        "title": {
+          "font": "黑体",
+          "size": 18,
+          "align": "center",
+          "before": 6,
+          "after": 6,
+          "bold": true,
+          "line": 1.25
+        },
+        "student": {
+          "font": "仿宋",
+          "size": 12,
+          "align": "center",
+          "before": 0,
+          "after": 0,
+          "bold": false
+        },
+        "teacher": {
+          "font": "仿宋",
+          "size": 12,
+          "align": "center",
+          "before": 0,
+          "after": 0,
+          "bold": false
+        },
+        "reference": {
+          "font": "宋体",
+          "size": 12,
+          "align": "both",
+          "before": 0,
+          "after": 0,
+          "bold": false
+        },
+        "list": {
+          "font": "宋体",
+          "size": 12,
+          "align": "left",
+          "before": 0,
+          "after": 0,
+          "bold": false,
+          "line": 1.5,
+          "indent": 24
+        },
+        "table": {
+          "align": "center",
+          "header_bold": false,
+          "font": "宋体",
+          "size": 12
+        },
+        "image": {
+          "align": "center"
+        },
+        "custom_1": {
+          "font": "仿宋_GB2312",
+          "size": 16,
+          "align": "left",
+          "before": 0,
+          "after": 0,
+          "bold": true,
+          "line": 1
+        },
+        "custom_2": {
+          "font": "仿宋_GB2312",
+          "size": 16,
+          "align": "left",
+          "before": 0,
+          "after": 0,
+          "bold": true,
+          "line": 1
+        },
+        "custom_3": {
+          "font": "仿宋_GB2312",
+          "size": 16,
+          "align": "left",
+          "before": 0,
+          "after": 0,
+          "bold": true,
+          "line": 1
+        }
+      },
+      "numbering": {
+        "1": "chinese",
+        "2": "arabic",
+        "3": "decimal"
+      },
+      "template_numbering": {
+        "1": "chinese",
+        "2": "arabic"
+      },
+      "custom": {
+        "custom_1": "学号",
+        "custom_2": "专业班级",
+        "custom_3": "完成日期"
+      },
+      "sources": {
+        "0": {
+          "font": "用户指令",
+          "size": "用户指令",
+          "align": "模板示例 48A9F6E6",
+          "before": "模板示例 48A9F6E6",
+          "after": "模板示例 48A9F6E6",
+          "bold": "模板示例 48A9F6E6",
+          "line": "用户指令",
+          "indent": "模板示例 112F20B7"
+        },
+        "1": {
+          "font": "模板示例 770CFF45",
+          "size": "模板示例 770CFF45",
+          "align": "用户指令",
+          "before": "模板示例 770CFF45",
+          "after": "模板示例 770CFF45",
+          "bold": "模板示例 770CFF45",
+          "line": "模板示例 770CFF45",
+          "numbering": "模板示例 770CFF45"
+        },
+        "2": {
+          "font": "模板说明 70E0F571",
+          "size": "模板说明 70E0F571",
+          "align": "模板示例 70E0F571",
+          "before": "模板示例 70E0F571",
+          "after": "模板示例 70E0F571",
+          "bold": "模板示例 70E0F571",
+          "line": "模板示例 70E0F571",
+          "numbering": "模板说明 70E0F571"
+        },
+        "3": {
+          "font": "默认规范",
+          "size": "默认规范",
+          "bold": "默认规范",
+          "align": "默认规范",
+          "numbering": "用户指令"
+        },
+        "title": {
+          "font": "模板说明 08C19A53",
+          "size": "模板说明 08C19A53",
+          "align": "模板说明 08C19A53",
+          "before": "模板示例 2A76D5B6",
+          "after": "模板示例 2A76D5B6",
+          "bold": "模板示例 2A76D5B6",
+          "line": "模板示例 2A76D5B6"
+        },
+        "student": {
+          "font": "模板说明 634C31BC",
+          "size": "模板说明 634C31BC",
+          "align": "模板说明 634C31BC",
+          "before": "模板示例 634C31BC",
+          "after": "模板示例 634C31BC",
+          "bold": "模板示例 634C31BC"
+        },
+        "teacher": {
+          "font": "模板说明 7D1CF214",
+          "size": "模板说明 7D1CF214",
+          "align": "模板说明 7D1CF214",
+          "before": "模板示例 7D1CF214",
+          "after": "模板示例 7D1CF214",
+          "bold": "模板示例 7D1CF214"
+        },
+        "reference": {
+          "font": "模板示例 36E356C3",
+          "size": "模板示例 36E356C3",
+          "align": "模板示例 36E356C3",
+          "before": "模板示例 36E356C3",
+          "after": "模板示例 36E356C3",
+          "bold": "模板示例 36E356C3"
+        },
+        "list": {
+          "font": "用户指令",
+          "size": "用户指令",
+          "align": "模板示例 49C47054",
+          "before": "模板示例 0134DAFA",
+          "after": "模板示例 0134DAFA",
+          "bold": "模板示例 0134DAFA",
+          "line": "用户指令",
+          "indent": "模板示例 0134DAFA"
+        },
+        "table": {
+          "align": "用户指令",
+          "header_bold": "用户指令",
+          "font": "用户指令",
+          "size": "用户指令"
+        },
+        "image": {
+          "align": "用户指令",
+          "max_width_cm": "用户指令"
+        },
+        "custom_1": {
+          "font": "模板示例 T1R3",
+          "size": "模板示例 T1R3",
+          "align": "模板示例 T1R3",
+          "before": "模板示例 T1R3",
+          "after": "模板示例 T1R3",
+          "bold": "模板示例 T1R3",
+          "line": "模板示例 T1R3"
+        },
+        "custom_2": {
+          "font": "模板示例 T1R4",
+          "size": "模板示例 T1R4",
+          "align": "模板示例 T1R4",
+          "before": "模板示例 T1R4",
+          "after": "模板示例 T1R4",
+          "bold": "模板示例 T1R4",
+          "line": "模板示例 T1R4"
+        },
+        "custom_3": {
+          "font": "模板示例 T1R6",
+          "size": "模板示例 T1R6",
+          "align": "模板示例 T1R6",
+          "before": "模板示例 T1R6",
+          "after": "模板示例 T1R6",
+          "bold": "模板示例 T1R6",
+          "line": "模板示例 T1R6"
+        },
+        "caption": {
+          "position": "用户指令",
+          "font": "用户指令",
+          "align": "用户指令",
+          "size": "用户指令"
+        },
+        "table_caption": {
+          "position": "用户指令",
+          "font": "用户指令",
+          "align": "用户指令",
+          "size": "用户指令"
+        },
+        "formula": {
+          "number_align": "用户指令",
+          "align": "用户指令"
+        },
+        "code": {
+          "font": "用户指令",
+          "size": "用户指令",
+          "line": "用户指令"
+        }
+      },
+      "reusable_ids": [],
+      "history": [
+        {
+          "errors": [],
+          "retry_ids": []
+        }
+      ],
+      "evidence": {
+        "schema": true,
+        "fingerprint": true,
+        "effective": true,
+        "failed_ids": [],
+        "removed_prefixes": {},
+        "special_changes": [
+          "0000000A 补入编号 1.1.2",
+          "00000001 调整专用段落格式",
+          "00000002 调整专用段落格式",
+          "00000003 调整专用段落格式",
+          "00000007 调整专用段落格式",
+          "00000008 调整专用段落格式",
+          "00000009 调整专用段落格式",
+          "00000011 调整专用段落格式",
+          "00000012 调整专用段落格式",
+          "表格 1 调整格式",
+          "第 18 段 调整图片",
+          "第 20 段 调整代码",
+          "第 21 段 调整公式",
+          "第 17 段 调整题注位置",
+          "第 17 段 题注与对象同页",
+          "第 19 段 调整题注位置",
+          "第 19 段 题注与对象同页"
+        ],
+        "special_pending": [],
+        "added_prefixes": {
+          "0000000A": "1.1.2 "
+        },
+        "expected_counts": {
+          "math": 1,
+          "charts": 0,
+          "images": 1
+        },
+        "actual_counts": {
+          "math": 1,
+          "charts": 0,
+          "images": 1
+        },
+        "expected_hashes": {
+          "text": "fd726bf2128fdaaafd65d2f5bb9277f2e050837633dd3071e61a66c9391aaca1",
+          "math": "6ae874fe9b2288a8e40218f7fbdd35b24a4181089ed5df026fcf3767ded4431e",
+          "media": "cc09c9d6a2773ee12fc3ef6ace2cb9e58a0e75a389c7d5abab73b45b3255f2a7",
+          "parts": "4aa38519018006ad13a752044e76bb96e7c90b764b38eba4c6c7ee5b6912249d",
+          "styles": "912ab3a88de9980576e5f039506d1b9404f0cd09fff4c7700ebfe30c7dd437d4",
+          "document": "5902795a3c15e9e7ac9759eaccb0c7144ce8723c2cae98a88be7ea1a9a4a8a07"
+        },
+        "actual_hashes": {
+          "text": "fd726bf2128fdaaafd65d2f5bb9277f2e050837633dd3071e61a66c9391aaca1",
+          "math": "6ae874fe9b2288a8e40218f7fbdd35b24a4181089ed5df026fcf3767ded4431e",
+          "media": "cc09c9d6a2773ee12fc3ef6ace2cb9e58a0e75a389c7d5abab73b45b3255f2a7",
+          "parts": "4aa38519018006ad13a752044e76bb96e7c90b764b38eba4c6c7ee5b6912249d",
+          "styles": "912ab3a88de9980576e5f039506d1b9404f0cd09fff4c7700ebfe30c7dd437d4",
+          "document": "5902795a3c15e9e7ac9759eaccb0c7144ce8723c2cae98a88be7ea1a9a4a8a07"
+        }
+      },
+      "proposed_rules": {
+        "user": {
+          "0": {
+            "font": "仿宋",
+            "size": 12,
+            "line": 1.5
+          },
+          "1": {
+            "align": "center"
+          },
+          "3": {
+            "numbering": "decimal"
+          },
+          "caption": {
+            "font": "宋体",
+            "size": 10.5,
+            "align": "center",
+            "position": "below"
+          },
+          "table_caption": {
+            "font": "黑体",
+            "size": 10.5,
+            "align": "center",
+            "position": "above"
+          },
+          "formula": {
+            "align": "center",
+            "number_align": "right"
+          },
+          "image": {
+            "align": "center",
+            "max_width_cm": 12
+          },
+          "table": {
+            "font": "宋体",
+            "size": 9,
+            "align": "center",
+            "header_bold": true
+          },
+          "code": {
+            "font": "Consolas",
+            "size": 10.5,
+            "line": 1
+          }
+        },
+        "template": {}
+      },
+      "removed_prefixes": {},
+      "number_additions": {
+        "0000000A": "1.1.2 "
+      },
+      "special_changes": [
+        "0000000A 补入编号 1.1.2",
+        "00000001 调整专用段落格式",
+        "00000002 调整专用段落格式",
+        "00000003 调整专用段落格式",
+        "00000007 调整专用段落格式",
+        "00000008 调整专用段落格式",
+        "00000009 调整专用段落格式",
+        "00000011 调整专用段落格式",
+        "00000012 调整专用段落格式",
+        "表格 1 调整格式",
+        "第 18 段 调整图片",
+        "第 20 段 调整代码",
+        "第 21 段 调整公式",
+        "第 17 段 调整题注位置",
+        "第 17 段 题注与对象同页",
+        "第 19 段 调整题注位置",
+        "第 19 段 题注与对象同页"
+      ],
+      "special_pending": [],
+      "output_sha256": "5624e47cd56f40aae7e40d598d7cd84b3f31847f410a46e5eaa8b03ad591ec54",
+      "provider": "APIZN",
+      "tokens": 2517,
+      "calls": 2,
+      "model": "deepseek-v4.1-flash",
+      "elapsed_ms": 9368.06
+    },
+    {
+      "ok": true,
+      "status": "completed",
+      "rows": [
+        {
+          "id": "00000001",
+          "text": "校园能源监测与异常预警系统",
+          "level": 0,
+          "role": -1,
+          "kind": "title",
+          "structure": {
+            "automatic": false,
+            "num_id": 0,
+            "list_level": 0,
+            "manual_list": false,
+            "partial_bold": false,
+            "formula": false,
+            "hyperlink": false,
+            "italic": false,
+            "vertical": false
+          },
+          "reason": "结构与上下文判断",
+          "issues": [
+            "font",
+            "size",
+            "align",
+            "before",
+            "after",
+            "bold",
+            "line"
+          ],
+          "score": 0.67,
+          "heading_style": false,
+          "direct_outline": false,
+          "prefix_safe": true,
+          "semantic": "标题",
+          "allowed": [
+            "font",
+            "size",
+            "align",
+            "before",
+            "after",
+            "bold",
+            "line"
+          ],
+          "protected": [
+            "正文内容",
+            "内联对象"
+          ]
+        },
+        {
+          "id": "00000002",
+          "text": "学    生：示例同学",
+          "level": 0,
+          "role": -1,
+          "kind": "student",
+          "structure": {
+            "automatic": false,
+            "num_id": 0,
+            "list_level": 0,
+            "manual_list": false,
+            "partial_bold": false,
+            "formula": false,
+            "hyperlink": false,
+            "italic": false,
+            "vertical": false
+          },
+          "reason": "结构与上下文判断",
+          "issues": [
+            "font",
+            "size",
+            "align",
+            "after"
+          ],
+          "score": 0.072,
+          "heading_style": false,
+          "direct_outline": false,
+          "prefix_safe": true,
+          "semantic": "特殊结构",
+          "allowed": [
+            "font",
+            "size",
+            "align",
+            "before",
+            "after",
+            "bold"
+          ],
+          "protected": [
+            "正文内容",
+            "内联对象"
+          ]
+        },
+        {
+          "id": "00000003",
+          "text": "指导老师：示例导师",
+          "level": 0,
+          "role": -1,
+          "kind": "teacher",
+          "structure": {
+            "automatic": false,
+            "num_id": 0,
+            "list_level": 0,
+            "manual_list": false,
+            "partial_bold": false,
+            "formula": false,
+            "hyperlink": false,
+            "italic": false,
+            "vertical": false
+          },
+          "reason": "结构与上下文判断",
+          "issues": [
+            "font",
+            "size",
+            "align",
+            "after"
+          ],
+          "score": 0.116,
+          "heading_style": false,
+          "direct_outline": false,
+          "prefix_safe": true,
+          "semantic": "特殊结构",
+          "allowed": [
+            "font",
+            "size",
+            "align",
+            "before",
+            "after",
+            "bold"
+          ],
+          "protected": [
+            "正文内容",
+            "内联对象"
+          ]
+        },
+        {
+          "id": "00000004",
+          "text": "一、研究方案",
+          "level": 0,
+          "role": 1,
+          "kind": "heading",
+          "structure": {
+            "automatic": false,
+            "num_id": 0,
+            "list_level": 0,
+            "manual_list": false,
+            "partial_bold": false,
+            "formula": false,
+            "hyperlink": false,
+            "italic": false,
+            "vertical": false
+          },
+          "reason": "结构与上下文判断",
+          "issues": [
+            "大纲级别",
+            "font",
+            "size",
+            "bold",
+            "align",
+            "before",
+            "after",
+            "line"
+          ],
+          "score": 0.281,
+          "heading_style": false,
+          "direct_outline": false,
+          "prefix_safe": true,
+          "semantic": "标题",
+          "allowed": [
+            "font",
+            "size",
+            "bold",
+            "align",
+            "before",
+            "after",
+            "line"
+          ],
+          "protected": [
+            "正文内容",
+            "内联对象"
+          ]
+        },
+        {
+          "id": "00000005",
+          "text": "1.数据采集",
+          "level": 0,
+          "role": 2,
+          "kind": "heading",
+          "structure": {
+            "automatic": false,
+            "num_id": 0,
+            "list_level": 0,
+            "manual_list": false,
+            "partial_bold": false,
+            "formula": false,
+            "hyperlink": false,
+            "italic": false,
+            "vertical": false
+          },
+          "reason": "结构与上下文判断",
+          "issues": [
+            "大纲级别",
+            "font",
+            "size",
+            "bold",
+            "align",
+            "after",
+            "line"
+          ],
+          "score": 0.281,
+          "heading_style": false,
+          "direct_outline": false,
+          "prefix_safe": true,
+          "semantic": "标题",
+          "allowed": [
+            "font",
+            "size",
+            "bold",
+            "align",
+            "before",
+            "after",
+            "line"
+          ],
+          "protected": [
+            "正文内容",
+            "内联对象"
+          ]
+        },
+        {
+          "id": "00000006",
+          "text": "1.1.1 读数校验",
+          "level": 3,
+          "role": 3,
+          "kind": "heading",
+          "structure": {
+            "automatic": false,
+            "num_id": 0,
+            "list_level": 0,
+            "manual_list": false,
+            "partial_bold": false,
+            "formula": false,
+            "hyperlink": false,
+            "italic": false,
+            "vertical": false
+          },
+          "reason": "结构与上下文判断",
+          "issues": [
+            "大纲级别",
+            "font",
+            "size"
+          ],
+          "score": 0.978,
+          "heading_style": true,
+          "direct_outline": false,
+          "prefix_safe": true,
+          "semantic": "标题",
+          "allowed": [
+            "font",
+            "size",
+            "bold",
+            "align"
+          ],
+          "protected": [
+            "正文内容",
+            "内联对象"
+          ]
+        },
+        {
+          "id": "00000007",
+          "text": "（1）保存传感器的原始记录。",
+          "level": 0,
+          "role": 0,
+          "kind": "list",
+          "structure": {
+            "automatic": false,
+            "num_id": 0,
+            "list_level": 0,
+            "manual_list": true,
+            "partial_bold": false,
+            "formula": false,
+            "hyperlink": false,
+            "italic": false,
+            "vertical": false
+          },
+          "reason": "结构与上下文判断",
+          "issues": [
+            "font",
+            "size",
+            "line",
+            "after"
+          ],
+          "score": 0.012,
+          "heading_style": false,
+          "direct_outline": false,
+          "prefix_safe": true,
+          "semantic": "正文",
+          "allowed": [
+            "font",
+            "size",
+            "line",
+            "align",
+            "before",
+            "after",
+            "bold"
+          ],
+          "protected": [
+            "正文内容",
+            "内联对象",
+            "自动编号",
+            "层级",
+            "缩进"
+          ]
+        },
+        {
+          "id": "00000008",
+          "text": "采集第一组读数",
+          "level": 0,
+          "role": 0,
+          "kind": "list",
+          "structure": {
+            "automatic": true,
+            "num_id": 5,
+            "list_level": 0,
+            "manual_list": false,
+            "partial_bold": false,
+            "formula": false,
+            "hyperlink": false,
+            "italic": false,
+            "vertical": false
+          },
+          "reason": "结构与上下文判断",
+          "issues": [
+            "font",
+            "size",
+            "line",
+            "after"
+          ],
+          "score": 0.075,
+          "heading_style": false,
+          "direct_outline": false,
+          "prefix_safe": false,
+          "semantic": "正文",
+          "allowed": [
+            "font",
+            "size",
+            "line",
+            "align",
+            "before",
+            "after",
+            "bold"
+          ],
+          "protected": [
+            "正文内容",
+            "内联对象",
+            "自动编号",
+            "层级",
+            "缩进"
+          ]
+        },
+        {
+          "id": "00000009",
+          "text": "检查采样间隔",
+          "level": 0,
+          "role": 0,
+          "kind": "list",
+          "structure": {
+            "automatic": true,
+            "num_id": 5,
+            "list_level": 0,
+            "manual_list": false,
+            "partial_bold": false,
+            "formula": false,
+            "hyperlink": false,
+            "italic": false,
+            "vertical": false
+          },
+          "reason": "结构与上下文判断",
+          "issues": [
+            "font",
+            "size",
+            "line",
+            "after"
+          ],
+          "score": 0.075,
+          "heading_style": false,
+          "direct_outline": false,
+          "prefix_safe": false,
+          "semantic": "正文",
+          "allowed": [
+            "font",
+            "size",
+            "line",
+            "align",
+            "before",
+            "after",
+            "bold"
+          ],
+          "protected": [
+            "正文内容",
+            "内联对象",
+            "自动编号",
+            "层级",
+            "缩进"
+          ]
+        },
+        {
+          "id": "0000000A",
+          "text": "异常处置",
+          "level": 3,
+          "role": 3,
+          "kind": "heading",
+          "structure": {
+            "automatic": false,
+            "num_id": 0,
+            "list_level": 0,
+            "manual_list": false,
+            "partial_bold": false,
+            "formula": false,
+            "hyperlink": false,
+            "italic": false,
+            "vertical": false
+          },
+          "reason": "结构与上下文判断",
+          "issues": [
+            "模板或用户要求编号，前后同级标题间仅缺一个序号",
+            "大纲级别",
+            "font",
+            "size"
+          ],
+          "score": 0.978,
+          "heading_style": true,
+          "direct_outline": false,
+          "prefix_safe": true,
+          "semantic": "标题",
+          "allowed": [
+            "font",
+            "size",
+            "bold",
+            "align"
+          ],
+          "protected": [
+            "正文内容",
+            "内联对象"
+          ]
+        },
+        {
+          "id": "0000000B",
+          "text": "特别说明：发生重复上报时保留原始数据，等待复核。",
+          "level": 0,
+          "role": 0,
+          "kind": "body",
+          "structure": {
+            "automatic": false,
+            "num_id": 0,
+            "list_level": 0,
+            "manual_list": false,
+            "partial_bold": true,
+            "formula": false,
+            "hyperlink": false,
+            "italic": false,
+            "vertical": false
+          },
+          "reason": "结构与上下文判断",
+          "issues": [
+            "font",
+            "size",
+            "line",
+            "align",
+            "after",
+            "indent"
+          ],
+          "score": 0.012,
+          "heading_style": false,
+          "direct_outline": false,
+          "prefix_safe": true,
+          "semantic": "正文",
+          "allowed": [
+            "font",
+            "size",
+            "line",
+            "align",
+            "before",
+            "after",
+            "indent"
+          ],
+          "protected": [
+            "正文内容",
+            "内联对象",
+            "局部加粗"
+          ]
+        },
+        {
+          "id": "0000000C",
+          "text": "1.1.3 成本分析",
+          "level": 3,
+          "role": 3,
+          "kind": "heading",
+          "structure": {
+            "automatic": false,
+            "num_id": 0,
+            "list_level": 0,
+            "manual_list": false,
+            "partial_bold": false,
+            "formula": false,
+            "hyperlink": false,
+            "italic": false,
+            "vertical": false
+          },
+          "reason": "结构与上下文判断",
+          "issues": [
+            "大纲级别",
+            "font",
+            "size"
+          ],
+          "score": 0.978,
+          "heading_style": true,
+          "direct_outline": false,
+          "prefix_safe": true,
+          "semantic": "标题",
+          "allowed": [
+            "font",
+            "size",
+            "bold",
+            "align"
+          ],
+          "protected": [
+            "正文内容",
+            "内联对象"
+          ]
+        },
+        {
+          "id": "0000000D",
+          "text": "扫描复杂度为 O(n2)，其上限用 $n^2$ 表示。",
+          "level": 0,
+          "role": 0,
+          "kind": "body",
+          "structure": {
+            "automatic": false,
+            "num_id": 0,
+            "list_level": 0,
+            "manual_list": false,
+            "partial_bold": false,
+            "formula": false,
+            "hyperlink": false,
+            "italic": false,
+            "vertical": true
+          },
+          "reason": "结构与上下文判断",
+          "issues": [
+            "font",
+            "size",
+            "line",
+            "align",
+            "after",
+            "indent"
+          ],
+          "score": 0.012,
+          "heading_style": false,
+          "direct_outline": false,
+          "prefix_safe": true,
+          "semantic": "正文",
+          "allowed": [
+            "font",
+            "size",
+            "line",
+            "align",
+            "before",
+            "after",
+            "bold",
+            "indent"
+          ],
+          "protected": [
+            "正文内容",
+            "内联对象"
+          ]
+        },
+        {
+          "id": "0000000E",
+          "text": "未来工作",
+          "level": 3,
+          "role": 3,
+          "kind": "heading",
+          "structure": {
+            "automatic": false,
+            "num_id": 0,
+            "list_level": 0,
+            "manual_list": false,
+            "partial_bold": false,
+            "formula": false,
+            "hyperlink": false,
+            "italic": false,
+            "vertical": false
+          },
+          "reason": "结构与上下文判断",
+          "issues": [
+            "按人工确认恢复编号",
+            "大纲级别",
+            "font",
+            "size"
+          ],
+          "score": 0.978,
+          "heading_style": true,
+          "direct_outline": false,
+          "prefix_safe": true,
+          "semantic": "标题",
+          "allowed": [
+            "font",
+            "size",
+            "bold",
+            "align"
+          ],
+          "protected": [
+            "正文内容",
+            "内联对象"
+          ]
+        },
+        {
+          "id": "0000000F",
+          "text": "下一步将扩充分区的采集覆盖率。",
+          "level": 0,
+          "role": 0,
+          "kind": "body",
+          "structure": {
+            "automatic": false,
+            "num_id": 0,
+            "list_level": 0,
+            "manual_list": false,
+            "partial_bold": false,
+            "formula": false,
+            "hyperlink": false,
+            "italic": false,
+            "vertical": false
+          },
+          "reason": "结构与上下文判断",
+          "issues": [
+            "font",
+            "size",
+            "line",
+            "align",
+            "after",
+            "indent"
+          ],
+          "score": 0.012,
+          "heading_style": false,
+          "direct_outline": false,
+          "prefix_safe": true,
+          "semantic": "正文",
+          "allowed": [
+            "font",
+            "size",
+            "line",
+            "align",
+            "before",
+            "after",
+            "bold",
+            "indent"
+          ],
+          "protected": [
+            "正文内容",
+            "内联对象"
+          ]
+        },
+        {
+          "id": "00000010",
+          "text": "2.测试结果",
+          "level": 0,
+          "role": 2,
+          "kind": "heading",
+          "structure": {
+            "automatic": false,
+            "num_id": 0,
+            "list_level": 0,
+            "manual_list": false,
+            "partial_bold": false,
+            "formula": false,
+            "hyperlink": false,
+            "italic": false,
+            "vertical": false
+          },
+          "reason": "结构与上下文判断",
+          "issues": [
+            "大纲级别",
+            "font",
+            "size",
+            "bold",
+            "align",
+            "after",
+            "line"
+          ],
+          "score": 0.281,
+          "heading_style": false,
+          "direct_outline": false,
+          "prefix_safe": true,
+          "semantic": "标题",
+          "allowed": [
+            "font",
+            "size",
+            "bold",
+            "align",
+            "before",
+            "after",
+            "line"
+          ],
+          "protected": [
+            "正文内容",
+            "内联对象"
+          ]
+        },
+        {
+          "id": "00000011",
+          "text": "图 1 采样耗时",
+          "level": 0,
+          "role": -1,
+          "kind": "caption",
+          "structure": {
+            "automatic": false,
+            "num_id": 0,
+            "list_level": 0,
+            "manual_list": false,
+            "partial_bold": false,
+            "formula": false,
+            "hyperlink": false,
+            "italic": false,
+            "vertical": false
+          },
+          "reason": "结构与上下文判断",
+          "issues": [
+            "font",
+            "align",
+            "size"
+          ],
+          "score": 0.116,
+          "heading_style": false,
+          "direct_outline": false,
+          "prefix_safe": true,
+          "semantic": "特殊结构",
+          "allowed": [
+            "position",
+            "font",
+            "align",
+            "size"
+          ],
+          "protected": [
+            "正文内容",
+            "内联对象"
+          ]
+        },
+        {
+          "id": "00000012",
+          "text": "表 1 分区测点统计",
+          "level": 0,
+          "role": -1,
+          "kind": "table_caption",
+          "structure": {
+            "automatic": false,
+            "num_id": 0,
+            "list_level": 0,
+            "manual_list": false,
+            "partial_bold": false,
+            "formula": false,
+            "hyperlink": false,
+            "italic": false,
+            "vertical": false
+          },
+          "reason": "结构与上下文判断",
+          "issues": [
+            "font",
+            "align",
+            "size"
+          ],
+          "score": 0.072,
+          "heading_style": false,
+          "direct_outline": false,
+          "prefix_safe": true,
+          "semantic": "特殊结构",
+          "allowed": [
+            "position",
+            "font",
+            "align",
+            "size"
+          ],
+          "protected": [
+            "正文内容",
+            "内联对象"
+          ]
+        },
+        {
+          "id": "00000013",
+          "text": "（1）",
+          "level": 0,
+          "role": -1,
+          "kind": "formula",
+          "structure": {
+            "automatic": false,
+            "num_id": 0,
+            "list_level": 0,
+            "manual_list": false,
+            "partial_bold": false,
+            "formula": true,
+            "hyperlink": false,
+            "italic": false,
+            "vertical": false
+          },
+          "reason": "结构与上下文判断",
+          "issues": [],
+          "score": 0.343,
+          "heading_style": false,
+          "direct_outline": false,
+          "prefix_safe": false,
+          "semantic": "特殊结构",
+          "allowed": [
+            "number_align",
+            "align"
+          ],
+          "protected": [
+            "正文内容",
+            "内联对象"
+          ]
+        },
+        {
+          "id": "00000014",
+          "text": "讨论与限制",
+          "level": 0,
+          "role": 2,
+          "kind": "heading",
+          "structure": {
+            "automatic": false,
+            "num_id": 0,
+            "list_level": 0,
+            "manual_list": false,
+            "partial_bold": false,
+            "formula": false,
+            "hyperlink": false,
+            "italic": false,
+            "vertical": false
+          },
+          "reason": "人工复核",
+          "issues": [
+            "按人工确认恢复编号",
+            "大纲级别",
+            "font",
+            "size",
+            "bold",
+            "align",
+            "after",
+            "line"
+          ],
+          "score": 0.116,
+          "heading_style": false,
+          "direct_outline": false,
+          "prefix_safe": true,
+          "semantic": "标题",
+          "allowed": [
+            "font",
+            "size",
+            "bold",
+            "align",
+            "before",
+            "after",
+            "line"
+          ],
+          "protected": [
+            "正文内容",
+            "内联对象"
+          ]
+        },
+        {
+          "id": "00000015",
+          "text": "本节说明该实验的适用范围与误差来源。",
+          "level": 0,
+          "role": 0,
+          "kind": "body",
+          "structure": {
+            "automatic": false,
+            "num_id": 0,
+            "list_level": 0,
+            "manual_list": false,
+            "partial_bold": false,
+            "formula": false,
+            "hyperlink": false,
+            "italic": false,
+            "vertical": false
+          },
+          "reason": "结构与上下文判断",
+          "issues": [
+            "font",
+            "size",
+            "line",
+            "align",
+            "after",
+            "indent"
+          ],
+          "score": 0.012,
+          "heading_style": false,
+          "direct_outline": false,
+          "prefix_safe": true,
+          "semantic": "正文",
+          "allowed": [
+            "font",
+            "size",
+            "line",
+            "align",
+            "before",
+            "after",
+            "bold",
+            "indent"
+          ],
+          "protected": [
+            "正文内容",
+            "内联对象"
+          ]
+        }
+      ],
+      "rules": {
+        "0": {
+          "font": "仿宋",
+          "size": 12,
+          "line": 1.5,
+          "align": "both",
+          "before": 0,
+          "after": 0,
+          "bold": false,
+          "indent": 24
+        },
+        "1": {
+          "font": "黑体",
+          "size": 18,
+          "bold": true,
+          "align": "center",
+          "before": 6,
+          "after": 6,
+          "line": 1
+        },
+        "2": {
+          "font": "黑体",
+          "size": 16,
+          "bold": true,
+          "align": "both",
+          "before": 0,
+          "after": 0,
+          "line": 1
+        },
+        "3": {
+          "font": "黑体",
+          "size": 12,
+          "bold": true,
+          "align": "left"
+        },
+        "title": {
+          "font": "黑体",
+          "size": 18,
+          "align": "center",
+          "before": 6,
+          "after": 6,
+          "bold": true,
+          "line": 1.25
+        },
+        "student": {
+          "font": "仿宋",
+          "size": 12,
+          "align": "center",
+          "before": 0,
+          "after": 0,
+          "bold": false
+        },
+        "teacher": {
+          "font": "仿宋",
+          "size": 12,
+          "align": "center",
+          "before": 0,
+          "after": 0,
+          "bold": false
+        },
+        "reference": {
+          "font": "宋体",
+          "size": 12,
+          "align": "both",
+          "before": 0,
+          "after": 0,
+          "bold": false
+        },
+        "list": {
+          "font": "仿宋",
+          "size": 12,
+          "align": "left",
+          "before": 0,
+          "after": 0,
+          "bold": false,
+          "line": 1.5,
+          "indent": 24
+        },
+        "table": {
+          "align": "center",
+          "header_bold": true,
+          "font": "宋体",
+          "size": 9
+        },
+        "image": {
+          "align": "center",
+          "max_width_cm": 12
+        },
+        "custom_1": {
+          "font": "仿宋_GB2312",
+          "size": 16,
+          "align": "left",
+          "before": 0,
+          "after": 0,
+          "bold": true,
+          "line": 1
+        },
+        "custom_2": {
+          "font": "仿宋_GB2312",
+          "size": 16,
+          "align": "left",
+          "before": 0,
+          "after": 0,
+          "bold": true,
+          "line": 1
+        },
+        "custom_3": {
+          "font": "仿宋_GB2312",
+          "size": 16,
+          "align": "left",
+          "before": 0,
+          "after": 0,
+          "bold": true,
+          "line": 1
+        },
+        "caption": {
+          "position": "below",
+          "font": "宋体",
+          "align": "center",
+          "size": 10.5
+        },
+        "table_caption": {
+          "position": "above",
+          "font": "黑体",
+          "align": "center",
+          "size": 10.5
+        },
+        "formula": {
+          "number_align": "right",
+          "align": "center"
+        },
+        "code": {
+          "font": "Consolas",
+          "size": 10.5,
+          "line": 1
+        }
+      },
+      "errors": [],
+      "attempts": 1,
+      "gates": {
+        "schema": true,
+        "fingerprint": true,
+        "effective": true
+      },
+      "variant": "full",
+      "mode": "模型",
+      "input_sha256": "359e4914d1480e4332ced7cc55c823e11d87d929c2fed52fb9d44e20a10877a6",
+      "template_sha256": "75a26b3e8b4aa2d465aaf93c69bbe08d25e227cfa690be83062508eeab88b5d4",
+      "reused": true,
+      "pending": [],
+      "warnings": [
+        "title.font 模板说明 黑体 覆盖示例 宋体",
+        "title.size 模板说明 18 覆盖示例 28.0",
+        "student.align 模板说明 center 覆盖示例 both",
+        "teacher.align 模板说明 center 覆盖示例 both",
+        "0.font 用户指令 仿宋 覆盖模板 宋体",
+        "1.align 用户指令 center 覆盖模板 both",
+        "table.size 用户指令 9 覆盖模板 12.0",
+        "table.header_bold 用户指令 True 覆盖模板 False",
+        "list.font 用户指令 仿宋 覆盖模板 宋体"
+      ],
+      "conflicts": [
+        {
+          "target": "0",
+          "field": "font",
+          "template": "宋体",
+          "user": "仿宋"
+        },
+        {
+          "target": "1",
+          "field": "align",
+          "template": "both",
+          "user": "center"
+        },
+        {
+          "target": "table",
+          "field": "size",
+          "template": 12,
+          "user": 9
+        },
+        {
+          "target": "table",
+          "field": "header_bold",
+          "template": false,
+          "user": true
+        },
+        {
+          "target": "list",
+          "field": "font",
+          "template": "宋体",
+          "user": "仿宋"
+        }
+      ],
+      "execution_compliance": "通过",
+      "template_compliance": "存在偏离",
+      "semantics": "v2",
+      "overrides": {
+        "00000014": 2
+      },
+      "numbers": {
+        "0000000E": "1.1.4",
+        "00000014": "3"
+      },
+      "template_rules": {
+        "0": {
+          "font": "宋体",
+          "size": 12,
+          "align": "both",
+          "before": 0,
+          "after": 0,
+          "bold": false,
+          "line": 1.5,
+          "indent": 24
+        },
+        "1": {
+          "font": "黑体",
+          "size": 18,
+          "align": "both",
+          "before": 6,
+          "after": 6,
+          "bold": true,
+          "line": 1
+        },
+        "2": {
+          "font": "黑体",
+          "size": 16,
+          "align": "both",
+          "before": 0,
+          "after": 0,
+          "bold": true,
+          "line": 1
+        },
+        "title": {
+          "font": "黑体",
+          "size": 18,
+          "align": "center",
+          "before": 6,
+          "after": 6,
+          "bold": true,
+          "line": 1.25
+        },
+        "student": {
+          "font": "仿宋",
+          "size": 12,
+          "align": "center",
+          "before": 0,
+          "after": 0,
+          "bold": false
+        },
+        "teacher": {
+          "font": "仿宋",
+          "size": 12,
+          "align": "center",
+          "before": 0,
+          "after": 0,
+          "bold": false
+        },
+        "reference": {
+          "font": "宋体",
+          "size": 12,
+          "align": "both",
+          "before": 0,
+          "after": 0,
+          "bold": false
+        },
+        "list": {
+          "font": "宋体",
+          "size": 12,
+          "align": "left",
+          "before": 0,
+          "after": 0,
+          "bold": false,
+          "line": 1.5,
+          "indent": 24
+        },
+        "table": {
+          "align": "center",
+          "header_bold": false,
+          "font": "宋体",
+          "size": 12
+        },
+        "image": {
+          "align": "center"
+        },
+        "custom_1": {
+          "font": "仿宋_GB2312",
+          "size": 16,
+          "align": "left",
+          "before": 0,
+          "after": 0,
+          "bold": true,
+          "line": 1
+        },
+        "custom_2": {
+          "font": "仿宋_GB2312",
+          "size": 16,
+          "align": "left",
+          "before": 0,
+          "after": 0,
+          "bold": true,
+          "line": 1
+        },
+        "custom_3": {
+          "font": "仿宋_GB2312",
+          "size": 16,
+          "align": "left",
+          "before": 0,
+          "after": 0,
+          "bold": true,
+          "line": 1
+        }
+      },
+      "numbering": {
+        "1": "chinese",
+        "2": "arabic",
+        "3": "decimal"
+      },
+      "template_numbering": {
+        "1": "chinese",
+        "2": "arabic"
+      },
+      "custom": {
+        "custom_1": "学号",
+        "custom_2": "专业班级",
+        "custom_3": "完成日期"
+      },
+      "sources": {
+        "0": {
+          "font": "用户指令",
+          "size": "用户指令",
+          "align": "模板示例 48A9F6E6",
+          "before": "模板示例 48A9F6E6",
+          "after": "模板示例 48A9F6E6",
+          "bold": "模板示例 48A9F6E6",
+          "line": "用户指令",
+          "indent": "模板示例 112F20B7"
+        },
+        "1": {
+          "font": "模板示例 770CFF45",
+          "size": "模板示例 770CFF45",
+          "align": "用户指令",
+          "before": "模板示例 770CFF45",
+          "after": "模板示例 770CFF45",
+          "bold": "模板示例 770CFF45",
+          "line": "模板示例 770CFF45",
+          "numbering": "模板示例 770CFF45"
+        },
+        "2": {
+          "font": "模板说明 70E0F571",
+          "size": "模板说明 70E0F571",
+          "align": "模板示例 70E0F571",
+          "before": "模板示例 70E0F571",
+          "after": "模板示例 70E0F571",
+          "bold": "模板示例 70E0F571",
+          "line": "模板示例 70E0F571",
+          "numbering": "模板说明 70E0F571"
+        },
+        "3": {
+          "font": "默认规范",
+          "size": "默认规范",
+          "bold": "默认规范",
+          "align": "默认规范",
+          "numbering": "用户指令"
+        },
+        "title": {
+          "font": "模板说明 08C19A53",
+          "size": "模板说明 08C19A53",
+          "align": "模板说明 08C19A53",
+          "before": "模板示例 2A76D5B6",
+          "after": "模板示例 2A76D5B6",
+          "bold": "模板示例 2A76D5B6",
+          "line": "模板示例 2A76D5B6"
+        },
+        "student": {
+          "font": "模板说明 634C31BC",
+          "size": "模板说明 634C31BC",
+          "align": "模板说明 634C31BC",
+          "before": "模板示例 634C31BC",
+          "after": "模板示例 634C31BC",
+          "bold": "模板示例 634C31BC"
+        },
+        "teacher": {
+          "font": "模板说明 7D1CF214",
+          "size": "模板说明 7D1CF214",
+          "align": "模板说明 7D1CF214",
+          "before": "模板示例 7D1CF214",
+          "after": "模板示例 7D1CF214",
+          "bold": "模板示例 7D1CF214"
+        },
+        "reference": {
+          "font": "模板示例 36E356C3",
+          "size": "模板示例 36E356C3",
+          "align": "模板示例 36E356C3",
+          "before": "模板示例 36E356C3",
+          "after": "模板示例 36E356C3",
+          "bold": "模板示例 36E356C3"
+        },
+        "list": {
+          "font": "用户指令",
+          "size": "用户指令",
+          "align": "模板示例 49C47054",
+          "before": "模板示例 0134DAFA",
+          "after": "模板示例 0134DAFA",
+          "bold": "模板示例 0134DAFA",
+          "line": "用户指令",
+          "indent": "模板示例 0134DAFA"
+        },
+        "table": {
+          "align": "用户指令",
+          "header_bold": "用户指令",
+          "font": "用户指令",
+          "size": "用户指令"
+        },
+        "image": {
+          "align": "用户指令",
+          "max_width_cm": "用户指令"
+        },
+        "custom_1": {
+          "font": "模板示例 T1R3",
+          "size": "模板示例 T1R3",
+          "align": "模板示例 T1R3",
+          "before": "模板示例 T1R3",
+          "after": "模板示例 T1R3",
+          "bold": "模板示例 T1R3",
+          "line": "模板示例 T1R3"
+        },
+        "custom_2": {
+          "font": "模板示例 T1R4",
+          "size": "模板示例 T1R4",
+          "align": "模板示例 T1R4",
+          "before": "模板示例 T1R4",
+          "after": "模板示例 T1R4",
+          "bold": "模板示例 T1R4",
+          "line": "模板示例 T1R4"
+        },
+        "custom_3": {
+          "font": "模板示例 T1R6",
+          "size": "模板示例 T1R6",
+          "align": "模板示例 T1R6",
+          "before": "模板示例 T1R6",
+          "after": "模板示例 T1R6",
+          "bold": "模板示例 T1R6",
+          "line": "模板示例 T1R6"
+        },
+        "caption": {
+          "position": "用户指令",
+          "font": "用户指令",
+          "align": "用户指令",
+          "size": "用户指令"
+        },
+        "table_caption": {
+          "position": "用户指令",
+          "font": "用户指令",
+          "align": "用户指令",
+          "size": "用户指令"
+        },
+        "formula": {
+          "number_align": "用户指令",
+          "align": "用户指令"
+        },
+        "code": {
+          "font": "用户指令",
+          "size": "用户指令",
+          "line": "用户指令"
+        }
+      },
+      "reusable_ids": [
+        "00000004",
+        "00000005",
+        "00000006",
+        "00000007",
+        "00000008",
+        "00000009",
+        "0000000B",
+        "0000000C",
+        "0000000F",
+        "00000010",
+        "00000015"
+      ],
+      "history": [
+        {
+          "errors": [],
+          "retry_ids": []
+        }
+      ],
+      "evidence": {
+        "schema": true,
+        "fingerprint": true,
+        "effective": true,
+        "failed_ids": [],
+        "removed_prefixes": {},
+        "special_changes": [
+          "0000000A 补入编号 1.1.2",
+          "0000000E 补入编号 1.1.4",
+          "00000014 补入编号 3.",
+          "00000001 调整专用段落格式",
+          "00000002 调整专用段落格式",
+          "00000003 调整专用段落格式",
+          "00000007 调整专用段落格式",
+          "00000008 调整专用段落格式",
+          "00000009 调整专用段落格式",
+          "00000011 调整专用段落格式",
+          "00000012 调整专用段落格式",
+          "表格 1 调整格式",
+          "第 18 段 调整图片",
+          "第 20 段 调整代码",
+          "第 21 段 调整公式",
+          "第 17 段 调整题注位置",
+          "第 17 段 题注与对象同页",
+          "第 19 段 调整题注位置",
+          "第 19 段 题注与对象同页"
+        ],
+        "special_pending": [],
+        "added_prefixes": {
+          "0000000A": "1.1.2 ",
+          "0000000E": "1.1.4 ",
+          "00000014": "3. "
+        },
+        "expected_counts": {
+          "math": 1,
+          "charts": 0,
+          "images": 1
+        },
+        "actual_counts": {
+          "math": 1,
+          "charts": 0,
+          "images": 1
+        },
+        "expected_hashes": {
+          "text": "6e8b25270b981220a0ec407f03b251d097830b8c24a01bf60a2366f75ab6a595",
+          "math": "6ae874fe9b2288a8e40218f7fbdd35b24a4181089ed5df026fcf3767ded4431e",
+          "media": "cc09c9d6a2773ee12fc3ef6ace2cb9e58a0e75a389c7d5abab73b45b3255f2a7",
+          "parts": "4aa38519018006ad13a752044e76bb96e7c90b764b38eba4c6c7ee5b6912249d",
+          "styles": "912ab3a88de9980576e5f039506d1b9404f0cd09fff4c7700ebfe30c7dd437d4",
+          "document": "8a45b85d0b6731133e1f862b07b391d8b561e094b78ff89397cc016eeeaa15be"
+        },
+        "actual_hashes": {
+          "text": "6e8b25270b981220a0ec407f03b251d097830b8c24a01bf60a2366f75ab6a595",
+          "math": "6ae874fe9b2288a8e40218f7fbdd35b24a4181089ed5df026fcf3767ded4431e",
+          "media": "cc09c9d6a2773ee12fc3ef6ace2cb9e58a0e75a389c7d5abab73b45b3255f2a7",
+          "parts": "4aa38519018006ad13a752044e76bb96e7c90b764b38eba4c6c7ee5b6912249d",
+          "styles": "912ab3a88de9980576e5f039506d1b9404f0cd09fff4c7700ebfe30c7dd437d4",
+          "document": "8a45b85d0b6731133e1f862b07b391d8b561e094b78ff89397cc016eeeaa15be"
+        }
+      },
+      "proposed_rules": {
+        "user": {
+          "0": {
+            "font": "仿宋",
+            "size": 12,
+            "line": 1.5
+          },
+          "1": {
+            "align": "center"
+          },
+          "3": {
+            "numbering": "decimal"
+          },
+          "caption": {
+            "font": "宋体",
+            "size": 10.5,
+            "align": "center",
+            "position": "below"
+          },
+          "table_caption": {
+            "font": "黑体",
+            "size": 10.5,
+            "align": "center",
+            "position": "above"
+          },
+          "formula": {
+            "align": "center",
+            "number_align": "right"
+          },
+          "image": {
+            "align": "center",
+            "max_width_cm": 12
+          },
+          "table": {
+            "font": "宋体",
+            "size": 9,
+            "align": "center",
+            "header_bold": true
+          },
+          "code": {
+            "font": "Consolas",
+            "size": 10.5,
+            "line": 1
+          }
+        },
+        "template": {}
+      },
+      "removed_prefixes": {},
+      "number_additions": {
+        "0000000A": "1.1.2 ",
+        "0000000E": "1.1.4 ",
+        "00000014": "3. "
+      },
+      "special_changes": [
+        "0000000A 补入编号 1.1.2",
+        "0000000E 补入编号 1.1.4",
+        "00000014 补入编号 3.",
+        "00000001 调整专用段落格式",
+        "00000002 调整专用段落格式",
+        "00000003 调整专用段落格式",
+        "00000007 调整专用段落格式",
+        "00000008 调整专用段落格式",
+        "00000009 调整专用段落格式",
+        "00000011 调整专用段落格式",
+        "00000012 调整专用段落格式",
+        "表格 1 调整格式",
+        "第 18 段 调整图片",
+        "第 20 段 调整代码",
+        "第 21 段 调整公式",
+        "第 17 段 调整题注位置",
+        "第 17 段 题注与对象同页",
+        "第 19 段 调整题注位置",
+        "第 19 段 题注与对象同页"
+      ],
+      "special_pending": [],
+      "output_sha256": "d003d2162404a8e0a0f93083086a04b166492d4e590cf3e414dc6e8a72a3aec1",
+      "provider": "APIZN",
+      "tokens": 0,
+      "calls": 0,
+      "model": "deepseek-v4.1-flash",
+      "elapsed_ms": 564.54
+    },
+    {
+      "ok": true,
+      "status": "unchanged",
+      "rows": [
+        {
+          "id": "00000001",
+          "text": "校园能源监测与异常预警系统",
+          "level": 0,
+          "role": -1,
+          "kind": "title",
+          "structure": {
+            "automatic": false,
+            "num_id": 0,
+            "list_level": 0,
+            "manual_list": false,
+            "partial_bold": false,
+            "formula": false,
+            "hyperlink": false,
+            "italic": false,
+            "vertical": false
+          },
+          "reason": "结构与上下文判断",
+          "issues": [],
+          "score": 0.906,
+          "heading_style": false,
+          "direct_outline": false,
+          "prefix_safe": true,
+          "semantic": "标题",
+          "allowed": [
+            "font",
+            "size",
+            "align",
+            "before",
+            "after",
+            "bold",
+            "line"
+          ],
+          "protected": [
+            "正文内容",
+            "内联对象"
+          ]
+        },
+        {
+          "id": "00000002",
+          "text": "学    生：示例同学",
+          "level": 0,
+          "role": -1,
+          "kind": "student",
+          "structure": {
+            "automatic": false,
+            "num_id": 0,
+            "list_level": 0,
+            "manual_list": false,
+            "partial_bold": false,
+            "formula": false,
+            "hyperlink": false,
+            "italic": false,
+            "vertical": false
+          },
+          "reason": "结构与上下文判断",
+          "issues": [],
+          "score": 0.582,
+          "heading_style": false,
+          "direct_outline": false,
+          "prefix_safe": true,
+          "semantic": "特殊结构",
+          "allowed": [
+            "font",
+            "size",
+            "align",
+            "before",
+            "after",
+            "bold"
+          ],
+          "protected": [
+            "正文内容",
+            "内联对象"
+          ]
+        },
+        {
+          "id": "00000003",
+          "text": "指导老师：示例导师",
+          "level": 0,
+          "role": -1,
+          "kind": "teacher",
+          "structure": {
+            "automatic": false,
+            "num_id": 0,
+            "list_level": 0,
+            "manual_list": false,
+            "partial_bold": false,
+            "formula": false,
+            "hyperlink": false,
+            "italic": false,
+            "vertical": false
+          },
+          "reason": "结构与上下文判断",
+          "issues": [],
+          "score": 0.582,
+          "heading_style": false,
+          "direct_outline": false,
+          "prefix_safe": true,
+          "semantic": "特殊结构",
+          "allowed": [
+            "font",
+            "size",
+            "align",
+            "before",
+            "after",
+            "bold"
+          ],
+          "protected": [
+            "正文内容",
+            "内联对象"
+          ]
+        },
+        {
+          "id": "00000004",
+          "text": "一、研究方案",
+          "level": 1,
+          "role": 1,
+          "kind": "heading",
+          "structure": {
+            "automatic": false,
+            "num_id": 0,
+            "list_level": 0,
+            "manual_list": false,
+            "partial_bold": false,
+            "formula": false,
+            "hyperlink": false,
+            "italic": false,
+            "vertical": false
+          },
+          "reason": "结构与上下文判断",
+          "issues": [],
+          "score": 0.978,
+          "heading_style": true,
+          "direct_outline": true,
+          "prefix_safe": true,
+          "semantic": "标题",
+          "allowed": [
+            "font",
+            "size",
+            "bold",
+            "align",
+            "before",
+            "after",
+            "line"
+          ],
+          "protected": [
+            "正文内容",
+            "内联对象"
+          ]
+        },
+        {
+          "id": "00000005",
+          "text": "1.数据采集",
+          "level": 2,
+          "role": 2,
+          "kind": "heading",
+          "structure": {
+            "automatic": false,
+            "num_id": 0,
+            "list_level": 0,
+            "manual_list": false,
+            "partial_bold": false,
+            "formula": false,
+            "hyperlink": false,
+            "italic": false,
+            "vertical": false
+          },
+          "reason": "结构与上下文判断",
+          "issues": [],
+          "score": 0.978,
+          "heading_style": true,
+          "direct_outline": true,
+          "prefix_safe": true,
+          "semantic": "标题",
+          "allowed": [
+            "font",
+            "size",
+            "bold",
+            "align",
+            "before",
+            "after",
+            "line"
+          ],
+          "protected": [
+            "正文内容",
+            "内联对象"
+          ]
+        },
+        {
+          "id": "00000006",
+          "text": "1.1.1 读数校验",
+          "level": 3,
+          "role": 3,
+          "kind": "heading",
+          "structure": {
+            "automatic": false,
+            "num_id": 0,
+            "list_level": 0,
+            "manual_list": false,
+            "partial_bold": false,
+            "formula": false,
+            "hyperlink": false,
+            "italic": false,
+            "vertical": false
+          },
+          "reason": "结构与上下文判断",
+          "issues": [],
+          "score": 0.888,
+          "heading_style": true,
+          "direct_outline": true,
+          "prefix_safe": true,
+          "semantic": "标题",
+          "allowed": [
+            "font",
+            "size",
+            "bold",
+            "align"
+          ],
+          "protected": [
+            "正文内容",
+            "内联对象"
+          ]
+        },
+        {
+          "id": "00000007",
+          "text": "（1）保存传感器的原始记录。",
+          "level": 0,
+          "role": 0,
+          "kind": "list",
+          "structure": {
+            "automatic": false,
+            "num_id": 0,
+            "list_level": 0,
+            "manual_list": true,
+            "partial_bold": false,
+            "formula": false,
+            "hyperlink": false,
+            "italic": false,
+            "vertical": false
+          },
+          "reason": "结构与上下文判断",
+          "issues": [],
+          "score": 0.444,
+          "heading_style": false,
+          "direct_outline": false,
+          "prefix_safe": true,
+          "semantic": "正文",
+          "allowed": [
+            "font",
+            "size",
+            "line",
+            "align",
+            "before",
+            "after",
+            "bold"
+          ],
+          "protected": [
+            "正文内容",
+            "内联对象",
+            "自动编号",
+            "层级",
+            "缩进"
+          ]
+        },
+        {
+          "id": "00000008",
+          "text": "采集第一组读数",
+          "level": 0,
+          "role": 0,
+          "kind": "list",
+          "structure": {
+            "automatic": true,
+            "num_id": 5,
+            "list_level": 0,
+            "manual_list": false,
+            "partial_bold": false,
+            "formula": false,
+            "hyperlink": false,
+            "italic": false,
+            "vertical": false
+          },
+          "reason": "结构与上下文判断",
+          "issues": [],
+          "score": 0.483,
+          "heading_style": false,
+          "direct_outline": false,
+          "prefix_safe": false,
+          "semantic": "正文",
+          "allowed": [
+            "font",
+            "size",
+            "line",
+            "align",
+            "before",
+            "after",
+            "bold"
+          ],
+          "protected": [
+            "正文内容",
+            "内联对象",
+            "自动编号",
+            "层级",
+            "缩进"
+          ]
+        },
+        {
+          "id": "00000009",
+          "text": "检查采样间隔",
+          "level": 0,
+          "role": 0,
+          "kind": "list",
+          "structure": {
+            "automatic": true,
+            "num_id": 5,
+            "list_level": 0,
+            "manual_list": false,
+            "partial_bold": false,
+            "formula": false,
+            "hyperlink": false,
+            "italic": false,
+            "vertical": false
+          },
+          "reason": "结构与上下文判断",
+          "issues": [],
+          "score": 0.483,
+          "heading_style": false,
+          "direct_outline": false,
+          "prefix_safe": false,
+          "semantic": "正文",
+          "allowed": [
+            "font",
+            "size",
+            "line",
+            "align",
+            "before",
+            "after",
+            "bold"
+          ],
+          "protected": [
+            "正文内容",
+            "内联对象",
+            "自动编号",
+            "层级",
+            "缩进"
+          ]
+        },
+        {
+          "id": "0000000A",
+          "text": "1.1.2 异常处置",
+          "level": 3,
+          "role": 3,
+          "kind": "heading",
+          "structure": {
+            "automatic": false,
+            "num_id": 0,
+            "list_level": 0,
+            "manual_list": false,
+            "partial_bold": false,
+            "formula": false,
+            "hyperlink": false,
+            "italic": false,
+            "vertical": false
+          },
+          "reason": "结构与上下文判断",
+          "issues": [],
+          "score": 0.888,
+          "heading_style": true,
+          "direct_outline": true,
+          "prefix_safe": true,
+          "semantic": "标题",
+          "allowed": [
+            "font",
+            "size",
+            "bold",
+            "align"
+          ],
+          "protected": [
+            "正文内容",
+            "内联对象"
+          ]
+        },
+        {
+          "id": "0000000B",
+          "text": "特别说明：发生重复上报时保留原始数据，等待复核。",
+          "level": 0,
+          "role": 0,
+          "kind": "body",
+          "structure": {
+            "automatic": false,
+            "num_id": 0,
+            "list_level": 0,
+            "manual_list": false,
+            "partial_bold": true,
+            "formula": false,
+            "hyperlink": false,
+            "italic": false,
+            "vertical": false
+          },
+          "reason": "结构与上下文判断",
+          "issues": [],
+          "score": 0.444,
+          "heading_style": false,
+          "direct_outline": true,
+          "prefix_safe": true,
+          "semantic": "正文",
+          "allowed": [
+            "font",
+            "size",
+            "line",
+            "align",
+            "before",
+            "after",
+            "indent"
+          ],
+          "protected": [
+            "正文内容",
+            "内联对象",
+            "局部加粗"
+          ]
+        },
+        {
+          "id": "0000000C",
+          "text": "1.1.3 成本分析",
+          "level": 3,
+          "role": 3,
+          "kind": "heading",
+          "structure": {
+            "automatic": false,
+            "num_id": 0,
+            "list_level": 0,
+            "manual_list": false,
+            "partial_bold": false,
+            "formula": false,
+            "hyperlink": false,
+            "italic": false,
+            "vertical": false
+          },
+          "reason": "结构与上下文判断",
+          "issues": [],
+          "score": 0.888,
+          "heading_style": true,
+          "direct_outline": true,
+          "prefix_safe": true,
+          "semantic": "标题",
+          "allowed": [
+            "font",
+            "size",
+            "bold",
+            "align"
+          ],
+          "protected": [
+            "正文内容",
+            "内联对象"
+          ]
+        },
+        {
+          "id": "0000000D",
+          "text": "扫描复杂度为 O(n2)，其上限用 $n^2$ 表示。",
+          "level": 0,
+          "role": 0,
+          "kind": "body",
+          "structure": {
+            "automatic": false,
+            "num_id": 0,
+            "list_level": 0,
+            "manual_list": false,
+            "partial_bold": false,
+            "formula": false,
+            "hyperlink": false,
+            "italic": false,
+            "vertical": true
+          },
+          "reason": "结构与上下文判断",
+          "issues": [],
+          "score": 0.444,
+          "heading_style": false,
+          "direct_outline": true,
+          "prefix_safe": true,
+          "semantic": "正文",
+          "allowed": [
+            "font",
+            "size",
+            "line",
+            "align",
+            "before",
+            "after",
+            "bold",
+            "indent"
+          ],
+          "protected": [
+            "正文内容",
+            "内联对象"
+          ]
+        },
+        {
+          "id": "0000000E",
+          "text": "1.1.4 未来工作",
+          "level": 3,
+          "role": 3,
+          "kind": "heading",
+          "structure": {
+            "automatic": false,
+            "num_id": 0,
+            "list_level": 0,
+            "manual_list": false,
+            "partial_bold": false,
+            "formula": false,
+            "hyperlink": false,
+            "italic": false,
+            "vertical": false
+          },
+          "reason": "结构与上下文判断",
+          "issues": [],
+          "score": 0.888,
+          "heading_style": true,
+          "direct_outline": true,
+          "prefix_safe": true,
+          "semantic": "标题",
+          "allowed": [
+            "font",
+            "size",
+            "bold",
+            "align"
+          ],
+          "protected": [
+            "正文内容",
+            "内联对象"
+          ]
+        },
+        {
+          "id": "0000000F",
+          "text": "下一步将扩充分区的采集覆盖率。",
+          "level": 0,
+          "role": 0,
+          "kind": "body",
+          "structure": {
+            "automatic": false,
+            "num_id": 0,
+            "list_level": 0,
+            "manual_list": false,
+            "partial_bold": false,
+            "formula": false,
+            "hyperlink": false,
+            "italic": false,
+            "vertical": false
+          },
+          "reason": "结构与上下文判断",
+          "issues": [],
+          "score": 0.444,
+          "heading_style": false,
+          "direct_outline": true,
+          "prefix_safe": true,
+          "semantic": "正文",
+          "allowed": [
+            "font",
+            "size",
+            "line",
+            "align",
+            "before",
+            "after",
+            "bold",
+            "indent"
+          ],
+          "protected": [
+            "正文内容",
+            "内联对象"
+          ]
+        },
+        {
+          "id": "00000010",
+          "text": "2.测试结果",
+          "level": 2,
+          "role": 2,
+          "kind": "heading",
+          "structure": {
+            "automatic": false,
+            "num_id": 0,
+            "list_level": 0,
+            "manual_list": false,
+            "partial_bold": false,
+            "formula": false,
+            "hyperlink": false,
+            "italic": false,
+            "vertical": false
+          },
+          "reason": "结构与上下文判断",
+          "issues": [],
+          "score": 0.978,
+          "heading_style": true,
+          "direct_outline": true,
+          "prefix_safe": true,
+          "semantic": "标题",
+          "allowed": [
+            "font",
+            "size",
+            "bold",
+            "align",
+            "before",
+            "after",
+            "line"
+          ],
+          "protected": [
+            "正文内容",
+            "内联对象"
+          ]
+        },
+        {
+          "id": "00000011",
+          "text": "图 1 采样耗时",
+          "level": 0,
+          "role": -1,
+          "kind": "caption",
+          "structure": {
+            "automatic": false,
+            "num_id": 0,
+            "list_level": 0,
+            "manual_list": false,
+            "partial_bold": false,
+            "formula": false,
+            "hyperlink": false,
+            "italic": false,
+            "vertical": false
+          },
+          "reason": "结构与上下文判断",
+          "issues": [],
+          "score": 0.582,
+          "heading_style": false,
+          "direct_outline": false,
+          "prefix_safe": true,
+          "semantic": "特殊结构",
+          "allowed": [
+            "position",
+            "font",
+            "align",
+            "size"
+          ],
+          "protected": [
+            "正文内容",
+            "内联对象"
+          ]
+        },
+        {
+          "id": "00000012",
+          "text": "表 1 分区测点统计",
+          "level": 0,
+          "role": -1,
+          "kind": "table_caption",
+          "structure": {
+            "automatic": false,
+            "num_id": 0,
+            "list_level": 0,
+            "manual_list": false,
+            "partial_bold": false,
+            "formula": false,
+            "hyperlink": false,
+            "italic": false,
+            "vertical": false
+          },
+          "reason": "结构与上下文判断",
+          "issues": [],
+          "score": 0.582,
+          "heading_style": false,
+          "direct_outline": false,
+          "prefix_safe": true,
+          "semantic": "特殊结构",
+          "allowed": [
+            "position",
+            "font",
+            "align",
+            "size"
+          ],
+          "protected": [
+            "正文内容",
+            "内联对象"
+          ]
+        },
+        {
+          "id": "00000013",
+          "text": "\t\t（1）",
+          "level": 0,
+          "role": -1,
+          "kind": "formula",
+          "structure": {
+            "automatic": false,
+            "num_id": 0,
+            "list_level": 0,
+            "manual_list": false,
+            "partial_bold": false,
+            "formula": true,
+            "hyperlink": false,
+            "italic": false,
+            "vertical": false
+          },
+          "reason": "结构与上下文判断",
+          "issues": [],
+          "score": 0.483,
+          "heading_style": false,
+          "direct_outline": false,
+          "prefix_safe": false,
+          "semantic": "特殊结构",
+          "allowed": [
+            "number_align",
+            "align"
+          ],
+          "protected": [
+            "正文内容",
+            "内联对象"
+          ]
+        },
+        {
+          "id": "00000014",
+          "text": "3. 讨论与限制",
+          "level": 2,
+          "role": 2,
+          "kind": "heading",
+          "structure": {
+            "automatic": false,
+            "num_id": 0,
+            "list_level": 0,
+            "manual_list": false,
+            "partial_bold": false,
+            "formula": false,
+            "hyperlink": false,
+            "italic": false,
+            "vertical": false
+          },
+          "reason": "结构与上下文判断",
+          "issues": [],
+          "score": 0.978,
+          "heading_style": true,
+          "direct_outline": true,
+          "prefix_safe": true,
+          "semantic": "标题",
+          "allowed": [
+            "font",
+            "size",
+            "bold",
+            "align",
+            "before",
+            "after",
+            "line"
+          ],
+          "protected": [
+            "正文内容",
+            "内联对象"
+          ]
+        },
+        {
+          "id": "00000015",
+          "text": "本节说明该实验的适用范围与误差来源。",
+          "level": 0,
+          "role": 0,
+          "kind": "body",
+          "structure": {
+            "automatic": false,
+            "num_id": 0,
+            "list_level": 0,
+            "manual_list": false,
+            "partial_bold": false,
+            "formula": false,
+            "hyperlink": false,
+            "italic": false,
+            "vertical": false
+          },
+          "reason": "结构与上下文判断",
+          "issues": [],
+          "score": 0.444,
+          "heading_style": false,
+          "direct_outline": true,
+          "prefix_safe": true,
+          "semantic": "正文",
+          "allowed": [
+            "font",
+            "size",
+            "line",
+            "align",
+            "before",
+            "after",
+            "bold",
+            "indent"
+          ],
+          "protected": [
+            "正文内容",
+            "内联对象"
+          ]
+        }
+      ],
+      "rules": {
+        "0": {
+          "font": "仿宋",
+          "size": 12,
+          "line": 1.5,
+          "align": "both",
+          "before": 0,
+          "after": 0,
+          "bold": false,
+          "indent": 24
+        },
+        "1": {
+          "font": "黑体",
+          "size": 18,
+          "bold": true,
+          "align": "center",
+          "before": 6,
+          "after": 6,
+          "line": 1
+        },
+        "2": {
+          "font": "黑体",
+          "size": 16,
+          "bold": true,
+          "align": "both",
+          "before": 0,
+          "after": 0,
+          "line": 1
+        },
+        "3": {
+          "font": "黑体",
+          "size": 12,
+          "bold": true,
+          "align": "left"
+        },
+        "title": {
+          "font": "黑体",
+          "size": 18,
+          "align": "center",
+          "before": 6,
+          "after": 6,
+          "bold": true,
+          "line": 1.25
+        },
+        "student": {
+          "font": "仿宋",
+          "size": 12,
+          "align": "center",
+          "before": 0,
+          "after": 0,
+          "bold": false
+        },
+        "teacher": {
+          "font": "仿宋",
+          "size": 12,
+          "align": "center",
+          "before": 0,
+          "after": 0,
+          "bold": false
+        },
+        "reference": {
+          "font": "宋体",
+          "size": 12,
+          "align": "both",
+          "before": 0,
+          "after": 0,
+          "bold": false
+        },
+        "list": {
+          "font": "仿宋",
+          "size": 12,
+          "align": "left",
+          "before": 0,
+          "after": 0,
+          "bold": false,
+          "line": 1.5,
+          "indent": 24
+        },
+        "table": {
+          "align": "center",
+          "header_bold": true,
+          "font": "宋体",
+          "size": 9
+        },
+        "image": {
+          "align": "center",
+          "max_width_cm": 12
+        },
+        "custom_1": {
+          "font": "仿宋_GB2312",
+          "size": 16,
+          "align": "left",
+          "before": 0,
+          "after": 0,
+          "bold": true,
+          "line": 1
+        },
+        "custom_2": {
+          "font": "仿宋_GB2312",
+          "size": 16,
+          "align": "left",
+          "before": 0,
+          "after": 0,
+          "bold": true,
+          "line": 1
+        },
+        "custom_3": {
+          "font": "仿宋_GB2312",
+          "size": 16,
+          "align": "left",
+          "before": 0,
+          "after": 0,
+          "bold": true,
+          "line": 1
+        },
+        "caption": {
+          "position": "below",
+          "font": "宋体",
+          "align": "center",
+          "size": 10.5
+        },
+        "table_caption": {
+          "position": "above",
+          "font": "黑体",
+          "align": "center",
+          "size": 10.5
+        },
+        "formula": {
+          "number_align": "right",
+          "align": "center"
+        },
+        "code": {
+          "font": "Consolas",
+          "size": 10.5,
+          "line": 1
+        }
+      },
+      "errors": [],
+      "attempts": 1,
+      "gates": {
+        "schema": true,
+        "fingerprint": true,
+        "effective": true
+      },
+      "variant": "full",
+      "mode": "模型",
+      "input_sha256": "d003d2162404a8e0a0f93083086a04b166492d4e590cf3e414dc6e8a72a3aec1",
+      "template_sha256": "75a26b3e8b4aa2d465aaf93c69bbe08d25e227cfa690be83062508eeab88b5d4",
+      "reused": false,
+      "pending": [],
+      "warnings": [
+        "title.font 模板说明 黑体 覆盖示例 宋体",
+        "title.size 模板说明 18 覆盖示例 28.0",
+        "student.align 模板说明 center 覆盖示例 both",
+        "teacher.align 模板说明 center 覆盖示例 both",
+        "0.font 用户指令 仿宋 覆盖模板 宋体",
+        "1.align 用户指令 center 覆盖模板 both",
+        "table.size 用户指令 9 覆盖模板 12.0",
+        "table.header_bold 用户指令 True 覆盖模板 False",
+        "list.font 用户指令 仿宋 覆盖模板 宋体"
+      ],
+      "conflicts": [
+        {
+          "target": "0",
+          "field": "font",
+          "template": "宋体",
+          "user": "仿宋"
+        },
+        {
+          "target": "1",
+          "field": "align",
+          "template": "both",
+          "user": "center"
+        },
+        {
+          "target": "table",
+          "field": "size",
+          "template": 12,
+          "user": 9
+        },
+        {
+          "target": "table",
+          "field": "header_bold",
+          "template": false,
+          "user": true
+        },
+        {
+          "target": "list",
+          "field": "font",
+          "template": "宋体",
+          "user": "仿宋"
+        }
+      ],
+      "execution_compliance": "通过",
+      "template_compliance": "存在偏离",
+      "semantics": "v2",
+      "overrides": {},
+      "numbers": {},
+      "template_rules": {
+        "0": {
+          "font": "宋体",
+          "size": 12,
+          "align": "both",
+          "before": 0,
+          "after": 0,
+          "bold": false,
+          "line": 1.5,
+          "indent": 24
+        },
+        "1": {
+          "font": "黑体",
+          "size": 18,
+          "align": "both",
+          "before": 6,
+          "after": 6,
+          "bold": true,
+          "line": 1
+        },
+        "2": {
+          "font": "黑体",
+          "size": 16,
+          "align": "both",
+          "before": 0,
+          "after": 0,
+          "bold": true,
+          "line": 1
+        },
+        "title": {
+          "font": "黑体",
+          "size": 18,
+          "align": "center",
+          "before": 6,
+          "after": 6,
+          "bold": true,
+          "line": 1.25
+        },
+        "student": {
+          "font": "仿宋",
+          "size": 12,
+          "align": "center",
+          "before": 0,
+          "after": 0,
+          "bold": false
+        },
+        "teacher": {
+          "font": "仿宋",
+          "size": 12,
+          "align": "center",
+          "before": 0,
+          "after": 0,
+          "bold": false
+        },
+        "reference": {
+          "font": "宋体",
+          "size": 12,
+          "align": "both",
+          "before": 0,
+          "after": 0,
+          "bold": false
+        },
+        "list": {
+          "font": "宋体",
+          "size": 12,
+          "align": "left",
+          "before": 0,
+          "after": 0,
+          "bold": false,
+          "line": 1.5,
+          "indent": 24
+        },
+        "table": {
+          "align": "center",
+          "header_bold": false,
+          "font": "宋体",
+          "size": 12
+        },
+        "image": {
+          "align": "center"
+        },
+        "custom_1": {
+          "font": "仿宋_GB2312",
+          "size": 16,
+          "align": "left",
+          "before": 0,
+          "after": 0,
+          "bold": true,
+          "line": 1
+        },
+        "custom_2": {
+          "font": "仿宋_GB2312",
+          "size": 16,
+          "align": "left",
+          "before": 0,
+          "after": 0,
+          "bold": true,
+          "line": 1
+        },
+        "custom_3": {
+          "font": "仿宋_GB2312",
+          "size": 16,
+          "align": "left",
+          "before": 0,
+          "after": 0,
+          "bold": true,
+          "line": 1
+        }
+      },
+      "numbering": {
+        "1": "chinese",
+        "2": "arabic",
+        "3": "decimal"
+      },
+      "template_numbering": {
+        "1": "chinese",
+        "2": "arabic"
+      },
+      "custom": {
+        "custom_1": "学号",
+        "custom_2": "专业班级",
+        "custom_3": "完成日期"
+      },
+      "sources": {
+        "0": {
+          "font": "用户指令",
+          "size": "用户指令",
+          "align": "模板示例 48A9F6E6",
+          "before": "模板示例 48A9F6E6",
+          "after": "模板示例 48A9F6E6",
+          "bold": "模板示例 48A9F6E6",
+          "line": "用户指令",
+          "indent": "模板示例 112F20B7"
+        },
+        "1": {
+          "font": "模板示例 770CFF45",
+          "size": "模板示例 770CFF45",
+          "align": "用户指令",
+          "before": "模板示例 770CFF45",
+          "after": "模板示例 770CFF45",
+          "bold": "模板示例 770CFF45",
+          "line": "模板示例 770CFF45",
+          "numbering": "模板示例 770CFF45"
+        },
+        "2": {
+          "font": "模板说明 70E0F571",
+          "size": "模板说明 70E0F571",
+          "align": "模板示例 70E0F571",
+          "before": "模板示例 70E0F571",
+          "after": "模板示例 70E0F571",
+          "bold": "模板示例 70E0F571",
+          "line": "模板示例 70E0F571",
+          "numbering": "模板说明 70E0F571"
+        },
+        "3": {
+          "font": "默认规范",
+          "size": "默认规范",
+          "bold": "默认规范",
+          "align": "默认规范",
+          "numbering": "用户指令"
+        },
+        "title": {
+          "font": "模板说明 08C19A53",
+          "size": "模板说明 08C19A53",
+          "align": "模板说明 08C19A53",
+          "before": "模板示例 2A76D5B6",
+          "after": "模板示例 2A76D5B6",
+          "bold": "模板示例 2A76D5B6",
+          "line": "模板示例 2A76D5B6"
+        },
+        "student": {
+          "font": "模板说明 634C31BC",
+          "size": "模板说明 634C31BC",
+          "align": "模板说明 634C31BC",
+          "before": "模板示例 634C31BC",
+          "after": "模板示例 634C31BC",
+          "bold": "模板示例 634C31BC"
+        },
+        "teacher": {
+          "font": "模板说明 7D1CF214",
+          "size": "模板说明 7D1CF214",
+          "align": "模板说明 7D1CF214",
+          "before": "模板示例 7D1CF214",
+          "after": "模板示例 7D1CF214",
+          "bold": "模板示例 7D1CF214"
+        },
+        "reference": {
+          "font": "模板示例 36E356C3",
+          "size": "模板示例 36E356C3",
+          "align": "模板示例 36E356C3",
+          "before": "模板示例 36E356C3",
+          "after": "模板示例 36E356C3",
+          "bold": "模板示例 36E356C3"
+        },
+        "list": {
+          "font": "用户指令",
+          "size": "用户指令",
+          "align": "模板示例 49C47054",
+          "before": "模板示例 0134DAFA",
+          "after": "模板示例 0134DAFA",
+          "bold": "模板示例 0134DAFA",
+          "line": "用户指令",
+          "indent": "模板示例 0134DAFA"
+        },
+        "table": {
+          "align": "用户指令",
+          "header_bold": "用户指令",
+          "font": "用户指令",
+          "size": "用户指令"
+        },
+        "image": {
+          "align": "用户指令",
+          "max_width_cm": "用户指令"
+        },
+        "custom_1": {
+          "font": "模板示例 T1R3",
+          "size": "模板示例 T1R3",
+          "align": "模板示例 T1R3",
+          "before": "模板示例 T1R3",
+          "after": "模板示例 T1R3",
+          "bold": "模板示例 T1R3",
+          "line": "模板示例 T1R3"
+        },
+        "custom_2": {
+          "font": "模板示例 T1R4",
+          "size": "模板示例 T1R4",
+          "align": "模板示例 T1R4",
+          "before": "模板示例 T1R4",
+          "after": "模板示例 T1R4",
+          "bold": "模板示例 T1R4",
+          "line": "模板示例 T1R4"
+        },
+        "custom_3": {
+          "font": "模板示例 T1R6",
+          "size": "模板示例 T1R6",
+          "align": "模板示例 T1R6",
+          "before": "模板示例 T1R6",
+          "after": "模板示例 T1R6",
+          "bold": "模板示例 T1R6",
+          "line": "模板示例 T1R6"
+        },
+        "caption": {
+          "position": "用户指令",
+          "font": "用户指令",
+          "align": "用户指令",
+          "size": "用户指令"
+        },
+        "table_caption": {
+          "position": "用户指令",
+          "font": "用户指令",
+          "align": "用户指令",
+          "size": "用户指令"
+        },
+        "formula": {
+          "number_align": "用户指令",
+          "align": "用户指令"
+        },
+        "code": {
+          "font": "用户指令",
+          "size": "用户指令",
+          "line": "用户指令"
+        }
+      },
+      "reusable_ids": [],
+      "history": [
+        {
+          "errors": [],
+          "retry_ids": []
+        }
+      ],
+      "evidence": {
+        "schema": true,
+        "fingerprint": true,
+        "effective": true,
+        "failed_ids": [],
+        "removed_prefixes": {},
+        "special_changes": [],
+        "special_pending": [],
+        "added_prefixes": {},
+        "expected_counts": {
+          "math": 1,
+          "charts": 0,
+          "images": 1
+        },
+        "actual_counts": {
+          "math": 1,
+          "charts": 0,
+          "images": 1
+        },
+        "expected_hashes": {
+          "text": "6e8b25270b981220a0ec407f03b251d097830b8c24a01bf60a2366f75ab6a595",
+          "math": "6ae874fe9b2288a8e40218f7fbdd35b24a4181089ed5df026fcf3767ded4431e",
+          "media": "cc09c9d6a2773ee12fc3ef6ace2cb9e58a0e75a389c7d5abab73b45b3255f2a7",
+          "parts": "4aa38519018006ad13a752044e76bb96e7c90b764b38eba4c6c7ee5b6912249d",
+          "styles": "912ab3a88de9980576e5f039506d1b9404f0cd09fff4c7700ebfe30c7dd437d4",
+          "document": "8a45b85d0b6731133e1f862b07b391d8b561e094b78ff89397cc016eeeaa15be"
+        },
+        "actual_hashes": {
+          "text": "6e8b25270b981220a0ec407f03b251d097830b8c24a01bf60a2366f75ab6a595",
+          "math": "6ae874fe9b2288a8e40218f7fbdd35b24a4181089ed5df026fcf3767ded4431e",
+          "media": "cc09c9d6a2773ee12fc3ef6ace2cb9e58a0e75a389c7d5abab73b45b3255f2a7",
+          "parts": "4aa38519018006ad13a752044e76bb96e7c90b764b38eba4c6c7ee5b6912249d",
+          "styles": "912ab3a88de9980576e5f039506d1b9404f0cd09fff4c7700ebfe30c7dd437d4",
+          "document": "8a45b85d0b6731133e1f862b07b391d8b561e094b78ff89397cc016eeeaa15be"
+        }
+      },
+      "proposed_rules": {
+        "user": {
+          "0": {
+            "font": "仿宋",
+            "size": 12,
+            "line": 1.5
+          },
+          "1": {
+            "align": "center"
+          },
+          "3": {
+            "numbering": "decimal"
+          },
+          "caption": {
+            "font": "宋体",
+            "size": 10.5,
+            "align": "center",
+            "position": "below"
+          },
+          "table_caption": {
+            "font": "黑体",
+            "size": 10.5,
+            "align": "center",
+            "position": "above"
+          },
+          "formula": {
+            "align": "center",
+            "number_align": "right"
+          },
+          "image": {
+            "align": "center",
+            "max_width_cm": 12
+          },
+          "table": {
+            "font": "宋体",
+            "size": 9,
+            "align": "center",
+            "header_bold": true
+          },
+          "code": {
+            "font": "Consolas",
+            "size": 10.5,
+            "line": 1
+          }
+        },
+        "template": {}
+      },
+      "removed_prefixes": {},
+      "number_additions": {},
+      "special_changes": [],
+      "special_pending": [],
+      "output_sha256": "d003d2162404a8e0a0f93083086a04b166492d4e590cf3e414dc6e8a72a3aec1",
+      "provider": "APIZN",
+      "tokens": 2014,
+      "calls": 1,
+      "model": "deepseek-v4.1-flash",
+      "elapsed_ms": 4772.12
+    }
+  ]
+}

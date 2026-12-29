@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import re
 from functools import lru_cache
 from hashlib import sha256
 from io import BytesIO
@@ -175,7 +176,32 @@ def _read_pair(path):
     return data, labels
 
 
-def _measure(data, labels, audit, output, rules):
+def _evaluation_pairs(source, semantics):
+    from .holdout import evaluation_pairs, is_word_owner_file
+
+    if semantics not in ('v1', 'v2'):
+        raise ValueError('未知标签版本')
+    frozen = Path(__file__).resolve().parent / 'holdout' / 'data'
+    if source.resolve() == frozen or (source.name == 'data' and (source.parent / 'manifest.json').exists()):
+        yield from evaluation_pairs(source.parent, semantics)
+        return
+    for path in sorted(source.glob('*.docx')):
+        if is_word_owner_file(path):
+            continue
+        data, labels = _read_pair(path)
+        if semantics == 'v2':
+            # Adapt legacy development pairs only from source evidence and pre-existing labels.
+            for row in scan(Document(BytesIO(data))):
+                if labels[row['id']] != -1 or row['code'] or row['toc']:
+                    continue
+                text = row['text'].strip()
+                marker = re.match(r'^(?:[（(]?\d+[）)]|\d+[.．、](?!\d)|[•●▪-]\s)', text)
+                if marker or row['numbered'] or (0 < row['bold'] < 1 and row['runs'][0]['bold']):
+                    labels[row['id']] = 0
+        yield path.name, data, labels
+
+
+def _measure(data, labels, audit, output, rules, *, semantics='v1'):
     predictions = {row['id']: row['role'] for row in audit.get('rows', [])}
     record = dict(labels=labels, predictions=predictions, ok=audit['ok'],
                   mode=audit.get('mode'), errors=audit.get('errors', []), model=audit.get('model'),
@@ -185,29 +211,61 @@ def _measure(data, labels, audit, output, rules):
                   attempts=audit.get('attempts'), tokens=audit.get('tokens'),
                   elapsed_ms=audit['elapsed_ms'], gates=audit.get('gates', {}),
                   repaired=[], false_edits=[], fingerprint=False, produced=bool(output))
+    plan = None
+    if semantics == 'v2':
+        from .semantics import target_rule
+
+        plan = {}
+        pending = {item['id'] for item in audit.get('pending', []) if item['field'] == 'role'}
+        for row in audit.get('rows', []):
+            key = row['id']
+            if row.get('manual_review') or row.get('kind') == 'skip':
+                pending.add(key)
+            if key in pending:
+                predictions[key] = -2
+            if 'kind' in row:
+                rule = target_rule(row, rules)
+                plan[key] = dict(kind=row['kind'], rule=rule, prefix=audit.get('number_additions', {}).get(key, ''),
+                                 skip=key in pending or (row['role'] < 0 and not rule))
+        if audit.get('variant') == 'style' or not plan:
+            plan = None
+        record.update(semantics=semantics, pending_ids=sorted(pending), status=audit.get('status'),
+                      pending=audit.get('pending', []))
     if not output:
         return record
-    checks = verify(data, output, predictions, rules)
+    checks = verify(data, output, predictions, rules, plan=plan)
     record.update(fingerprint=checks['fingerprint'], failed_ids=checks['failed_ids'],
                   expected_counts=checks['expected_counts'], actual_counts=checks['actual_counts'],
                   output_sha256=sha256(output).hexdigest(),
                   expected_hashes=checks['expected_hashes'], actual_hashes=checks['actual_hashes'])
-    record.update(effects(data, output))
+    record.update(effects(data, output, semantics=semantics))
     return rescore(record, labels)
 
 
-def effects(data, output):
+def effects(data, output, *, semantics='v1'):
     """Record output facts independent of any reviewer's reference labels."""
     before = {row['id']: row for row in scan(Document(BytesIO(data)))}
     after = {row['id']: row for row in scan(Document(BytesIO(output)))}
-    promoted, changed = [], []
+    promoted, changed, damaged = [], [], []
     for key, original in before.items():
         current = after.get(key)
         if not current or (current['level'] > 0 and current['level'] != original['level']):
             promoted.append(key)
         if not current or current['paragraph']._p.xml != original['paragraph']._p.xml:
             changed.append(key)
-    return dict(promoted=promoted, changed=changed)
+        if semantics == 'v2' and current:
+            # Body formatting may change, but list structure and local emphasis must survive.
+            if any(current[field] != original[field] for field in ('num_id', 'ilvl', 'text')):
+                damaged.append(key)
+            elif 0 < original['bold'] < 1:
+                def coverage(row):
+                    return ''.join(str(int(r['bold'])) * len(r['text']) for r in row['runs'])
+                if coverage(original) != coverage(current):
+                    damaged.append(key)
+    result = dict(promoted=promoted, changed=changed)
+    if semantics == 'v2':
+        result['damaged'] = damaged
+    return result
 
 
 def rescore(record, labels):
@@ -217,11 +275,13 @@ def rescore(record, labels):
     result = dict(record, labels=labels, repaired=[], false_edits=[])
     if record['produced']:
         promoted, changed = set(record['promoted']), set(record['changed'])
+        damaged = set(record.get('damaged', []))
+        pending = set(record.get('pending_ids', []))
         for key, role in labels.items():
             if role > 0:
-                if record['predictions'].get(key) == role and key not in record['failed_ids']:
+                if key not in pending and record['predictions'].get(key) == role and key not in record['failed_ids']:
                     result['repaired'].append(key)
-            elif key in promoted or (role == -1 and key in changed):
+            elif key in promoted or key in damaged or ((role == -1 or key in pending) and key in changed):
                 result['false_edits'].append(key)
     return result
 
@@ -233,6 +293,9 @@ def _ratio(numerator, denominator):
 def _summary(records):
     from sklearn.metrics import f1_score
 
+    versions = {r.get('semantics', 'v1') for r in records}
+    if len(versions) != 1:
+        raise ValueError('评测记录的标签版本不一致')
     actual, predicted = [], []
     for row in records:
         for key, role in row['labels'].items():
@@ -245,7 +308,10 @@ def _summary(records):
     nonheadings_out = sum(sum(role <= 0 for role in row['labels'].values())
                           for row in records if row['produced'])
     tokens = [row['tokens'] for row in records]
-    return dict(documents=len(records), outputs=sum(row['produced'] for row in records),
+    version = {}
+    if versions == {'v2'}:
+        version = dict(semantics='v2', pending_roles=sum(len(row['pending_ids']) for row in records))
+    return dict(**version, documents=len(records), outputs=sum(row['produced'] for row in records),
                 paragraphs=len(actual), headings=headings, repaired=repaired,
                 false_edits=false_edits, evaluated_nonheadings=nonheadings_out,
                 f1=float(f1_score(actual, predicted, labels=roles, average='macro', zero_division=0)),
@@ -278,24 +344,22 @@ def _chart(summary, path):
     fig.savefig(path, dpi=160)
 
 
-def evaluate(source, destination, use_model=False):
+def evaluate(source, destination, use_model=False, *, semantics='v2'):
     # The CLI executes this module as __main__. Warm the exact cache used by workflow.
     from .benchmark import train as workflow_train
-    from .holdout import is_word_owner_file
     from .workflow import DEFAULT_INSTRUCTION, parse_local, review
 
-    paths = sorted(path for path in source.glob('*.docx') if not is_word_owner_file(path))
-    if not paths:
-        raise ValueError('未找到待评测的 DOCX')
     if any((destination / name).exists() for name in ('summary.json', 'metrics.png', 'evidence.jsonl')):
         raise FileExistsError('已有评测结果，请指定新的输出目录')
+    pairs = list(_evaluation_pairs(source, semantics))
+    if not pairs:
+        raise ValueError('未找到待评测的 DOCX')
     rules = parse_local(DEFAULT_INSTRUCTION)
     workflow_train()
     destination.mkdir(parents=True, exist_ok=True)
     groups = {name: [] for name in VARIANTS}
     with (destination / 'evidence.jsonl').open('x', encoding='utf-8') as evidence:
-        for path in paths:
-            data, labels = _read_pair(path)
+        for name, data, labels in pairs:
             for variant in VARIANTS:
                 if variant == 'llm' and not use_model:
                     continue
@@ -305,8 +369,8 @@ def evaluate(source, destination, use_model=False):
                 except Exception as exc:
                     audit = dict(ok=False, errors=[str(exc)], elapsed_ms=(perf_counter() - start) * 1000)
                     output = None
-                record = _measure(data, labels, audit, output, rules)
-                record.update(file=path.name, variant=variant, input_sha256=sha256(data).hexdigest())
+                record = _measure(data, labels, audit, output, rules, semantics=semantics)
+                record.update(file=name, variant=variant, input_sha256=sha256(data).hexdigest(), semantics=semantics)
                 evidence.write(_json(record) + '\n')
                 evidence.flush()
                 if use_model and not output and not audit.get('rows'):
@@ -332,6 +396,7 @@ def main():
         command.add_argument('destination', type=Path)
         if name == 'evaluate':
             command.add_argument('--model', action='store_true')
+            command.add_argument('--semantics', choices=('v1', 'v2'), default='v2')
         if name == 'inject':
             command.add_argument('--seed', type=int, default=42)
     args = parser.parse_args()
@@ -342,7 +407,7 @@ def main():
             _write_pair(args.folder / f'course_{args.seed}_{index:03d}.docx', data, labels)
     elif args.command == 'evaluate':
         try:
-            print(_json(evaluate(args.source, args.destination, args.model)))
+            print(_json(evaluate(args.source, args.destination, args.model, semantics=args.semantics)))
         except (ValueError, OSError, RuntimeError) as exc:
             parser.error(str(exc))
     elif args.command == 'inject':

@@ -66,7 +66,7 @@ def _chart(values):
     return image
 
 
-def _report(index, rng, topic):
+def _report(index, rng, topic, *, semantics='v1'):
     name, field, error = topic
     dirty = index % 2 == 1
     doc = Document()
@@ -138,10 +138,11 @@ def _report(index, rng, topic):
     add(f'每条输入都包含{field}、时间戳和来源标记。缺失字段会降低回放结果的可信度。')
     heading('有效记录判定', 1, 1, 1)
     add(f'连续两次读取到相同的{field}时，按时间戳确定样本顺序。')
-    add('1）记录初次采集时间', -1)
-    add('2）比对上一次返回值', -1)
+    body_item = 0 if semantics == 'v2' else -1
+    add('1）记录初次采集时间', body_item)
+    add('2）比对上一次返回值', body_item)
     heading('异常样本处置', 1, 1, 2)
-    p = add('特别说明：', -1)
+    p = add('特别说明：', body_item)
     p.runs[0].bold = True
     p.add_run(f'出现{error}时保留原始输入，便于离线回放。')
     add('先写入隔离区，再由操作人员决定是否重新计算。')
@@ -149,8 +150,8 @@ def _report(index, rng, topic):
     doc.paragraphs[-1].paragraph_format.page_break_before = True
     add(f'处理程序为每个{field}维护一个最近访问窗口，窗口大小固定为 {rng.choice([8,16,32])}。')
     heading(rng.choice(['状态维护', '窗口更新', '缓存策略']), 2, 1)
-    add('装载初始样本', -1, 'List Number')
-    add('核验输出顺序', -1, 'List Number')
+    add('装载初始样本', body_item, 'List Number')
+    add('核验输出顺序', body_item, 'List Number')
     p = add('窗口扫描由 ')
     p.add_run('Iterator').italic = True
     p.add_run(' 完成，遍历过程中最多执行 n')
@@ -247,7 +248,7 @@ def is_word_owner_file(path):
     return path.name.startswith('~$') and path.suffix.lower() == '.docx' and path.is_file()
 
 
-def _checked(folder):
+def _checked_pairs(folder):
     raw = (folder / 'manifest.json').read_bytes()
     if _digest(raw) != (folder / 'manifest.sha256').read_text().strip():
         raise ValueError('清单哈希不匹配')
@@ -268,6 +269,31 @@ def _checked(folder):
         docs[filename] = data
         for row in _fixed_rows(filename, data, json.loads(labels)):
             fixed[filename, row['anchor']] = row
+    return manifest, docs, fixed
+
+
+def evaluation_pairs(folder, semantics):
+    """Recreate role assignments from the generator, independently of review or prediction."""
+    if semantics not in ('v1', 'v2'):
+        raise ValueError('未知标签版本')
+    manifest, docs, fixed = _checked_pairs(folder)
+    rng = Random(manifest['seed'])
+    topics = list(TOPICS)
+    rng.shuffle(topics)
+    for index, (name, data) in enumerate(docs.items()):
+        regenerated, labels = _report(index, rng, topics[index % len(topics)], semantics=semantics)
+        # Ignore ZIP and rasterizer metadata, while checking every source text and anchor.
+        for row in _fixed_rows(name, regenerated, labels):
+            original = fixed.pop((name, row['anchor']), None)
+            if not original or row['text'] != original['text']:
+                raise ValueError(f'{name} 生成器与冻结样本不匹配')
+        yield name, data, labels
+    if fixed:
+        raise ValueError('生成器未覆盖所有冻结段落')
+
+
+def _checked(folder):
+    _, docs, fixed = _checked_pairs(folder)
     with (folder / 'review.csv').open(encoding='utf-8-sig', newline='') as stream:
         reader = csv.DictReader(stream)
         if reader.fieldnames != FIELDS:

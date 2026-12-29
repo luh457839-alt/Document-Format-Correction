@@ -17,8 +17,15 @@
           <input id="file" type="file" accept=".docx">
           <b id="name">点击选择或拖入报告</b><small id="info">单栏 .docx · 最大 20 MiB</small>
         </label>
-        <div class="line"><h2><label for="rules">格式规范</label></h2><button type="button" id="reset">恢复默认</button></div>
-        <textarea id="rules" rows="7" required placeholder="输入标题与正文的排版要求"></textarea>
+        <div class="line"><h2>Word 模板</h2><button type="button" id="removeTemplate" hidden>移除模板</button></div>
+        <label id="templateDrop">
+          <input id="template" type="file" accept=".docx" aria-label="上传 Word 模板">
+          <span id="templateName">选择 .docx 模板（可选）</span>
+        </label>
+        <div class="line"><h2><label for="rules">格式要求</label></h2><button type="button" id="reset">恢复默认</button></div>
+        <small id="ruleHint">可上传模板替代默认要求。</small>
+        <button type="button" id="onlyTemplate" hidden>清空要求，仅用模板</button>
+        <textarea id="rules" rows="5" placeholder="例如，一级标题黑体三号居中，正文宋体小四"></textarea>
         <label class="line mode">启用模型辅助<input type="checkbox" id="model" disabled autocomplete="off"></label>
         <small id="provider"></small>
         <small id="hint"></small>
@@ -34,26 +41,40 @@
         <h2>等待审查</h2><p>选择报告并确认规范，即可对比修复前后的大纲。</p>
       </div>
       <div id="result" hidden>
+        <div class="outcomes">
+          <div>执行结果<b id="execution"></b></div>
+          <div>模板符合情况<b id="compliance"></b></div>
+        </div>
         <p id="stats"></p>
         <div id="gates"></div>
         <p id="errors" role="alert" hidden></p>
         <p id="billing" hidden>请前往 <a href="https://platform.deepseek.com/" target="_blank" rel="noopener noreferrer">DeepSeek 开放平台</a> 核对账户余额，充值后点击“重新审查”。</p>
         <button id="editRules" hidden>修改格式规范</button>
         <button id="retry" hidden>重新审查</button>
+        <button id="restart" hidden>从原件重新分析</button>
+        <div id="conflicts" class="notice" hidden></div>
+        <div id="warnings" class="notice" hidden></div>
+        <div class="output">
+          <a class="primary" id="download" hidden></a>
+          <button id="recheck" hidden>将下载稿作为新文件复查</button>
+        </div>
         <p id="previous" hidden>本次未生成段落结果。下方沿用上次审查的段落，可调整选择后重试。</p>
         <details id="manual"><summary id="manualCount"></summary><div id="pending"></div></details>
+        <details id="structures"><summary id="structureCount"></summary>
+          <div id="specialPending" class="notice" hidden></div>
+          <div id="specialChanges"></div>
+          <div id="specialRows"></div>
+        </details>
         <details id="allRows"><summary id="count"></summary><div id="issues"></div></details>
         <div id="changes" hidden>
           <small>当前结果为上次审查记录。重新审查后可下载新报告。</small>
-          <button class="primary" id="rerun">按人工选择重新审查原件</button>
+          <button class="primary" id="rerun">应用选择并继续审查</button>
         </div>
         <details id="spec"><summary id="specTitle"></summary><table id="parsed"></table></details>
         <div class="outline"><table>
           <thead><tr><th id="beforeTitle"></th><th id="afterTitle"></th></tr></thead>
           <tbody id="comparison"></tbody>
         </table></div>
-        <a class="primary" id="download" hidden>下载合规报告 .docx</a>
-        <button id="recheck" hidden>将修复稿作为新文件复查</button>
       </div>
     </section>
   </main>

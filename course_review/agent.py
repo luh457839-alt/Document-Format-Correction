@@ -134,6 +134,8 @@ class Adviser:
     def ask(self, schema, prompt, data):
         method = os.getenv('COURSE_METHOD', 'function_calling')
         limit = 1024 if schema == Rules else 256 + 32 * len(data)
+        if schema.__name__ == 'Specification':
+            limit = 3072
         chain = self.client.model_copy(update={'max_tokens': limit}).with_structured_output(
             schema, method=method, include_raw=True)
         self.calls += 1
@@ -169,9 +171,11 @@ class Adviser:
 
     def classify(self, data):
         # Constrain the keys as well as the values, including in the full-text baseline.
-        fields = {f'p{i}': (Literal[0, 1, 2, 3, -1], ...) for i in range(len(data))}
+        fields = {f'p{i}': (Literal[0, 1, 2, 3, -1, -2], ...) for i in range(len(data))}
         compact = [{**item, 'id': f'p{i}'} for i, item in enumerate(data)]
         schema = create_model('ParagraphRoles', __config__=ConfigDict(extra='forbid'), **fields)
-        result = self.ask(schema, '按段识别课程报告结构，字段名为段落id。0普通正文，1章标题，'
-                          '2节标题，3小节标题，-1列表步骤、段首强调或图注。邻文仅作参考。', compact)
+        result = self.ask(schema, '按段识别课程报告结构，字段名为段落id。0正文（含操作列表、段首强调），'
+                          '1章标题，2节标题，3小节标题。-1特殊结构如图表题注或代码。'
+                          '结合父级和并列章节、模板编号与前后文判断。无编号时也可能是标题。'
+                          '证据不足或矛盾时返回-2，切勿强行判断。', compact)
         return {item['id']: getattr(result, f'p{i}') for i, item in enumerate(data)}

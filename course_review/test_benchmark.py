@@ -13,6 +13,34 @@ from course_review.writer import repair
 
 
 class BenchmarkTests(unittest.TestCase):
+    def test_v2_pending_and_structural_changes(self):
+        from course_review.benchmark import _save
+
+        doc = Document()
+        p = doc.add_paragraph('提示：')
+        p.runs[0].bold = True
+        p.add_run('检查数据。')
+        doc.add_paragraph('启动服务', 'List Number')
+        doc.add_paragraph('图1 案例')
+        keys = [row['id'] for row in scan(doc)]
+        labels = dict(zip(keys, [0, 0, -1]))
+        data = _save(doc)
+        audit = dict(ok=True, elapsed_ms=1, rows=[dict(id=keys[0], role=0, kind='body'),
+                     dict(id=keys[1], role=0, kind='list'), dict(id=keys[2], role=-1, kind='skip')])
+        record = _measure(data, labels, audit, data, {}, semantics='v2')
+        self.assertEqual(record['predictions'][keys[2]], -2)
+        self.assertLess(_summary([record])['f1'], 1)
+        self.assertFalse(record['false_edits'])
+        doc.paragraphs[1].runs[0].font.name = 'Arial'
+        updated = _measure(data, labels, audit, _save(doc), {}, semantics='v2')
+        self.assertFalse(updated['false_edits'])
+        p.runs[0].bold = False
+        doc.paragraphs[1].style = 'Normal'
+        damaged = _measure(data, labels, audit, _save(doc), {}, semantics='v2')
+        self.assertEqual(damaged['false_edits'], keys[:2])
+        with self.assertRaises(ValueError):
+            _summary([record, dict(record, semantics='v1')])
+
     def test_labels_and_injection(self):
         data, labels = next(samples(123, 1))
         doc = Document(BytesIO(data))

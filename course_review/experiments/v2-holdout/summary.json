@@ -1,0 +1,17 @@
+{
+  "semantics": "v2",
+  "pending_roles": 1,
+  "documents": 12,
+  "outputs": 12,
+  "paragraphs": 374,
+  "headings": 124,
+  "repaired": 114,
+  "false_edits": 0,
+  "evaluated_nonheadings": 250,
+  "f1": 0.9555388026607539,
+  "fa": 0.9193548387096774,
+  "hfr": 0.0,
+  "preservation": 1,
+  "tokens": 2523.1666666666665,
+  "elapsed_ms": 3501.588333333333
+}

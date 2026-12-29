@@ -36,7 +36,7 @@ def _sources(snapshot):
 def _run(name, data, labels, variant):
     start = datetime.now(timezone.utc).isoformat()
     audit, output = review(data, DEFAULT_INSTRUCTION, variant=variant, use_model=True)
-    record = _measure(data, labels, audit, output, parse_local(DEFAULT_INSTRUCTION))
+    record = _measure(data, labels, audit, output, parse_local(DEFAULT_INSTRUCTION), semantics='v1')
     record.update(file=name, input_sha256=sha256(data).hexdigest(), variant=variant,
                   reference='assistant-provisional', started_at=start)
     return record
@@ -53,6 +53,8 @@ def _records(folder, sources):
     records = {}
     for line in (folder/'evidence.jsonl').read_text(encoding='utf-8').splitlines():
         row = json.loads(line)
+        if row.get('semantics', 'v1') != 'v1':
+            raise ValueError('历史暂评与人工重算只接受 v1 标签版本')
         name, variant = row['file'], row['variant']
         if name not in sources or variant not in VARIANTS or (name, variant) in records:
             raise ValueError('重复或未知的评测记录')

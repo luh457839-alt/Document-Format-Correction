@@ -71,7 +71,8 @@ def test_wrong_outline_and_list():
     buf = BytesIO()
     doc.save(buf)
     audit, output = wf.review(buf.getvalue())
-    assert [r['role'] for r in audit['rows']] == [1,0,-1]
+    assert [r['role'] for r in audit['rows']] == [1,0,0]
+    assert audit['rows'][2]['kind'] == 'list'
     assert output
 
 
@@ -88,7 +89,10 @@ def test_partial_bold_and_list_survive():
     doc.save(buf)
     audit, output = wf.review(buf.getvalue())
     assert output
-    assert [r['role'] for r in audit['rows']] == [1,-1,-1,-1]
+    assert [r['role'] for r in audit['rows']] == [1,0,0,0]
+    assert [r['kind'] for r in audit['rows'][1:]] == ['body','list','list']
+    assert audit['rows'][1]['structure']['partial_bold']
+    assert Document(BytesIO(output)).paragraphs[1].runs[0].bold is True
 
 
 def test_mixed_script_gate():
@@ -105,7 +109,7 @@ def test_mixed_script_gate():
 
 
 def test_retries_with_bad_fingerprint_even_without_details(monkeypatch):
-    monkeypatch.setattr(wf, 'verify', lambda *a: dict(fingerprint=False, effective=True, errors=[]))
+    monkeypatch.setattr(wf, 'verify', lambda *a, **kw: dict(fingerprint=False, effective=True, errors=[]))
     audit, output = wf.review(report())
     assert not output and not audit['ok'] and audit['attempts'] == 3
 

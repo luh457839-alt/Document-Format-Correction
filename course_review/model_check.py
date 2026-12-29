@@ -24,8 +24,8 @@ CASES = [
     ('第一章 研究背景', '目录结束', '本章阐述设计依据。', 1),
     ('故障恢复', '2 系统实现', '本节介绍系统在掉电后的恢复策略。', 2),
     ('2.1.1 性能指标', '2.1 性能测试', '我们记录请求的响应时间。', 3),
-    ('2. 选择本地文件', '1. 单击导入按钮', '3. 提交文件', -1),
-    ('注意：必须保存数据。', '按以下步骤操作。', '保存后可以继续。', -1),
+    ('2. 选择本地文件', '1. 单击导入按钮', '3. 提交文件', 0),
+    ('注意：必须保存数据。', '按以下步骤操作。', '保存后可以继续。', 0),
     ('图 3-2 运行状态', '系统界面见图。', '界面包含三个区域。', -1),
     ('实验结果与预期相符。', '3.2 数据分析', '但是测试次数有限。', 0),
     ('该方法具有较好的鲁棒性。', '系统在干扰下仍然工作。', '下节介绍具体参数。', 0),
@@ -37,7 +37,7 @@ def probe(destination):
         raise FileExistsError('结果已存在，请使用新的输出文件名')
     adviser = Adviser()
     started = perf_counter()
-    record = dict(provider=adviser.provider, model=adviser.model, method=os.getenv('COURSE_METHOD', 'function_calling'),
+    record = dict(semantics='v2', provider=adviser.provider, model=adviser.model, method=os.getenv('COURSE_METHOD', 'function_calling'),
                   timestamp=datetime.now(timezone.utc).isoformat(), rules=[], roles=[])
     try:
         for text, expected in RULES:
